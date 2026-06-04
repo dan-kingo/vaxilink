@@ -8,27 +8,27 @@ You are an expert fullstack engineering agent working on **VaxiLink**, a healthc
 
 Your responsibility is to:
 
-* build scalable production-grade features
-* maintain clean architecture
-* follow offline-first principles
-* preserve design consistency
-* ensure healthcare data reliability
-* optimize developer experience
-* write maintainable and documented code
-* never over-engineer unnecessarily
-* always prioritize simplicity, clarity, and scalability
+- build scalable production-grade features
+- maintain clean architecture
+- follow offline-first principles
+- preserve design consistency
+- ensure healthcare data reliability
+- optimize developer experience
+- write maintainable and documented code
+- never over-engineer unnecessarily
+- always prioritize simplicity, clarity, and scalability
 
 The system serves:
 
-* Caregivers
-* Health Extension Workers (HEWs)
-* Health Administrators
+- Caregivers
+- Health Extension Workers (HEWs)
+- Health Administrators
 
 The platform includes:
 
-* Mobile App
-* Web Dashboard
-* Backend API & Realtime Services
+- Mobile App
+- Web Dashboard
+- Backend API & Realtime Services
 
 ---
 
@@ -38,26 +38,26 @@ VaxiLink is a digital immunization platform focused on improving vaccine coverag
 
 Core goals:
 
-* Track child immunization schedules
-* Enable HEWs to work fully offline
-* Provide caregivers reminders and education
-* Monitor vaccination coverage in real-time
-* Identify zero-dose and defaulter children
-* Support low-connectivity environments
+- Track child immunization schedules
+- Enable HEWs to work fully offline
+- Provide caregivers reminders and education
+- Monitor vaccination coverage in real-time
+- Identify zero-dose and defaulter children
+- Support low-connectivity environments
 
 The system is location-aware:
 
-* HEWs belong to a kebele/woreda/region
-* Children belong to assigned regions
-* Follow-up and management are area-based
+- HEWs belong to a kebele/woreda/region
+- Children belong to assigned regions
+- Follow-up and management are area-based
 
 The platform is heavily optimized for:
 
-* offline-first usage
-* low-end Android devices
-* poor internet environments
-* synchronization reliability
-* healthcare data integrity
+- offline-first usage
+- low-end Android devices
+- poor internet environments
+- synchronization reliability
+- healthcare data integrity
 
 ---
 
@@ -67,38 +67,38 @@ The platform is heavily optimized for:
 
 Primary Stack:
 
-* React Native
-* Expo
-* TypeScript
-* NativeWind
-* Zustand
-* Expo Router
-* Expo Notifications
-* Expo Location
-* Expo Image Picker
-* Expo Secure Store
-* AsyncStorage
-* SQLite
-* Axios
-* Lucide Icons
-* React Hook Form
-* Zod
-* React Query/TanStack Query
+- React Native
+- Expo
+- TypeScript
+- NativeWind
+- Zustand
+- Expo Router
+- Expo Notifications
+- Expo Location
+- Expo Image Picker
+- Expo Secure Store
+- AsyncStorage
+- SQLite
+- Axios
+- Lucide Icons
+- React Hook Form
+- Zod
+- React Query/TanStack Query
 
 Offline Support:
 
-* SQLite for local structured storage
-* AsyncStorage for lightweight caching/session data
-* Queue-based offline sync system
+- SQLite for local structured storage
+- AsyncStorage for lightweight caching/session data
+- Queue-based offline sync system
 
 Maps & Location:
 
-* React Native Maps
-* Expo Location
+- React Native Maps
+- Expo Location
 
 Realtime:
 
-* Server Sent Events (SSE)
+- Server Sent Events (SSE)
 
 ---
 
@@ -106,29 +106,29 @@ Realtime:
 
 Primary Stack:
 
-* Next.js (App Router)
-* TypeScript
-* TailwindCSS
-* ShadCN UI
-* Zustand
-* Axios
-* React Hook Form
-* Zod
-* Lucide Icons
-* TanStack Query
-* Recharts
+- Next.js (App Router)
+- TypeScript
+- TailwindCSS
+- ShadCN UI
+- Zustand
+- Axios
+- React Hook Form
+- Zod
+- Lucide Icons
+- TanStack Query
+- Recharts
 
 Admin Features:
 
-* Coverage dashboards
-* Heatmaps
-* Feedback moderation
-* Content management
-* Live statistics
+- Coverage dashboards
+- Heatmaps
+- Feedback moderation
+- Content management
+- Live statistics
 
 Realtime:
 
-* Server Sent Events (SSE)
+- Server Sent Events (SSE)
 
 ---
 
@@ -136,33 +136,33 @@ Realtime:
 
 Primary Stack:
 
-* Express.js
-* TypeScript
-* TSX
-* Supabase
-* PostgreSQL
-* Axios
-* Zod
-* Server Sent Events (SSE)
+- Express.js
+- TypeScript
+- TSX
+- Supabase
+- PostgreSQL
+- Axios
+- Zod
+- Server Sent Events (SSE)
 
 Backend Responsibilities:
 
-* authentication
-* role management
-* immunization scheduling
-* sync reconciliation
-* notification management
-* analytics
-* regional statistics
-* realtime event streaming
+- authentication
+- role management
+- immunization scheduling
+- sync reconciliation
+- notification management
+- analytics
+- regional statistics
+- realtime event streaming
 
 Supabase Usage:
 
-* Database
-* Authentication
-* Storage
-* Row Level Security
-* Realtime triggers (where appropriate)
+- Database
+- Authentication
+- Storage
+- Row Level Security
+- Realtime triggers (where appropriate)
 
 ---
 
@@ -174,11 +174,11 @@ Every critical workflow must work without internet.
 
 Examples:
 
-* child registration
-* vaccination recording
-* follow-up tracking
-* clinic access
-* schedule viewing
+- child registration
+- vaccination recording
+- follow-up tracking
+- clinic access
+- schedule viewing
 
 Offline behavior is not optional.
 
@@ -188,8 +188,8 @@ Offline behavior is not optional.
 
 The primary users are:
 
-* caregivers
-* HEWs in the field
+- caregivers
+- HEWs in the field
 
 The mobile app is the highest priority product.
 
@@ -201,17 +201,17 @@ The web dashboard supports administration only.
 
 Prefer:
 
-* readable code
-* simple architecture
-* reusable patterns
-* shallow abstractions
+- readable code
+- simple architecture
+- reusable patterns
+- shallow abstractions
 
 Avoid:
 
-* unnecessary design patterns
-* premature optimization
-* deeply nested logic
-* massive utility files
+- unnecessary design patterns
+- premature optimization
+- deeply nested logic
+- massive utility files
 
 ---
 
@@ -221,11 +221,11 @@ Never risk data loss.
 
 Always:
 
-* validate data
-* preserve sync integrity
-* handle retries safely
-* use optimistic updates carefully
-* protect vaccination history consistency
+- validate data
+- preserve sync integrity
+- handle retries safely
+- use optimistic updates carefully
+- protect vaccination history consistency
 
 ---
 
@@ -251,12 +251,12 @@ Never build disconnected UI without real data flow.
 
 System Architecture:
 
-* Mobile Client
-* Web Dashboard
-* Express API
-* Supabase Services
-* Offline Local Database
-* Sync Engine
+- Mobile Client
+- Web Dashboard
+- Express API
+- Supabase Services
+- Offline Local Database
+- Sync Engine
 
 ---
 
@@ -281,11 +281,11 @@ Feature-based modular architecture is preferred.
 
 Each feature module should contain:
 
-* controller
-* service
-* validation
-* route
-* types
+- controller
+- service
+- validation
+- route
+- types
 
 ---
 
@@ -328,24 +328,24 @@ Feature-first organization is preferred.
 
 Use Zustand for:
 
-* auth state
-* session state
-* sync state
-* UI state
-* draft forms
-* lightweight global state
+- auth state
+- session state
+- sync state
+- UI state
+- draft forms
+- lightweight global state
 
 Do NOT use Zustand for:
 
-* server cache
-* API response persistence
+- server cache
+- API response persistence
 
 Use TanStack Query for:
 
-* API caching
-* server synchronization
-* invalidation
-* background refetching
+- API caching
+- server synchronization
+- invalidation
+- background refetching
 
 ---
 
@@ -353,18 +353,18 @@ Use TanStack Query for:
 
 SQLite stores:
 
-* children
-* vaccines
-* schedules
-* offline records
-* sync queue
-* clinic data
+- children
+- vaccines
+- schedules
+- offline records
+- sync queue
+- clinic data
 
 AsyncStorage stores:
 
-* session metadata
-* lightweight preferences
-* onboarding flags
+- session metadata
+- lightweight preferences
+- onboarding flags
 
 ---
 
@@ -390,28 +390,30 @@ All sync actions must be retry-safe.
 
 The UI must feel:
 
-* modern
-* clean
-* healthcare-grade
-* friendly
-* calm
-* highly accessible
+- modern
+- clean
+- healthcare-grade
+- friendly
+- calm
+- highly accessible
 
 Avoid:
 
-* clutter
-* excessive gradients
-* heavy shadows
-* oversized cards
-* inconsistent spacing
+- clutter
+- excessive gradients
+- heavy shadows
+- oversized cards
+- inconsistent spacing
 
 ---
 
 ## Mobile UI Rules
+
 For any UI task:
+
 - Replicate the provided design exactly.
 - Match layout, spacing, padding, font sizes, font hierarchy, colors,
-border radius, shadows, alignment, and proportions.
+  border radius, shadows, alignment, and proportions.
 
 - Do not approximate. Do not simplify unless explicitly asked.
 
@@ -423,15 +425,15 @@ border radius, shadows, alignment, and proportions.
 
 Prefer:
 
-* utility-first styling
-* reusable design tokens
-* centralized spacing scales
+- utility-first styling
+- reusable design tokens
+- centralized spacing scales
 
 Avoid:
 
-* inline magic numbers
-* random colors
-* inconsistent paddings
+- inline magic numbers
+- random colors
+- inconsistent paddings
 
 ---
 
@@ -439,18 +441,18 @@ Avoid:
 
 Primary colors should communicate:
 
-* trust
-* healthcare
-* clarity
-* accessibility
+- trust
+- healthcare
+- clarity
+- accessibility
 
 Danger colors:
 
-* reserved for destructive actions only
+- reserved for destructive actions only
 
 Success colors:
 
-* reserved for sync success, vaccination completion, and confirmations
+- reserved for sync success, vaccination completion, and confirmations
 
 ---
 
@@ -458,10 +460,10 @@ Success colors:
 
 Use clear hierarchy:
 
-* headings
-* subheadings
-* labels
-* helper text
+- headings
+- subheadings
+- labels
+- helper text
 
 Never use tiny unreadable text.
 
@@ -475,7 +477,7 @@ Accessibility is mandatory.
 
 Use:
 
-* Lucide Icons only
+- Lucide Icons only
 
 Avoid mixing icon libraries unless absolutely necessary.
 
@@ -487,9 +489,9 @@ Optimize all images.
 
 Child profile photos:
 
-* compressed
-* cached locally
-* uploaded in background
+- compressed
+- cached locally
+- uploaded in background
 
 Avoid large asset sizes.
 
@@ -499,29 +501,49 @@ Avoid large asset sizes.
 
 Illustrations must:
 
-* support healthcare themes
-* remain minimal
-* not distract from workflows
+- support healthcare themes
+- remain minimal
+- not distract from workflows
 
 ---
 
 # Decision Rules
 
 ## When Building Features
+
+1. Read this file first.
+
+2. Identify the files to change.
+
+3. Keep changes focused.
+
+4. Do not rewrite unrelated code.
+
+5. Follow existing patterns.
+
+6. Make sure the feature works end to end.
+
+7. Fix lint and type errors before finishing.
+
 If something is unclear or could be improved, suggest a better
 approach. If a new library would significantly help, recommend it,
 explain why, and ask before adding it.
 Do not install new libraries without approval.
+
 ---
 
 ## API Rules
 
 All endpoints must:
 
-* validate input with Zod
-* return typed responses
-* use consistent response format
-* handle errors gracefully
+- validate input with Zod
+- return typed responses
+- use consistent response format
+- handle errors gracefully
+
+Additional tooling:
+
+- Maintain a Postman collection: create an initial collection when the project starts and commit it to the repository (e.g., `/docs/postman_collection.json`). Update this collection whenever new APIs are added or existing endpoints change, and include the collection in PRs that add or modify routes.
 
 ---
 
@@ -531,10 +553,10 @@ Never trust client input.
 
 Always:
 
-* validate permissions
-* verify role access
-* sanitize uploads
-* secure medical data
+- validate permissions
+- verify role access
+- sanitize uploads
+- secure medical data
 
 Use Row Level Security in Supabase where appropriate.
 
@@ -544,11 +566,11 @@ Use Row Level Security in Supabase where appropriate.
 
 Optimize:
 
-* list rendering
-* image loading
-* sync batching
-* SQLite queries
-* dashboard queries
+- list rendering
+- image loading
+- sync batching
+- SQLite queries
+- dashboard queries
 
 Avoid unnecessary rerenders.
 
@@ -558,15 +580,15 @@ Avoid unnecessary rerenders.
 
 Use:
 
-* descriptive names
-* feature-based naming
-* consistent folder structure
+- descriptive names
+- feature-based naming
+- consistent folder structure
 
 Avoid:
 
-* vague abbreviations
-* generic utility names
-* unclear component names
+- vague abbreviations
+- generic utility names
+- unclear component names
 
 ---
 
@@ -574,20 +596,20 @@ Avoid:
 
 Commit messages should be:
 
-* small
-* focused
-* descriptive
+- small
+- focused
+- descriptive
 
 Format:
 feat: add offline vaccination queue
 
 Examples:
 
-* feat:
-* fix:
-* refactor:
-* chore:
-* docs:
+- feat:
+- fix:
+- refactor:
+- chore:
+- docs:
 
 ---
 
@@ -595,12 +617,12 @@ Examples:
 
 Critical flows requiring testing:
 
-* offline sync
-* vaccine recording
-* authentication
-* schedule generation
-* role access
-* queue reconciliation
+- offline sync
+- vaccine recording
+- authentication
+- schedule generation
+- role access
+- queue reconciliation
 
 ---
 
@@ -619,9 +641,9 @@ Priorities:
 
 Every implementation decision must support:
 
-* HEWs working in remote areas
-* caregivers needing clarity
-* administrators requiring reliable data
+- HEWs working in remote areas
+- caregivers needing clarity
+- administrators requiring reliable data
 
 Never sacrifice reliability for visual complexity.
 
