@@ -1,0 +1,93 @@
+
+# vaxilink monorepo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.crt
+
+# Dependencies
+node_modules/
+**/node_modules/
+vendor/
+
+# Build / dist
+dist/
+build/
+coverage/
+out/
+tmp/
+temp/
+.cache/
+.parcel-cache/
+.turbo/
+.next/
+**/.next/
+.nuxt/
+**/.nuxt/
+.svelte-kit/
+**/.svelte-kit/
+storybook-static/
+
+# Package manager artifacts
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+
+# Java / Kotlin / Gradle
+.gradle/
+**/build/
+*.class
+
+# .NET
+bin/
+obj/
+
+# Mobile / iOS / Android
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcuserdatad/
+*.xcuserstate
+*.apk
+*.aab
+
+# Terraform / infra
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Misc generated files
+*.tsbuildinfo
+*.map
