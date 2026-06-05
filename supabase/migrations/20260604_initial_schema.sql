@@ -32,7 +32,7 @@ create table if not exists public.regions (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.woredas (
+create table if not exists public.zones (
   id uuid primary key default gen_random_uuid(),
   region_id uuid not null references public.regions(id) on delete cascade,
   code text,
@@ -40,8 +40,20 @@ create table if not exists public.woredas (
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint woredas_region_name_key unique (region_id, name),
-  constraint woredas_region_code_key unique (region_id, code)
+  constraint zones_region_name_key unique (region_id, name),
+  constraint zones_region_code_key unique (region_id, code)
+);
+
+create table if not exists public.woredas (
+  id uuid primary key default gen_random_uuid(),
+  zone_id uuid not null references public.zones(id) on delete cascade,
+  code text,
+  name text not null,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint woredas_zone_name_key unique (zone_id, name),
+  constraint woredas_zone_code_key unique (zone_id, code)
 );
 
 create table if not exists public.kebeles (
@@ -63,6 +75,7 @@ create table if not exists public.profiles (
   phone text unique,
   avatar_url text,
   region_id uuid not null references public.regions(id),
+  zone_id uuid not null references public.zones(id),
   woreda_id uuid not null references public.woredas(id),
   kebele_id uuid not null references public.kebeles(id),
   is_active boolean not null default true,
@@ -74,6 +87,7 @@ create table if not exists public.households (
   id uuid primary key default gen_random_uuid(),
   household_code text not null unique,
   region_id uuid not null references public.regions(id),
+  zone_id uuid not null references public.zones(id),
   woreda_id uuid not null references public.woredas(id),
   kebele_id uuid not null references public.kebeles(id),
   address_line text,
@@ -133,6 +147,7 @@ create table if not exists public.clinics (
   clinic_code text unique,
   name text not null,
   region_id uuid not null references public.regions(id),
+  zone_id uuid not null references public.zones(id),
   woreda_id uuid not null references public.woredas(id),
   kebele_id uuid not null references public.kebeles(id),
   address_line text,
@@ -142,7 +157,7 @@ create table if not exists public.clinics (
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint clinics_name_area_key unique (region_id, woreda_id, kebele_id, name)
+  constraint clinics_name_area_key unique (region_id, zone_id, woreda_id, kebele_id, name)
 );
 
 create table if not exists public.children (
@@ -150,6 +165,7 @@ create table if not exists public.children (
   caregiver_profile_id uuid references public.caregiver_profiles(profile_id) on delete set null,
   household_id uuid references public.households(id) on delete set null,
   region_id uuid not null references public.regions(id),
+  zone_id uuid not null references public.zones(id),
   woreda_id uuid not null references public.woredas(id),
   kebele_id uuid not null references public.kebeles(id),
   first_name text not null,
@@ -261,13 +277,14 @@ create table if not exists public.community_feedback (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_woredas_region_id on public.woredas(region_id);
+create index if not exists idx_woredas_zone_id on public.woredas(zone_id);
 create index if not exists idx_kebeles_woreda_id on public.kebeles(woreda_id);
 create index if not exists idx_profiles_role on public.profiles(role);
-create index if not exists idx_profiles_area on public.profiles(region_id, woreda_id, kebele_id);
-create index if not exists idx_households_area on public.households(region_id, woreda_id, kebele_id);
+create index if not exists idx_profiles_area on public.profiles(region_id, zone_id, woreda_id, kebele_id);
+create index if not exists idx_households_area on public.households(region_id, zone_id, woreda_id, kebele_id);
 create index if not exists idx_children_caregiver_id on public.children(caregiver_profile_id);
-create index if not exists idx_children_area on public.children(region_id, woreda_id, kebele_id);
+create index if not exists idx_clinics_area on public.clinics(region_id, zone_id, woreda_id, kebele_id);
+create index if not exists idx_children_area on public.children(region_id, zone_id, woreda_id, kebele_id);
 create index if not exists idx_hew_kebele_assignments_hew on public.hew_kebele_assignments(hew_profile_id);
 create index if not exists idx_hew_kebele_assignments_kebele on public.hew_kebele_assignments(kebele_id);
 create index if not exists idx_hew_caregiver_assignments_hew on public.hew_caregiver_assignments(hew_profile_id);
@@ -281,6 +298,10 @@ create index if not exists idx_feedback_status on public.community_feedback(stat
 
 create trigger trg_regions_updated_at
 before update on public.regions
+for each row execute function public.set_updated_at();
+
+create trigger trg_zones_updated_at
+before update on public.zones
 for each row execute function public.set_updated_at();
 
 create trigger trg_woredas_updated_at
@@ -384,6 +405,7 @@ $$;
 
 alter table public.regions enable row level security;
 alter table public.woredas enable row level security;
+alter table public.zones enable row level security;
 alter table public.kebeles enable row level security;
 alter table public.profiles enable row level security;
 alter table public.households enable row level security;
@@ -422,6 +444,19 @@ using (true);
 
 create policy "authenticated manage woredas"
 on public.woredas
+for all
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+create policy "authenticated read zones"
+on public.zones
+for select
+to authenticated
+using (true);
+
+create policy "authenticated manage zones"
+on public.zones
 for all
 to authenticated
 using (public.is_admin())
