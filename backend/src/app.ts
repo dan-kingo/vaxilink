@@ -5,6 +5,8 @@ import compression from "compression";
 import logger from "./middlewares/logger.js";
 import corsMiddleware from "./middlewares/cors.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import config from "./config/index.js";
+import { sendSuccess } from "./utils/response.js";
 
 const app = express();
 
@@ -25,8 +27,23 @@ app.use(compression());
 
 // Basic health check
 app.get("/health", (_req, res) =>
-  res.json({ status: "ok", message: "Vaxilink backend is running" }),
+  sendSuccess(res, {
+    status: "ok",
+    message: "Vaxilink backend is running",
+    env: config.env,
+  }),
 );
+
+// Basic metrics (lightweight)
+app.get("/metrics", (_req, res) => {
+  const mem = process.memoryUsage();
+  sendSuccess(res, {
+    uptime_seconds: process.uptime(),
+    rss: mem.rss,
+    heapTotal: mem.heapTotal,
+    heapUsed: mem.heapUsed,
+  });
+});
 
 // 404 handler
 app.use((_req, res) => {
