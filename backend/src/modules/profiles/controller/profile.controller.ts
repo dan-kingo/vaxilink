@@ -1,11 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../../utils/response.js";
+import { sendSuccess, sendError } from "../../../utils/response.js";
 import {
   getProfileById,
   updateOwnProfile,
   adminUpdateProfile,
   listProfiles,
   deactivateProfile,
+  uploadProfileAvatar,
 } from "../services/profile.service.js";
 import {
   updateProfileSchema,
@@ -92,6 +93,26 @@ export async function deactivateProfileController(
     const id = req.params.id as string;
     await deactivateProfile(id);
     return sendSuccess(res, { message: "Profile deactivated successfully" });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function uploadAvatarController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.file) {
+      return sendError(res, "No file provided", 400);
+    }
+    const url = await uploadProfileAvatar(
+      req.user!.id,
+      req.file.buffer,
+      req.file.mimetype,
+    );
+    return sendSuccess(res, { avatar_url: url }, 200);
   } catch (err) {
     return next(err);
   }

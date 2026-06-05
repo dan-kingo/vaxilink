@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authenticate } from "../../../middlewares/auth.js";
+import { uploadAvatar } from "../../../middlewares/upload.js";
 import {
   getMeController,
   updateMeController,
@@ -7,12 +8,15 @@ import {
   listProfilesController,
   adminUpdateProfileController,
   deactivateProfileController,
+  uploadAvatarController,
 } from "../controller/profile.controller.js";
 
 const profileRouter = Router();
 
 profileRouter.get("/me", authenticate, getMeController);
 profileRouter.put("/me", authenticate, updateMeController);
+
+profileRouter.post("/avatar", authenticate, uploadAvatar, uploadAvatarController);
 
 profileRouter.get("/", authenticate, listProfilesController);
 profileRouter.get("/:id", authenticate, getProfileController);

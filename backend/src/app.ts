@@ -41,8 +41,34 @@ app.use("/auth", authRouter);
 app.use("/locations", locationsRouter);
 app.use("/profiles", profileRouter);
 
-// Swagger API docs
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// Swagger spec JSON
+app.get("/api-docs/swagger.json", (_req, res) => res.json(swaggerDocument));
+
+// Swagger UI
+const swaggerUiServe = swaggerUi.serve;
+app.use(
+  "/api-docs",
+  swaggerUiServe[0]!,
+  (_req, res, next) => {
+    if (_req.url === "/swagger-initializer.js") {
+      return res.type("js").send(`
+window.onload = function() {
+  window.ui = SwaggerUIBundle({
+    url: "/api-docs/swagger.json",
+    dom_id: '#swagger-ui',
+    deepLinking: true,
+    presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+    plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+    layout: "StandaloneLayout"
+  });
+};
+`);
+    }
+    return next();
+  },
+  swaggerUiServe[1]!,
+  swaggerUi.setup(swaggerDocument),
+);
 
 // Basic health check
 app.get("/health", (_req, res) =>

@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
+import { updateAvatar } from "../../../services/storage.js";
 import type { Profile, ProfileUpdate } from "../types/profile.types.js";
 
 const supabase = getSupabaseClient();
@@ -148,4 +149,20 @@ export async function deactivateProfile(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+}
+
+export async function uploadProfileAvatar(
+  profileId: string,
+  buffer: globalThis.Buffer,
+  mimeType: string,
+): Promise<string> {
+  const current = await getProfileById(profileId);
+  const url = await updateAvatar(profileId, buffer, mimeType, current.avatar_url);
+
+  await supabase
+    .from("profiles")
+    .update({ avatar_url: url })
+    .eq("id", profileId);
+
+  return url;
 }
