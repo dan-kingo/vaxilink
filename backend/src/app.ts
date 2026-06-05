@@ -10,7 +10,7 @@ import { fileURLToPath } from "url";
 import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
-import { authRouter, locationsRouter } from "./modules/index.js";
+import { authRouter, locationsRouter, profileRouter } from "./modules/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +39,7 @@ app.use(compression());
 // Feature routes
 app.use("/auth", authRouter);
 app.use("/locations", locationsRouter);
+app.use("/profiles", profileRouter);
 
 // Swagger API docs
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));

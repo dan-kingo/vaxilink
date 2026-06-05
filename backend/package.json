@@ -10,7 +10,10 @@
     "start": "node ./dist/server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "smoke": "tsx tests/smoke/health_smoke.ts",
-    "smoke:auth": "tsx tests/smoke/auth_routes.ts"
+    "smoke:auth": "tsx tests/smoke/auth_routes.ts",
+    "smoke:auth-middleware": "tsx tests/smoke/auth_middleware.ts",
+    "smoke:profiles": "tsx tests/smoke/profile_validation.ts",
+    "smoke:all": "npm run smoke && npm run smoke:auth && npm run smoke:auth-middleware"
   },
   "keywords": [],
   "author": "",
