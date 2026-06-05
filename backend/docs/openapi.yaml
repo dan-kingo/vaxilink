@@ -1,0 +1,616 @@
+openapi: 3.0.3
+info:
+  title: VaxiLink Backend API
+  version: 1.0.0
+  description: Swagger documentation for health, auth, and location endpoints.
+servers:
+  - url: http://localhost:5000
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags: [Health]
+      responses:
+        "200":
+          description: Service status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessHealthResponse"
+  /metrics:
+    get:
+      summary: Runtime metrics
+      tags: [Health]
+      responses:
+        "200":
+          description: Runtime metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMetricsResponse"
+  /auth/register:
+    post:
+      summary: Register a new user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSuccessResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/login:
+    post:
+      summary: Log in a user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: User authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSuccessResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/refresh:
+    post:
+      summary: Refresh an auth session
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Session refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSuccessResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/logout:
+    post:
+      summary: Log out a user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutRequest"
+      responses:
+        "200":
+          description: User logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/forgot-password:
+    post:
+      summary: Send password reset email
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "200":
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/reset-password:
+    post:
+      summary: Reset the user password
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: Password updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /locations/regions:
+    get:
+      summary: List regions
+      tags: [Locations]
+      responses:
+        "200":
+          description: Regions list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegionsResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /locations/zones:
+    get:
+      summary: List zones by region
+      tags: [Locations]
+      parameters:
+        - in: query
+          name: regionId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: regionCode
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Zones list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ZonesResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /locations/woredas:
+    get:
+      summary: Search woredas
+      tags: [Locations]
+      parameters:
+        - in: query
+          name: zoneId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: zoneCode
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+      responses:
+        "200":
+          description: Paged woredas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedWoredasResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /locations/kebeles:
+    get:
+      summary: Search kebeles
+      tags: [Locations]
+      parameters:
+        - in: query
+          name: woredaId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: woredaCode
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+      responses:
+        "200":
+          description: Paged kebeles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedKebelesResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ApiSuccess:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          nullable: true
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+    MessageResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                message:
+                  type: string
+    HealthData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        message:
+          type: string
+        env:
+          type: string
+    MetricsData:
+      type: object
+      properties:
+        uptime_seconds:
+          type: number
+        rss:
+          type: integer
+        heapTotal:
+          type: integer
+        heapUsed:
+          type: integer
+    SuccessHealthResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/HealthData"
+    SuccessMetricsResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/MetricsData"
+    RegisterRequest:
+      type: object
+      required:
+        [email, password, fullName, role, regionId, zoneId, woredaId, kebeleId]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [caregiver, hew, admin]
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        regionId:
+          type: string
+          format: uuid
+        zoneId:
+          type: string
+          format: uuid
+        woredaId:
+          type: string
+          format: uuid
+        kebeleId:
+          type: string
+          format: uuid
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+    LogoutRequest:
+      type: object
+      required: [accessToken, refreshToken]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+        redirectTo:
+          type: string
+          format: uri
+    ResetPasswordRequest:
+      type: object
+      required: [accessToken, newPassword]
+      properties:
+        accessToken:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+    AuthSession:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+        tokenType:
+          type: string
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+    AuthProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [caregiver, hew, admin]
+        full_name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          nullable: true
+        region_id:
+          type: string
+          format: uuid
+        zone_id:
+          type: string
+          format: uuid
+        woreda_id:
+          type: string
+          format: uuid
+        kebele_id:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
+    AuthData:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        profile:
+          $ref: "#/components/schemas/AuthProfile"
+        session:
+          $ref: "#/components/schemas/AuthSession"
+        emailConfirmationRequired:
+          type: boolean
+    AuthSuccessResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/AuthData"
+    Region:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+    Zone:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        region_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+    Woreda:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        zone_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+    Kebele:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        woreda_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+    RegionsResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Region"
+    ZonesResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Zone"
+    PagedWoredasResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Woreda"
+                total:
+                  type: integer
+                page:
+                  type: integer
+                limit:
+                  type: integer
+    PagedKebelesResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Kebele"
+                total:
+                  type: integer
+                page:
+                  type: integer
+                limit:
+                  type: integer

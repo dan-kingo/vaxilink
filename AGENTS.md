@@ -543,7 +543,7 @@ All endpoints must:
 
 Additional tooling:
 
-- Maintain a Postman collection: create an initial collection when the project starts and commit it to the repository (e.g., `/docs/postman_collection.json`). Update this collection whenever new APIs are added or existing endpoints change, and include the collection in PRs that add or modify routes.
+- Maintain Swagger/OpenAPI docs: create an initial OpenAPI spec when the project starts and commit it to the repository (e.g., `/docs/openapi.yaml`). Update the spec whenever new APIs are added or existing endpoints change, and include the docs in PRs that add or modify routes.
 
 ---
 

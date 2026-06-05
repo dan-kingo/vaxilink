@@ -1,11 +1,23 @@
 import express from "express";
 import helmet from "helmet";
 import compression from "compression";
+import swaggerUi from "swagger-ui-express";
+import yaml from "js-yaml";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
 import { authRouter, locationsRouter } from "./modules/index.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const swaggerDocument = yaml.load(
+  fs.readFileSync(path.join(__dirname, "../docs/openapi.yaml"), "utf8"),
+) as Record<string, unknown>;
 
 const app = express();
 
@@ -27,6 +39,9 @@ app.use(compression());
 // Feature routes
 app.use("/auth", authRouter);
 app.use("/locations", locationsRouter);
+
+// Swagger API docs
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Basic health check
 app.get("/health", (_req, res) =>
