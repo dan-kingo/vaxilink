@@ -8,6 +8,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
 import authRouter from "./modules/auth/routes/auth.routes.js";
+import locationsRouter from "./modules/locations/routes/locations.routes.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use(compression());
 
 // Feature routes
 app.use("/auth", authRouter);
+app.use("/locations", locationsRouter);
 
 // Basic health check
 app.get("/health", (_req, res) =>
