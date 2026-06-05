@@ -2,13 +2,10 @@ import express from "express";
 import helmet from "helmet";
 import compression from "compression";
 
-import logger from "./middlewares/logger.js";
-import corsMiddleware from "./middlewares/cors.js";
-import errorHandler from "./middlewares/errorHandler.js";
+import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
-import authRouter from "./modules/auth/routes/auth.routes.js";
-import locationsRouter from "./modules/locations/routes/locations.routes.js";
+import { authRouter, locationsRouter } from "./modules/index.js";
 
 const app = express();
 
