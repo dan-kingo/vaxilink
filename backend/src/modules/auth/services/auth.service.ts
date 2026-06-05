@@ -1,0 +1,202 @@
+import { getSupabaseClient } from "../../../database/index.js";
+import ApiError from "../../../errors/ApiError.js";
+import type { AuthProfile } from "../types/auth.types.js";
+import { mapSession } from "../utils/auth.utils.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  logoutSchema,
+  refreshSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "../schema/auth.schema.js";
+import { z } from "zod";
+
+type RegisterInput = z.infer<typeof registerSchema>;
+type LoginInput = z.infer<typeof loginSchema>;
+type RefreshInput = z.infer<typeof refreshSchema>;
+type LogoutInput = z.infer<typeof logoutSchema>;
+type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+const supabase = getSupabaseClient();
+
+async function getProfile(userId: string): Promise<AuthProfile> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id, role, full_name, phone, avatar_url, region_id, zone_id, woreda_id, kebele_id, is_active",
+    )
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw new ApiError(error.message, 500);
+  }
+
+  if (!data) {
+    throw new ApiError("Profile not found", 404);
+  }
+
+  return data as AuthProfile;
+}
+
+export async function register(input: RegisterInput) {
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: {
+        full_name: input.fullName,
+        role: input.role,
+        phone: input.phone ?? null,
+      },
+    },
+  });
+
+  if (signUpError) {
+    throw new ApiError(signUpError.message, 400);
+  }
+
+  if (!signUpData.user) {
+    throw new ApiError("Unable to create account", 400);
+  }
+
+  const profilePayload = {
+    id: signUpData.user.id,
+    role: input.role,
+    full_name: input.fullName,
+    phone: input.phone ?? null,
+    avatar_url: input.avatarUrl ?? null,
+    region_id: input.regionId,
+    zone_id: input.zoneId,
+    woreda_id: input.woredaId,
+    kebele_id: input.kebeleId,
+    is_active: true,
+  };
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .insert(profilePayload)
+    .select(
+      "id, role, full_name, phone, avatar_url, region_id, zone_id, woreda_id, kebele_id, is_active",
+    )
+    .single();
+
+  if (profileError) {
+    await supabase.auth.admin.deleteUser(signUpData.user.id);
+    throw new ApiError(profileError.message, 400);
+  }
+
+  return {
+    user: signUpData.user,
+    profile: profile as AuthProfile,
+    session: signUpData.session ? mapSession(signUpData.session) : null,
+    emailConfirmationRequired: !signUpData.session,
+  };
+}
+
+export async function login(input: LoginInput) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (error) {
+    throw new ApiError(error.message, 401);
+  }
+
+  if (!data.session || !data.user) {
+    throw new ApiError("Unable to login", 401);
+  }
+
+  const profile = await getProfile(data.user.id);
+
+  return {
+    user: data.user,
+    profile,
+    session: mapSession(data.session),
+  };
+}
+
+export async function refresh(input: RefreshInput) {
+  const { data, error } = await supabase.auth.refreshSession({
+    refresh_token: input.refreshToken,
+  });
+
+  if (error) {
+    throw new ApiError(error.message, 401);
+  }
+
+  if (!data.session || !data.user) {
+    throw new ApiError("Unable to refresh session", 401);
+  }
+
+  const profile = await getProfile(data.user.id);
+
+  return {
+    user: data.user,
+    profile,
+    session: mapSession(data.session),
+  };
+}
+
+export async function logout(input: LogoutInput) {
+  const { error: sessionError } = await supabase.auth.setSession({
+    access_token: input.accessToken,
+    refresh_token: input.refreshToken,
+  });
+
+  if (sessionError) {
+    throw new ApiError(sessionError.message, 401);
+  }
+
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+
+  if (error) {
+    throw new ApiError(error.message, 400);
+  }
+
+  return { message: "Logged out successfully" };
+}
+
+export async function forgotPassword(input: ForgotPasswordInput) {
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    input.email,
+    input.redirectTo ? { redirectTo: input.redirectTo } : undefined,
+  );
+
+  if (error) {
+    throw new ApiError(error.message, 400);
+  }
+
+  return {
+    message: "Password reset email sent",
+  };
+}
+
+export async function resetPassword(input: ResetPasswordInput) {
+  const { data: userData, error: userError } = await supabase.auth.getUser(
+    input.accessToken,
+  );
+
+  if (userError) {
+    throw new ApiError(userError.message, 401);
+  }
+
+  if (!userData.user) {
+    throw new ApiError("Invalid access token", 401);
+  }
+
+  const { error } = await supabase.auth.admin.updateUserById(userData.user.id, {
+    password: input.newPassword,
+  });
+
+  if (error) {
+    throw new ApiError(error.message, 400);
+  }
+
+  return {
+    message: "Password updated successfully",
+  };
+}

@@ -7,6 +7,7 @@ import corsMiddleware from "./middlewares/cors.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
+import authRouter from "./modules/auth/routes/auth.routes.js";
 
 const app = express();
 
@@ -24,6 +25,9 @@ app.use(express.json({ limit: "10mb" }));
 
 // Response compression
 app.use(compression());
+
+// Feature routes
+app.use("/auth", authRouter);
 
 // Basic health check
 app.get("/health", (_req, res) =>

@@ -1,0 +1,103 @@
+import type { Request, Response, NextFunction } from "express";
+
+import { sendSuccess } from "../../../utils/response.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  logoutSchema,
+  refreshSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "../schema/auth.schema.js";
+import {
+  forgotPassword,
+  login,
+  logout,
+  refresh,
+  register,
+  resetPassword,
+} from "../services/auth.service.js";
+
+export async function registerController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = registerSchema.parse(req.body);
+    const result = await register(input);
+    return sendSuccess(res, result, 201);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function loginController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = loginSchema.parse(req.body);
+    const result = await login(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function refreshController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = refreshSchema.parse(req.body);
+    const result = await refresh(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function logoutController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = logoutSchema.parse(req.body);
+    const result = await logout(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function forgotPasswordController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = forgotPasswordSchema.parse(req.body);
+    const result = await forgotPassword(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function resetPasswordController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = resetPasswordSchema.parse(req.body);
+    const result = await resetPassword(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}

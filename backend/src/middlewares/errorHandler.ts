@@ -1,4 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
+import { ZodError } from "zod";
+
+import ApiError from "../errors/ApiError.js";
+import { sendError } from "../utils/response.js";
 
 export default function errorHandler(
   err: any,
@@ -8,6 +12,15 @@ export default function errorHandler(
 ) {
   // eslint-disable-next-line no-console
   console.error(err);
+
+  if (err instanceof ZodError) {
+    return sendError(res, "Validation failed", 400);
+  }
+
+  if (err instanceof ApiError) {
+    return sendError(res, err.message, err.status);
+  }
+
   const status = err?.status || 500;
-  res.status(status).json({ error: err?.message || "Internal Server Error" });
+  return sendError(res, err?.message || "Internal Server Error", status);
 }
