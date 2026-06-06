@@ -291,20 +291,31 @@ Each feature module should contain:
 
 # Mobile Architecture
 
+```
+/app          — Expo Router file-based routing (screens as files)
 /src
-/app
-/components
-/features
-/store
-/hooks
-/services
-/database
-/offline
-/utils
-/constants
-/types
+  /api          — API client, axios instance, typed endpoints
+  /components   — Shared/reusable UI components
+  /config       — App configuration, env vars
+  /constants    — App-wide constants, theme tokens
+  /features     — Feature-based modules (feature-first)
+  /hooks        — Custom React hooks
+  /lib          — Utility libraries and helpers
+  /providers    — React context providers
+  /services     — External service integrations (notifications, etc.)
+  /store        — Zustand stores (auth, session, sync, UI state)
+  /types        — Shared TypeScript types
+  /utils        — Pure utility functions
+  /database     — SQLite database setup, migrations, queries
+  /offline      — Offline sync engine, queue, reconciliation
+  /schemas      — Zod schemas for validation
+  /validators   — Validation helpers and transformers
+  /screens      — Screen-level components (legacy, prefer /app)
+  /navigation   — Navigation configuration (legacy, prefer /app)
+/assets         — Static assets (images, fonts, etc.)
+```
 
-Feature-first organization is preferred.
+Feature-first organization under `src/features/` is preferred.
 
 ---
 
