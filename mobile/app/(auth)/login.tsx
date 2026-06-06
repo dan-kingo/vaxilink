@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Image, Pressable, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { router } from "expo-router"
 import { Check, Eye, EyeOff } from "lucide-react-native"
@@ -194,12 +194,14 @@ export default function LoginScreen() {
               accessibilityRole="button"
               disabled={login.isPending}
               onPress={handleSubmit(handleLogin)}
-              className="mt-8 h-14 items-center justify-center rounded-full bg-[#2588EB]"
+              className="mt-8 h-14 flex-row items-center justify-center rounded-full bg-[#2588EB] opacity-100"
               style={({ pressed }) => [{ opacity: pressed || login.isPending ? 0.78 : 1 }]}
             >
-              <Text className="text-lg font-semibold text-white">
-                {login.isPending ? authText("loggingIn") : authText("login")}
-              </Text>
+              {login.isPending ? (
+                <ActivityIndicator color="#ffffff" size="small" />
+              ) : (
+                <Text className="text-lg font-semibold text-white">{authText("login")}</Text>
+              )}
             </Pressable>
 
             <Pressable

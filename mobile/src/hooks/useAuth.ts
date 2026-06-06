@@ -36,8 +36,10 @@ export function useLogin() {
         showToast({ title: safeT(t, "status.loginSuccessful", "Welcome back"), type: "success" })
       }
     },
-    onError: () => {
-      showToast({ title: safeT(t, "status.loginFailed", "Login failed"), type: "error" })
+    onError: (error) => {
+      const apiErr = (error as unknown as ApiError)?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
+      const msg = apiErr || safeT(t, "status.loginFailed", "Login failed")
+      showToast({ title: msg, type: "error" })
     },
   })
 }
@@ -59,8 +61,7 @@ export function useRegister() {
         zoneId: data.zoneId,
         woredaId: data.woredaId,
         kebeleId: data.kebeleId,
-        employeeCode: data.employeeCode,
-        supervisorName: data.supervisorName,
+        ...(data.role === "hew" && { employeeCode: data.employeeCode, supervisorName: data.supervisorName }),
       }),
     onSuccess: async (response) => {
       if (response.data.success) {
@@ -75,10 +76,10 @@ export function useRegister() {
       }
     },
     onError: (error) => {
-      const axiosErr = error as { response?: { data?: ApiError } }
-      const apiErr = axiosErr?.response?.data
-      const msg = apiErr?.error || safeT(t, "status.registerFailed", "Registration failed")
-      const details = apiErr?.details
+      const err = error as unknown as ApiError
+      const apiErr = err?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
+      const details = err?.details || (error as { response?: { data?: ApiError } })?.response?.data?.details
+      const msg = apiErr || safeT(t, "status.registerFailed", "Registration failed")
       console.log("[Register] Request failed:", msg, details ? JSON.stringify(details) : "")
       showToast({ title: msg, type: "error" })
     },
@@ -106,17 +107,47 @@ export function useLogout() {
 }
 
 export function useForgotPassword() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
+
   return useMutation({
     mutationFn: (data: ForgotPasswordForm) => authApi.forgotPassword(data.email),
+    onSuccess: (response) => {
+      if (response.data.success) {
+        showToast({ title: safeT(t, "status.resetEmailSent", "Check your email"), type: "success" })
+      } else {
+        showToast({ title: response.data.error || "Request failed", type: "error" })
+      }
+    },
+    onError: (error) => {
+      const apiErr = (error as unknown as ApiError)?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
+      const msg = apiErr || safeT(t, "status.requestFailed", "Something went wrong")
+      showToast({ title: msg, type: "error" })
+    },
   })
 }
 
 export function useResetPassword() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
+
   return useMutation({
     mutationFn: (data: ResetPasswordForm) =>
       authApi.resetPassword({
         accessToken: data.accessToken,
         newPassword: data.newPassword,
       }),
+    onSuccess: (response) => {
+      if (response.data.success) {
+        showToast({ title: safeT(t, "status.passwordReset", "Password updated"), type: "success" })
+      } else {
+        showToast({ title: response.data.error || "Password reset failed", type: "error" })
+      }
+    },
+    onError: (error) => {
+      const apiErr = (error as unknown as ApiError)?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
+      const msg = apiErr || safeT(t, "status.requestFailed", "Something went wrong")
+      showToast({ title: msg, type: "error" })
+    },
   })
 }

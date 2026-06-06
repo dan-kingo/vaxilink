@@ -1,5 +1,6 @@
 import { useState } from "react"
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -180,7 +181,7 @@ export default function RegisterScreen() {
               </View>
               {i < STEPS.length - 1 && (
                 <View
-                  className={`mx-1 h-[2px] w-10 rounded-full sm:w-14 ${
+                  className={`mx-1 h-0.5 w-10 rounded-full sm:w-14 ${
                     i < step ? "bg-[#24A86B]" : "bg-gray-300"
                   }`}
                 />
@@ -606,9 +607,11 @@ export default function RegisterScreen() {
                 register.isPending ? "opacity-60" : ""
               }`}
             >
-              <Text className="text-base font-semibold text-white">
-                {register.isPending ? authText("submitting") : authText("submit")}
-              </Text>
+              {register.isPending ? (
+                <ActivityIndicator color="#ffffff" size="small" />
+              ) : (
+                <Text className="text-base font-semibold text-white">{authText("submit")}</Text>
+              )}
             </Pressable>
           )}
         </View>

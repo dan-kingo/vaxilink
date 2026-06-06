@@ -68,7 +68,7 @@ export function ShimmerTextRows({ rows = 3 }: { rows?: number }) {
 
 export function ShimmerProfileCard() {
   return (
-    <View className="mt-4 w-full max-w-[280px] rounded-xl bg-gray-50 px-6 py-4">
+    <View className="mt-4 w-full max-w-70 rounded-xl bg-gray-50 px-6 py-4">
       <View className="items-center gap-3">
         <Shimmer width="72%" height={18} borderRadius={999} />
         <Shimmer width="42%" height={14} borderRadius={999} />
