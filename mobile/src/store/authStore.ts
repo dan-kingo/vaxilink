@@ -6,12 +6,14 @@ type AuthState = {
   profile: AuthProfile | null
   isAuthenticated: boolean
   isLoading: boolean
+  onboardingDone: boolean
 }
 
 type AuthActions = {
   setSession: (session: AuthSession | null) => void
   setProfile: (profile: AuthProfile | null) => void
   setLoading: (isLoading: boolean) => void
+  setOnboardingDone: (done: boolean) => void
   hydrate: (data: AuthData) => void
   clear: () => void
 }
@@ -21,10 +23,12 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   profile: null,
   isAuthenticated: false,
   isLoading: true,
+  onboardingDone: false,
 
   setSession: (session) => set({ session, isAuthenticated: !!session }),
   setProfile: (profile) => set({ profile }),
   setLoading: (isLoading) => set({ isLoading }),
+  setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
 
   hydrate: (data) =>
     set({

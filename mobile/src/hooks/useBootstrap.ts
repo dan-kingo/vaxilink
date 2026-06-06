@@ -1,23 +1,34 @@
 import { useEffect } from "react"
 import { useAuthStore } from "@/store/authStore"
 import { loadSession, clearSession } from "@/services/sessionService"
+import { asyncStorage } from "@/lib/storage"
 
 export function useBootstrap() {
-  const { hydrate, setLoading, clear } = useAuthStore()
+  const { hydrate, setLoading, setOnboardingDone, clear } = useAuthStore()
 
   useEffect(() => {
     let mounted = true
 
     async function bootstrap() {
-      const { accessToken, refreshToken, profile } = await loadSession()
+      const [sessionData, onboardingDone] = await Promise.all([
+        loadSession(),
+        asyncStorage.getOnboardingDone(),
+      ])
 
       if (!mounted) return
 
-      if (accessToken && refreshToken && profile) {
+      setOnboardingDone(onboardingDone)
+
+      if (sessionData.accessToken && sessionData.refreshToken && sessionData.profile) {
         hydrate({
-          user: { id: profile.id, email: "" },
-          profile,
-          session: { accessToken, refreshToken, expiresIn: 0, tokenType: "bearer" },
+          user: { id: sessionData.profile.id, email: "" },
+          profile: sessionData.profile,
+          session: {
+            accessToken: sessionData.accessToken,
+            refreshToken: sessionData.refreshToken,
+            expiresIn: 0,
+            tokenType: "bearer",
+          },
         })
       } else {
         await clearSession()
@@ -30,5 +41,5 @@ export function useBootstrap() {
     return () => {
       mounted = false
     }
-  }, [hydrate, setLoading, clear])
+  }, [hydrate, setLoading, setOnboardingDone, clear])
 }
