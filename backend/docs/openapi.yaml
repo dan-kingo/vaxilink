@@ -2,9 +2,24 @@ openapi: 3.0.3
 info:
   title: VaxiLink Backend API
   version: 1.0.0
-  description: Swagger documentation for health, auth, and location endpoints.
+  description: Swagger documentation for VaxiLink Backend API — health, auth, locations, profiles, households, caregivers, and HEW management.
 servers:
   - url: http://localhost:5000
+tags:
+  - name: Health
+    description: Health and metrics endpoints
+  - name: Auth
+    description: Authentication endpoints
+  - name: Locations
+    description: Geography hierarchy endpoints
+  - name: Profiles
+    description: User profile management
+  - name: Households
+    description: Household management
+  - name: Caregivers
+    description: Caregiver profile management
+  - name: HEWs
+    description: Health Extension Worker management and assignments
 paths:
   /health:
     get:

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { sendSuccess, sendError } from "../../../utils/response.js";
+import { sendSuccess } from "../../../utils/response.js";
 import {
   createHousehold,
   getHouseholdById,

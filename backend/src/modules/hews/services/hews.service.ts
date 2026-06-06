@@ -206,6 +206,34 @@ export async function createCaregiverAssignment(
   input: HewCaregiverAssignmentCreate,
   assignedBy: string,
 ): Promise<HewCaregiverAssignment> {
+  const { data: caregiverProfile, error: cpe } = await supabase
+    .from("profiles")
+    .select("kebele_id")
+    .eq("id", input.caregiver_profile_id)
+    .maybeSingle();
+
+  if (cpe) throw new ApiError(cpe.message, 500);
+  if (!caregiverProfile) throw new ApiError("Caregiver profile not found", 404);
+
+  const { data: hewAssignments, error: hae } = await supabase
+    .from("hew_kebele_assignments")
+    .select("kebele_id")
+    .eq("hew_profile_id", hewProfileId)
+    .or(`ends_on.is.null,ends_on.gte.${new Date().toISOString().split("T")[0]}`);
+
+  if (hae) throw new ApiError(hae.message, 500);
+
+  const hasAccess = hewAssignments?.some(
+    (a: { kebele_id: string }) => a.kebele_id === caregiverProfile.kebele_id,
+  );
+
+  if (!hasAccess) {
+    throw new ApiError(
+      "HEW is not assigned to the caregiver's kebele or has no active assignment",
+      403,
+    );
+  }
+
   const { data, error } = await supabase
     .from("hew_caregiver_assignments")
     .insert({

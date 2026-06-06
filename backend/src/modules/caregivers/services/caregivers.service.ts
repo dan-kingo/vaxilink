@@ -18,6 +18,16 @@ export async function createCaregiverProfile(input: CaregiverProfileCreate): Pro
   if (!profile) throw new ApiError("Profile not found", 404);
   if (profile.role !== "caregiver") throw new ApiError("Profile is not a caregiver", 400);
 
+  if (input.household_id) {
+    const { data: household, error: he } = await supabase
+      .from("households")
+      .select("id")
+      .eq("id", input.household_id)
+      .maybeSingle();
+    if (he) throw new ApiError(he.message, 500);
+    if (!household) throw new ApiError("Household not found", 404);
+  }
+
   const { data, error } = await supabase
     .from("caregiver_profiles")
     .insert({
@@ -56,7 +66,6 @@ export async function listCaregiverProfiles(params: {
   page: number;
   limit: number;
   household_id?: string | undefined;
-  q?: string | undefined;
 }) {
   const page = Math.max(1, params.page);
   const limit = Math.min(100, Math.max(1, params.limit));
