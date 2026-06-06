@@ -1,0 +1,159 @@
+import { getSupabaseClient } from "../../../database/index.js";
+import ApiError from "../../../errors/ApiError.js";
+import type { Child, ChildCreate, ChildUpdate } from "../types/children.types.js";
+
+const supabase = getSupabaseClient();
+
+const SELECT_FIELDS =
+  "id, caregiver_profile_id, household_id, region_id, zone_id, woreda_id, kebele_id, first_name, last_name, sex, date_of_birth, birth_facility_id, registration_source, photo_url, is_active, created_by_profile_id, created_at, updated_at";
+
+async function verifyAreaChain(region_id: string, zone_id: string, woreda_id: string, kebele_id: string): Promise<void> {
+  const { data: kebele, error: ke } = await supabase
+    .from("kebeles")
+    .select("woreda_id")
+    .eq("id", kebele_id)
+    .maybeSingle();
+
+  if (ke) throw new ApiError(ke.message, 500);
+  if (!kebele) throw new ApiError("kebele_id not found", 400);
+  if (kebele.woreda_id !== woreda_id) throw new ApiError("kebele_id does not belong to given woreda_id", 400);
+
+  const { data: woreda, error: we } = await supabase
+    .from("woredas")
+    .select("zone_id")
+    .eq("id", woreda_id)
+    .maybeSingle();
+
+  if (we) throw new ApiError(we.message, 500);
+  if (!woreda) throw new ApiError("woreda_id not found", 400);
+  if (woreda.zone_id !== zone_id) throw new ApiError("woreda_id does not belong to given zone_id", 400);
+
+  const { data: zone, error: ze } = await supabase
+    .from("zones")
+    .select("region_id")
+    .eq("id", zone_id)
+    .maybeSingle();
+
+  if (ze) throw new ApiError(ze.message, 500);
+  if (!zone) throw new ApiError("zone_id not found", 400);
+  if (zone.region_id !== region_id) throw new ApiError("zone_id does not belong to given region_id", 400);
+}
+
+export async function createChild(input: ChildCreate, createdByProfileId: string | undefined): Promise<Child> {
+  await verifyAreaChain(input.region_id, input.zone_id, input.woreda_id, input.kebele_id);
+
+  const { data, error } = await supabase
+    .from("children")
+    .insert({
+      caregiver_profile_id: input.caregiver_profile_id ?? null,
+      household_id: input.household_id ?? null,
+      region_id: input.region_id,
+      zone_id: input.zone_id,
+      woreda_id: input.woreda_id,
+      kebele_id: input.kebele_id,
+      first_name: input.first_name,
+      last_name: input.last_name ?? null,
+      sex: input.sex,
+      date_of_birth: input.date_of_birth,
+      birth_facility_id: input.birth_facility_id ?? null,
+      registration_source: input.registration_source ?? "mobile",
+      photo_url: input.photo_url ?? null,
+      created_by_profile_id: createdByProfileId ?? null,
+    })
+    .select(SELECT_FIELDS)
+    .single();
+
+  if (error) throw new ApiError(error.message, 400);
+
+  return data as Child;
+}
+
+export async function getChildById(id: string): Promise<Child> {
+  const { data, error } = await supabase
+    .from("children")
+    .select(SELECT_FIELDS)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new ApiError(error.message, 500);
+  if (!data) throw new ApiError("Child not found", 404);
+
+  return data as Child;
+}
+
+export async function listChildren(params: {
+  page: number;
+  limit: number;
+  caregiver_profile_id?: string | undefined;
+  region_id?: string | undefined;
+  zone_id?: string | undefined;
+  woreda_id?: string | undefined;
+  kebele_id?: string | undefined;
+}) {
+  const page = Math.max(1, params.page);
+  const limit = Math.min(100, Math.max(1, params.limit));
+  const from = (page - 1) * limit;
+  const to = page * limit - 1;
+
+  let query = supabase
+    .from("children")
+    .select(SELECT_FIELDS, { count: "exact" })
+    .order("created_at", { ascending: false });
+
+  if (params.caregiver_profile_id) query = query.eq("caregiver_profile_id", params.caregiver_profile_id);
+  if (params.region_id) query = query.eq("region_id", params.region_id);
+  if (params.zone_id) query = query.eq("zone_id", params.zone_id);
+  if (params.woreda_id) query = query.eq("woreda_id", params.woreda_id);
+  if (params.kebele_id) query = query.eq("kebele_id", params.kebele_id);
+
+  const { data, count, error } = await query.range(from, to);
+
+  if (error) throw new ApiError(error.message, 500);
+  return {
+    data: (data as Child[]) || [],
+    total: count || 0,
+    page,
+    limit,
+  };
+}
+
+export async function updateChild(id: string, updates: ChildUpdate): Promise<Child> {
+  const safeFields: (keyof ChildUpdate)[] = [
+    "first_name",
+    "last_name",
+    "household_id",
+    "photo_url",
+    "is_active",
+  ];
+
+  const payload: Record<string, unknown> = {};
+  for (const field of safeFields) {
+    const val = updates[field];
+    if (val !== undefined) {
+      payload[field] = val;
+    }
+  }
+
+  if (Object.keys(payload).length === 0) {
+    throw new ApiError("No valid fields to update", 400);
+  }
+
+  const { data, error } = await supabase
+    .from("children")
+    .update(payload)
+    .eq("id", id)
+    .select(SELECT_FIELDS)
+    .single();
+
+  if (error) throw new ApiError(error.message, 400);
+  return data as Child;
+}
+
+export async function deactivateChild(id: string): Promise<void> {
+  const { error } = await supabase
+    .from("children")
+    .update({ is_active: false })
+    .eq("id", id);
+
+  if (error) throw new ApiError(error.message, 400);
+}

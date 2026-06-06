@@ -7,3 +7,5 @@ export { default as hewsRouter } from "./hews/routes/hews.routes.js";
 export { default as clinicsRouter } from "./clinics/routes/clinics.routes.js";
 export { default as vaccinesRouter } from "./vaccines/routes/vaccines.routes.js";
 export { default as schedulesRouter } from "./schedules/routes/schedules.routes.js";
+export { default as childrenRouter } from "./children/routes/children.routes.js";
+export { default as childVaccineRecordsRouter } from "./child-vaccine-records/routes/child-vaccine-records.routes.js";

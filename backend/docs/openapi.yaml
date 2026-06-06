@@ -26,6 +26,10 @@ tags:
     description: Vaccine catalog management
   - name: Schedules
     description: Immunization schedule rules and computed schedule for children
+  - name: Children
+    description: Child registration and management
+  - name: Vaccine Records
+    description: Vaccination records for children
 paths:
   /health:
     get:
@@ -1443,6 +1447,236 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/InternalError"
+  /children:
+    get:
+      summary: List children
+      tags: [Children]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: caregiver_profile_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: region_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: zone_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: woreda_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: kebele_id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Paginated list of children
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildrenListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      summary: Register a child
+      tags: [Children]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChildRequest"
+      responses:
+        "201":
+          description: Child registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /children/{id}:
+    get:
+      summary: Get child by ID
+      tags: [Children]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Child data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      summary: Update child
+      tags: [Children]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChildRequest"
+      responses:
+        "200":
+          description: Child updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      summary: Deactivate (soft-delete) child
+      tags: [Children]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Child deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /children/{childId}/vaccine-records:
+    get:
+      summary: List vaccine records for a child
+      tags: [Vaccine Records]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: childId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Vaccine records list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccineRecordsListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      summary: Record a vaccination
+      tags: [Vaccine Records]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: childId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVaccineRecordRequest"
+      responses:
+        "201":
+          description: Vaccine record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccineRecordResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Duplicate vaccine record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
 components:
   responses:
     BadRequest:
@@ -2572,6 +2806,256 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/ComputedDose"
+    Child:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        caregiver_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        household_id:
+          type: string
+          format: uuid
+          nullable: true
+        region_id:
+          type: string
+          format: uuid
+        zone_id:
+          type: string
+          format: uuid
+        woreda_id:
+          type: string
+          format: uuid
+        kebele_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+          nullable: true
+        sex:
+          type: string
+          enum: [male, female, other]
+        date_of_birth:
+          type: string
+          format: date
+        birth_facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        registration_source:
+          type: string
+          enum: [mobile, web, migration]
+        photo_url:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        created_by_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ChildResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/Child"
+    ChildrenListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Child"
+                total:
+                  type: integer
+                page:
+                  type: integer
+                limit:
+                  type: integer
+    CreateChildRequest:
+      type: object
+      required:
+        - region_id
+        - zone_id
+        - woreda_id
+        - kebele_id
+        - first_name
+        - sex
+        - date_of_birth
+      properties:
+        caregiver_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        household_id:
+          type: string
+          format: uuid
+          nullable: true
+        region_id:
+          type: string
+          format: uuid
+        zone_id:
+          type: string
+          format: uuid
+        woreda_id:
+          type: string
+          format: uuid
+        kebele_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        last_name:
+          type: string
+          maxLength: 255
+          nullable: true
+        sex:
+          type: string
+          enum: [male, female, other]
+        date_of_birth:
+          type: string
+          format: date
+        birth_facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        registration_source:
+          type: string
+          enum: [mobile, web, migration]
+          default: mobile
+        photo_url:
+          type: string
+          maxLength: 500
+          nullable: true
+    UpdateChildRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        last_name:
+          type: string
+          maxLength: 255
+          nullable: true
+        household_id:
+          type: string
+          format: uuid
+          nullable: true
+        photo_url:
+          type: string
+          maxLength: 500
+          nullable: true
+        is_active:
+          type: boolean
+    VaccineRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        child_id:
+          type: string
+          format: uuid
+        vaccine_id:
+          type: string
+          format: uuid
+        dose_number:
+          type: integer
+        administered_on:
+          type: string
+          format: date
+        recorded_by_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        batch_number:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [offline, web, sync]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    VaccineRecordResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/VaccineRecord"
+    VaccineRecordsListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/VaccineRecord"
+    CreateVaccineRecordRequest:
+      type: object
+      required:
+        - vaccine_id
+        - dose_number
+        - administered_on
+      properties:
+        vaccine_id:
+          type: string
+          format: uuid
+        dose_number:
+          type: integer
+          minimum: 1
+        administered_on:
+          type: string
+          format: date
+        facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        batch_number:
+          type: string
+          maxLength: 100
+          nullable: true
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+        source:
+          type: string
+          enum: [offline, web, sync]
+          default: web
 
   securitySchemes:
     bearerAuth:
