@@ -1,8 +1,9 @@
 import { useEffect } from "react"
-import { View, Text, Image, ActivityIndicator, Dimensions } from "react-native"
+import { View, Text, Image, Dimensions } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
+import { Shimmer } from "@/components/Shimmer"
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window")
 
@@ -63,11 +64,12 @@ export default function WelcomeScreen() {
             </Text>
           </View>
 
-          {/* Bottom Spinner */}
-          <ActivityIndicator size="large" color="#2563eb" className="mb-6" />
+          <View className="mb-6 w-full max-w-[220px] gap-3">
+            <Shimmer height={12} width="100%" borderRadius={999} />
+            <Shimmer height={12} width="68%" borderRadius={999} />
+          </View>
         </View>
       </View>
     </ScreenWrapper>
   )
 }
-

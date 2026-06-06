@@ -1,5 +1,6 @@
 import * as ImagePicker from "expo-image-picker"
 import { Alert } from "react-native"
+import { i18n } from "@/locales"
 import type { MediaFile } from "@/types/media"
 
 type MediaOptions = {
@@ -31,8 +32,8 @@ export async function pickImage(options?: MediaOptions): Promise<MediaFile | nul
 
   if (!permission.granted && !permission.canAskAgain) {
     Alert.alert(
-      "Permission Required",
-      "Please enable photo library access in Settings to select a photo.",
+      i18n.t("status.permissionRequired"),
+      i18n.t("status.photoLibrarySettingsRequired"),
     )
     return null
   }
@@ -40,7 +41,7 @@ export async function pickImage(options?: MediaOptions): Promise<MediaFile | nul
   if (!permission.granted) {
     const result = await ImagePicker.requestMediaLibraryPermissionsAsync()
     if (!result.granted) {
-      Alert.alert("Permission Denied", "Photo library access is required to select a photo.")
+      Alert.alert(i18n.t("status.permissionDenied"), i18n.t("status.photoLibraryAccessRequired"))
       return null
     }
   }
@@ -62,8 +63,8 @@ export async function takePhoto(options?: MediaOptions): Promise<MediaFile | nul
 
   if (!permission.granted && !permission.canAskAgain) {
     Alert.alert(
-      "Permission Required",
-      "Please enable camera access in Settings to take a photo.",
+      i18n.t("status.permissionRequired"),
+      i18n.t("status.cameraSettingsRequired"),
     )
     return null
   }
@@ -71,7 +72,7 @@ export async function takePhoto(options?: MediaOptions): Promise<MediaFile | nul
   if (!permission.granted) {
     const result = await ImagePicker.requestCameraPermissionsAsync()
     if (!result.granted) {
-      Alert.alert("Permission Denied", "Camera access is required to take a photo.")
+      Alert.alert(i18n.t("status.permissionDenied"), i18n.t("status.cameraAccessRequired"))
       return null
     }
   }

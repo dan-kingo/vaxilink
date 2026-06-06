@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { View, ActivityIndicator } from "react-native"
+import { View } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useAuthStore } from "@/store/authStore"
 import { useBootstrap } from "@/hooks/useBootstrap"
 import { initI18n } from "@/locales"
+import { ToastProvider } from "@/components/ToastProvider"
+import { Shimmer } from "@/components/Shimmer"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,7 +32,11 @@ function BootstrapGate({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#2563eb" />
+        <View className="w-full max-w-[260px] gap-4 px-8">
+          <Shimmer height={20} width="76%" borderRadius={999} />
+          <Shimmer height={14} width="100%" borderRadius={999} />
+          <Shimmer height={14} width="64%" borderRadius={999} />
+        </View>
       </View>
     )
   }
@@ -56,7 +62,11 @@ function LocalizationGate({ children }: { children: ReactNode }) {
   if (!isReady) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#2563eb" />
+        <View className="w-full max-w-[260px] gap-4 px-8">
+          <Shimmer height={20} width="76%" borderRadius={999} />
+          <Shimmer height={14} width="100%" borderRadius={999} />
+          <Shimmer height={14} width="64%" borderRadius={999} />
+        </View>
       </View>
     )
   }
@@ -69,7 +79,9 @@ export function AppProviders({ children }: AppProvidersProps) {
     <SafeAreaProvider>
       <LocalizationGate>
         <QueryClientProvider client={queryClient}>
-          <BootstrapGate>{children}</BootstrapGate>
+          <ToastProvider>
+            <BootstrapGate>{children}</BootstrapGate>
+          </ToastProvider>
         </QueryClientProvider>
       </LocalizationGate>
     </SafeAreaProvider>

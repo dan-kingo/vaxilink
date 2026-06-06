@@ -1,9 +1,10 @@
-import { View, Text, Pressable, ActivityIndicator } from "react-native"
+import { View, Text, Pressable } from "react-native"
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper, Container } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
+import { ShimmerProfileCard } from "@/components/Shimmer"
 
 export default function HomeScreen() {
   const { t } = useTranslation()
@@ -18,15 +19,13 @@ export default function HomeScreen() {
           <Text className="text-2xl font-semibold text-gray-800">{t("main.dashboard")}</Text>
           <Text className="text-sm text-gray-400">{t("main.welcome")}</Text>
 
-          {isFetching && (
-            <ActivityIndicator size="small" color="#2563eb" />
-          )}
+          {isFetching && !profile && <ShimmerProfileCard />}
 
           {profile && (
             <View className="mt-4 items-center gap-1 rounded-xl bg-gray-50 px-6 py-4">
               <Text className="text-base font-medium text-gray-700">{profile.full_name}</Text>
               <Text className="text-sm capitalize text-gray-500">{profile.role}</Text>
-              <Text className="text-xs text-gray-400">{profile.phone ?? "No phone"}</Text>
+              <Text className="text-xs text-gray-400">{profile.phone ?? t("main.noPhone")}</Text>
             </View>
           )}
 
@@ -36,7 +35,7 @@ export default function HomeScreen() {
             className="mt-6 rounded-xl bg-red-500 px-8 py-3"
           >
             <Text className="font-semibold text-white">
-              {logout.isPending ? "Logging out..." : "Logout"}
+              {logout.isPending ? t("main.loggingOut") : t("main.logout")}
             </Text>
           </Pressable>
         </View>

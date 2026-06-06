@@ -2,7 +2,7 @@ import { Dimensions, Image, Pressable, Text, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
-import { useLanguage } from "@/locales"
+import { LanguageSelector } from "@/components/LanguageSelector"
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window")
 
@@ -15,7 +15,6 @@ const wordmarkHeight = wordmarkWidth * (292 / 854)
 
 export default function AuthScreen() {
   const { t } = useTranslation()
-  const { language, toggleLanguage } = useLanguage()
 
   const handleGetStarted = () => {
     router.push("/(auth)/login")
@@ -24,17 +23,9 @@ export default function AuthScreen() {
   return (
     <ScreenWrapper withSafeArea={false}>
       <View className="flex-1 bg-white">
-        <Pressable
-          accessibilityLabel={language === "en" ? t("language.amharic") : t("language.english")}
-          accessibilityRole="button"
-          onPress={toggleLanguage}
-          className="absolute right-5 top-12 z-10 rounded-full bg-white/90 px-4 py-2 shadow"
-          style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-        >
-          <Text className="text-sm font-semibold text-[#061D3A]">
-            {language === "en" ? "አማ" : "EN"}
-          </Text>
-        </Pressable>
+        <View className="absolute right-5 top-12 z-10">
+          <LanguageSelector />
+        </View>
 
         <View style={{ height: heroHeight, width: "100%" }}>
           <Image

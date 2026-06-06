@@ -1,10 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import * as authApi from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
 import { persistSession, clearSession } from "@/services/sessionService"
+import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
 
 export function useLogin() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
   const hydrate = useAuthStore((s) => s.hydrate)
 
   return useMutation({
@@ -14,12 +18,18 @@ export function useLogin() {
         const authData = response.data.data
         await persistSession(authData.session, authData.profile)
         hydrate(authData)
+        showToast({ title: t("status.loginSuccessful"), type: "success" })
       }
+    },
+    onError: () => {
+      showToast({ title: t("status.loginFailed"), type: "error" })
     },
   })
 }
 
 export function useRegister() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
   const hydrate = useAuthStore((s) => s.hydrate)
 
   return useMutation({
@@ -41,12 +51,18 @@ export function useRegister() {
         const authData = response.data.data
         await persistSession(authData.session, authData.profile)
         hydrate(authData)
+        showToast({ title: t("status.registerSuccessful"), type: "success" })
       }
+    },
+    onError: () => {
+      showToast({ title: t("status.registerFailed"), type: "error" })
     },
   })
 }
 
 export function useLogout() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
   const clear = useAuthStore((s) => s.clear)
   const queryClient = useQueryClient()
 
@@ -59,6 +75,7 @@ export function useLogout() {
       await clearSession()
       clear()
       queryClient.clear()
+      showToast({ title: t("status.logoutComplete"), type: "success" })
     },
   })
 }
