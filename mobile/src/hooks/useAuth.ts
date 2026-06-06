@@ -10,6 +10,11 @@ type LoginMutationInput = LoginForm & {
   rememberMe?: boolean
 }
 
+function safeT(t: (key: string) => string, key: string, fallback: string): string {
+  const val = t(key)
+  return val === key ? fallback : val
+}
+
 export function useLogin() {
   const { t } = useTranslation()
   const { showToast } = useToast()
@@ -27,11 +32,11 @@ export function useLogin() {
         }
 
         hydrate(authData)
-        showToast({ title: t("status.loginSuccessful"), type: "success" })
+        showToast({ title: safeT(t, "status.loginSuccessful", "Welcome back"), type: "success" })
       }
     },
     onError: () => {
-      showToast({ title: t("status.loginFailed"), type: "error" })
+      showToast({ title: safeT(t, "status.loginFailed", "Login failed"), type: "error" })
     },
   })
 }
@@ -60,11 +65,11 @@ export function useRegister() {
         const authData = response.data.data
         await persistSession(authData.session, authData.profile)
         hydrate(authData)
-        showToast({ title: t("status.registerSuccessful"), type: "success" })
+        showToast({ title: safeT(t, "status.registerSuccessful", "Account created"), type: "success" })
       }
     },
     onError: () => {
-      showToast({ title: t("status.registerFailed"), type: "error" })
+      showToast({ title: safeT(t, "status.registerFailed", "Registration failed"), type: "error" })
     },
   })
 }
@@ -84,7 +89,7 @@ export function useLogout() {
       await clearSession()
       clear()
       queryClient.clear()
-      showToast({ title: t("status.logoutComplete"), type: "success" })
+      showToast({ title: safeT(t, "status.logoutComplete", "Signed out"), type: "success" })
     },
   })
 }

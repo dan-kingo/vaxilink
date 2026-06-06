@@ -9,6 +9,11 @@ type NetworkProviderProps = {
   children: ReactNode
 }
 
+function safeT(t: (key: string) => string, key: string, fallback: string): string {
+  const val = t(key)
+  return val === key ? fallback : val
+}
+
 export function NetworkProvider({ children }: NetworkProviderProps) {
   const { t } = useTranslation()
   const { showToast } = useToast()
@@ -32,8 +37,8 @@ export function NetworkProvider({ children }: NetworkProviderProps) {
         setOnline()
         if (wasOnline === false) {
           showToast({
-            title: t("status.backOnline"),
-            message: pendingCount > 0 ? t("status.syncReady") : undefined,
+            title: safeT(t, "status.backOnline", "Back online"),
+            message: pendingCount > 0 ? safeT(t, "status.syncReady", "Pending changes will sync now.") : undefined,
             type: "success",
           })
         }
@@ -41,8 +46,8 @@ export function NetworkProvider({ children }: NetworkProviderProps) {
         setOffline()
         if (wasOnline === true) {
           showToast({
-            title: t("status.offlineMode"),
-            message: t("offline.offline"),
+            title: safeT(t, "status.offlineMode", "Offline mode"),
+            message: safeT(t, "offline.offline", "You are offline."),
             type: "offline",
             duration: 3200,
           })
