@@ -6,17 +6,26 @@ import { persistSession, clearSession } from "@/services/sessionService"
 import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
 
+type LoginMutationInput = LoginForm & {
+  rememberMe?: boolean
+}
+
 export function useLogin() {
   const { t } = useTranslation()
   const { showToast } = useToast()
   const hydrate = useAuthStore((s) => s.hydrate)
 
   return useMutation({
-    mutationFn: (data: LoginForm) => authApi.login(data.email, data.password),
-    onSuccess: async (response) => {
+    mutationFn: (data: LoginMutationInput) => authApi.login(data.email, data.password),
+    onSuccess: async (response, variables) => {
       if (response.data.success) {
         const authData = response.data.data
-        await persistSession(authData.session, authData.profile)
+        if (variables.rememberMe === false) {
+          await clearSession()
+        } else {
+          await persistSession(authData.session, authData.profile)
+        }
+
         hydrate(authData)
         showToast({ title: t("status.loginSuccessful"), type: "success" })
       }

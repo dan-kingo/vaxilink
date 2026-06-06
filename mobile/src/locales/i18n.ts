@@ -10,12 +10,20 @@ function isSupportedLanguage(value: string | null): value is SupportedLanguage {
 }
 
 export async function getStoredLanguage() {
-  const storedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
-  return isSupportedLanguage(storedLanguage) ? storedLanguage : defaultLanguage
+  try {
+    const storedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
+    return isSupportedLanguage(storedLanguage) ? storedLanguage : defaultLanguage
+  } catch {
+    return defaultLanguage
+  }
 }
 
 export async function setStoredLanguage(language: SupportedLanguage) {
-  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  try {
+    await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // Language persistence is nice-to-have; the active in-memory language still changes.
+  }
 }
 
 export async function initI18n() {
@@ -26,6 +34,8 @@ export async function initI18n() {
   await i18n.use(initReactI18next).init({
     compatibilityJSON: "v4",
     fallbackLng: defaultLanguage,
+    defaultNS: "translation",
+    ns: ["translation"],
     interpolation: {
       escapeValue: false,
     },
