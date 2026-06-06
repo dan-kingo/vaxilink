@@ -12,3 +12,4 @@ export { default as childVaccineRecordsRouter } from "./child-vaccine-records/ro
 export { default as remindersRouter } from "./reminders/routes/reminders.routes.js";
 export { default as followUpsRouter } from "./followUps/routes/followUps.routes.js";
 export { default as notificationsRouter } from "./notifications/routes/notifications.routes.js";
+export { default as syncRouter } from "./sync/routes/sync.routes.js";

@@ -10,7 +10,7 @@ import { fileURLToPath } from "url";
 import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
-import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter, clinicsRouter, vaccinesRouter, schedulesRouter, childrenRouter, childVaccineRecordsRouter, remindersRouter, followUpsRouter, notificationsRouter } from "./modules/index.js";
+import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter, clinicsRouter, vaccinesRouter, schedulesRouter, childrenRouter, childVaccineRecordsRouter, remindersRouter, followUpsRouter, notificationsRouter, syncRouter } from "./modules/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,6 +51,7 @@ app.use("/children/:childId/vaccine-records", childVaccineRecordsRouter);
 app.use("/reminders", remindersRouter);
 app.use("/follow-ups", followUpsRouter);
 app.use("/notifications", notificationsRouter);
+app.use("/sync", syncRouter);
 
 // Swagger spec JSON (before UI middleware to avoid capture)
 app.get("/api-docs/swagger.json", (_req, res) => res.json(swaggerDocument));

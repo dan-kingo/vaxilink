@@ -36,6 +36,8 @@ tags:
     description: Child follow-up visit management for HEWs
   - name: Notifications
     description: In-app notifications and push token registration
+  - name: Sync
+    description: Offline-first sync engine for mobile clients
 paths:
   /health:
     get:
@@ -1998,6 +2000,26 @@ paths:
         "200":
           description: Push token unregistered
 
+  /sync:
+    post:
+      summary: Sync offline changes
+      tags: [Sync]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequest"
+      responses:
+        "200":
+          description: Sync completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessSyncResponse"
+
 components:
   responses:
     BadRequest:
@@ -3503,6 +3525,219 @@ components:
         notes:
           type: string
           nullable: true
+
+    SyncRequest:
+      type: object
+      required: [changes]
+      properties:
+        last_synced_at:
+          type: string
+          format: date-time
+          nullable: true
+        changes:
+          type: object
+          properties:
+            children:
+              type: array
+              items:
+                $ref: "#/components/schemas/SyncChildChange"
+            vaccine_records:
+              type: array
+              items:
+                $ref: "#/components/schemas/SyncVaccineRecordChange"
+            follow_ups:
+              type: array
+              items:
+                $ref: "#/components/schemas/SyncFollowUpChange"
+
+    SyncChildChange:
+      type: object
+      required: [local_id, data]
+      properties:
+        local_id:
+          type: string
+        data:
+          $ref: "#/components/schemas/ChildSyncPayload"
+
+    SyncVaccineRecordChange:
+      type: object
+      required: [local_id, data]
+      properties:
+        local_id:
+          type: string
+        data:
+          $ref: "#/components/schemas/VaccineRecordSyncPayload"
+
+    SyncFollowUpChange:
+      type: object
+      required: [local_id, data]
+      properties:
+        local_id:
+          type: string
+        data:
+          $ref: "#/components/schemas/FollowUpSyncPayload"
+
+    ChildSyncPayload:
+      type: object
+      required: [region_id, zone_id, woreda_id, kebele_id, first_name, sex, date_of_birth]
+      properties:
+        id:
+          type: string
+          format: uuid
+        caregiver_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        household_id:
+          type: string
+          format: uuid
+          nullable: true
+        region_id:
+          type: string
+          format: uuid
+        zone_id:
+          type: string
+          format: uuid
+        woreda_id:
+          type: string
+          format: uuid
+        kebele_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+          nullable: true
+        sex:
+          type: string
+          enum: [male, female, other]
+        date_of_birth:
+          type: string
+          format: date
+        birth_facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        registration_source:
+          type: string
+          enum: [mobile, web, migration]
+        photo_url:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+
+    VaccineRecordSyncPayload:
+      type: object
+      required: [child_id, vaccine_id, dose_number, administered_on]
+      properties:
+        id:
+          type: string
+          format: uuid
+        child_id:
+          type: string
+        vaccine_id:
+          type: string
+          format: uuid
+        dose_number:
+          type: integer
+        administered_on:
+          type: string
+          format: date
+        facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        batch_number:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [offline, web, sync]
+        updated_at:
+          type: string
+          format: date-time
+
+    FollowUpSyncPayload:
+      type: object
+      required: [child_id, scheduled_for]
+      properties:
+        id:
+          type: string
+          format: uuid
+        child_id:
+          type: string
+        hew_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        scheduled_for:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [planned, completed, missed, cancelled]
+        priority_rank:
+          type: integer
+        notes:
+          type: string
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+
+    SuccessSyncResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            mappings:
+              type: object
+              properties:
+                children:
+                  type: object
+                  additionalProperties:
+                    type: string
+                vaccine_records:
+                  type: object
+                  additionalProperties:
+                    type: string
+                follow_ups:
+                  type: object
+                  additionalProperties:
+                    type: string
+            changes:
+              type: object
+              properties:
+                children:
+                  type: array
+                  items:
+                    type: object
+                vaccine_records:
+                  type: array
+                  items:
+                    type: object
+                follow_ups:
+                  type: array
+                  items:
+                    type: object
+            server_time:
+              type: string
+              format: date-time
 
   securitySchemes:
     bearerAuth:
