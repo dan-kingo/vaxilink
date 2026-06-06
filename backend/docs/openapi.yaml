@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: VaxiLink Backend API
   version: 1.0.0
-  description: Swagger documentation for VaxiLink Backend API — health, auth, locations, profiles, households, caregivers, and HEW management.
+  description: VaxiLink Backend API — health, auth, locations, profiles, households, caregivers, and HEW management. Profile extensions (caregiver_profiles, hew_profiles) are auto-created during registration; HEW→caregiver assignments are auto-matched by shared kebele.
 servers:
   - url: http://localhost:5000
 tags:
@@ -637,30 +637,6 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
   /caregivers:
-    post:
-      summary: Create a caregiver profile
-      tags: [Caregivers]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateCaregiverRequest"
-      responses:
-        "201":
-          description: Caregiver profile created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CaregiverProfileResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
     get:
       summary: List caregiver profiles
       tags: [Caregivers]
@@ -774,30 +750,6 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
   /hews:
-    post:
-      summary: Create a HEW profile
-      tags: [HEWs]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateHewRequest"
-      responses:
-        "201":
-          description: HEW profile created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HewProfileResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
     get:
       summary: List HEW profiles
       tags: [HEWs]
@@ -1020,69 +972,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalError"
-    post:
-      summary: Create a caregiver assignment
-      tags: [HEWs]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateCaregiverAssignmentRequest"
-      responses:
-        "201":
-          description: Caregiver assignment created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HewCaregiverAssignmentResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
-  /hews/caregiver-assignments/{id}:
-    patch:
-      summary: Update a caregiver assignment
-      tags: [HEWs]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateCaregiverAssignmentRequest"
-      responses:
-        "200":
-          description: Caregiver assignment updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HewCaregiverAssignmentResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
+
 components:
   responses:
     BadRequest:
@@ -1206,6 +1096,9 @@ components:
         kebeleId:
           type: string
           format: uuid
+        employeeCode:
+          type: string
+          description: Required for HEW registrations
     LoginRequest:
       type: object
       required: [email, password]
@@ -1693,29 +1586,6 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/CaregiverProfile"
-    CreateCaregiverRequest:
-      type: object
-      required: [profile_id]
-      properties:
-        profile_id:
-          type: string
-          format: uuid
-        household_id:
-          type: string
-          format: uuid
-          nullable: true
-        emergency_contact_name:
-          type: string
-          nullable: true
-        emergency_contact_phone:
-          type: string
-          nullable: true
-        preferred_language:
-          type: string
-          nullable: true
-        notes:
-          type: string
-          nullable: true
     UpdateCaregiverRequest:
       type: object
       properties:
@@ -1780,21 +1650,6 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/HewProfile"
-    CreateHewRequest:
-      type: object
-      required: [profile_id, employee_code]
-      properties:
-        profile_id:
-          type: string
-          format: uuid
-        employee_code:
-          type: string
-        supervisor_name:
-          type: string
-          nullable: true
-        notes:
-          type: string
-          nullable: true
     UpdateHewRequest:
       type: object
       properties:
@@ -1924,13 +1779,6 @@ components:
         updated_at:
           type: string
           format: date-time
-    HewCaregiverAssignmentResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiSuccess"
-        - type: object
-          properties:
-            data:
-              $ref: "#/components/schemas/HewCaregiverAssignment"
     HewCaregiverAssignmentsResponse:
       allOf:
         - $ref: "#/components/schemas/ApiSuccess"
@@ -1940,25 +1788,7 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/HewCaregiverAssignment"
-    CreateCaregiverAssignmentRequest:
-      type: object
-      required: [caregiver_profile_id]
-      properties:
-        caregiver_profile_id:
-          type: string
-          format: uuid
-        notes:
-          type: string
-          nullable: true
-    UpdateCaregiverAssignmentRequest:
-      type: object
-      properties:
-        status:
-          type: string
-          enum: [active, inactive, transferred]
-        notes:
-          type: string
-          nullable: true
+
   securitySchemes:
     bearerAuth:
       type: http

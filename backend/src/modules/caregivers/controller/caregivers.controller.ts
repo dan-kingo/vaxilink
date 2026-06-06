@@ -1,31 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
 import { sendSuccess } from "../../../utils/response.js";
 import {
-  createCaregiverProfile,
   getCaregiverProfileById,
   listCaregiverProfiles,
   updateCaregiverProfile,
   deleteCaregiverProfile,
 } from "../services/caregivers.service.js";
 import {
-  createCaregiverSchema,
   updateCaregiverSchema,
   listCaregiversQuerySchema,
 } from "../schema/caregivers.schema.js";
-
-export async function createCaregiverController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  try {
-    const input = createCaregiverSchema.parse(req.body);
-    const profile = await createCaregiverProfile(input);
-    return sendSuccess(res, profile, 201);
-  } catch (err) {
-    return next(err);
-  }
-}
 
 export async function getCaregiverController(
   req: Request,

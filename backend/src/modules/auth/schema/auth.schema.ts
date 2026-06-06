@@ -11,6 +11,8 @@ export const registerSchema = z.object({
   zoneId: z.string().uuid(),
   woredaId: z.string().uuid(),
   kebeleId: z.string().uuid(),
+  employeeCode: z.string().min(1).max(50).optional(),
+  supervisorName: z.string().max(255).optional(),
 });
 
 export const loginSchema = z.object({

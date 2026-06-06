@@ -41,7 +41,56 @@ async function getProfile(userId: string): Promise<AuthProfile> {
   return data as AuthProfile;
 }
 
+async function createExtensionProfile(userId: string, kebeleId: string, role: string, input: RegisterInput) {
+  if (role === "caregiver") {
+    const { error } = await supabase.from("caregiver_profiles").insert({
+      profile_id: userId,
+    });
+    if (error && error.code !== "23505") throw new ApiError(error.message, 400);
+
+    const matchingHews = await supabase
+      .from("hew_kebele_assignments")
+      .select("hew_profile_id")
+      .eq("kebele_id", kebeleId)
+      .or(`ends_on.is.null,ends_on.gte.${new Date().toISOString().split("T")[0]}`);
+
+    if (matchingHews.error) throw new ApiError(matchingHews.error.message, 500);
+    if (matchingHews.data) {
+      const assignments = matchingHews.data.map((a: { hew_profile_id: string }) => ({
+        hew_profile_id: a.hew_profile_id,
+        caregiver_profile_id: userId,
+        assigned_by_profile_id: null,
+      }));
+      if (assignments.length > 0) {
+        const { error: insErr } = await supabase
+          .from("hew_caregiver_assignments")
+          .upsert(assignments, { onConflict: "hew_profile_id,caregiver_profile_id" });
+        if (insErr) throw new ApiError(insErr.message, 400);
+      }
+    }
+  }
+
+  if (role === "hew") {
+    if (!input.employeeCode) {
+      throw new ApiError("employeeCode is required for HEW registration", 400);
+    }
+    const { error } = await supabase.from("hew_profiles").insert({
+      profile_id: userId,
+      employee_code: input.employeeCode,
+      supervisor_name: input.supervisorName ?? null,
+    });
+    if (error) {
+      if (error.code === "23505") throw new ApiError("Employee code already in use", 409);
+      throw new ApiError(error.message, 400);
+    }
+  }
+}
+
 export async function register(input: RegisterInput) {
+  if (input.role === "hew" && !input.employeeCode) {
+    throw new ApiError("employeeCode is required for HEW registration", 400);
+  }
+
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
@@ -87,6 +136,8 @@ export async function register(input: RegisterInput) {
     await supabase.auth.admin.deleteUser(signUpData.user.id);
     throw new ApiError(profileError.message, 400);
   }
+
+  await createExtensionProfile(signUpData.user.id, input.kebeleId, input.role, input);
 
   return {
     user: signUpData.user,

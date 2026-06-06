@@ -1,12 +1,5 @@
 import { z } from "zod";
 
-export const createHewSchema = z.object({
-  profile_id: z.string().uuid(),
-  employee_code: z.string().min(1).max(50),
-  supervisor_name: z.string().max(255).nullish(),
-  notes: z.string().max(1000).nullish(),
-});
-
 export const updateHewSchema = z.object({
   employee_code: z.string().min(1).max(50).optional(),
   supervisor_name: z.string().max(255).nullish(),
@@ -35,14 +28,4 @@ export const createKebeleAssignmentSchema = z.object({
 export const updateKebeleAssignmentSchema = z.object({
   is_primary: z.boolean().optional(),
   ends_on: z.string().nullish(),
-});
-
-export const createCaregiverAssignmentSchema = z.object({
-  caregiver_profile_id: z.string().uuid(),
-  notes: z.string().max(1000).nullish(),
-});
-
-export const updateCaregiverAssignmentSchema = z.object({
-  status: z.enum(["active", "inactive", "transferred"]).optional(),
-  notes: z.string().max(1000).nullish(),
 });

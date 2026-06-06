@@ -2,14 +2,11 @@ import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type {
   HewProfile,
-  HewProfileCreate,
   HewProfileUpdate,
   HewKebeleAssignment,
   HewKebeleAssignmentCreate,
   HewKebeleAssignmentUpdate,
   HewCaregiverAssignment,
-  HewCaregiverAssignmentCreate,
-  HewCaregiverAssignmentUpdate,
 } from "../types/hews.types.js";
 
 const supabase = getSupabaseClient();
@@ -24,36 +21,6 @@ const CAREGIVER_ASSIGNMENT_SELECT_FIELDS =
   "id, hew_profile_id, caregiver_profile_id, assigned_by_profile_id, status, assigned_at, notes, created_at, updated_at";
 
 // --- HEW Profile CRUD ---
-
-export async function createHewProfile(input: HewProfileCreate): Promise<HewProfile> {
-  const { data: profile, error: pe } = await supabase
-    .from("profiles")
-    .select("id, role")
-    .eq("id", input.profile_id)
-    .maybeSingle();
-
-  if (pe) throw new ApiError(pe.message, 500);
-  if (!profile) throw new ApiError("Profile not found", 404);
-  if (profile.role !== "hew") throw new ApiError("Profile is not a HEW", 400);
-
-  const { data, error } = await supabase
-    .from("hew_profiles")
-    .insert({
-      profile_id: input.profile_id,
-      employee_code: input.employee_code,
-      supervisor_name: input.supervisor_name ?? null,
-      notes: input.notes ?? null,
-    })
-    .select(HEW_SELECT_FIELDS)
-    .single();
-
-  if (error) {
-    if (error.code === "23505") throw new ApiError("Employee code already exists", 409);
-    throw new ApiError(error.message, 400);
-  }
-
-  return data as HewProfile;
-}
 
 export async function getHewProfileById(profileId: string): Promise<HewProfile> {
   const { data, error } = await supabase
@@ -199,59 +166,7 @@ export async function updateKebeleAssignment(
   return data as HewKebeleAssignment;
 }
 
-// --- Caregiver Assignments ---
-
-export async function createCaregiverAssignment(
-  hewProfileId: string,
-  input: HewCaregiverAssignmentCreate,
-  assignedBy: string,
-): Promise<HewCaregiverAssignment> {
-  const { data: caregiverProfile, error: cpe } = await supabase
-    .from("profiles")
-    .select("kebele_id")
-    .eq("id", input.caregiver_profile_id)
-    .maybeSingle();
-
-  if (cpe) throw new ApiError(cpe.message, 500);
-  if (!caregiverProfile) throw new ApiError("Caregiver profile not found", 404);
-
-  const { data: hewAssignments, error: hae } = await supabase
-    .from("hew_kebele_assignments")
-    .select("kebele_id")
-    .eq("hew_profile_id", hewProfileId)
-    .or(`ends_on.is.null,ends_on.gte.${new Date().toISOString().split("T")[0]}`);
-
-  if (hae) throw new ApiError(hae.message, 500);
-
-  const hasAccess = hewAssignments?.some(
-    (a: { kebele_id: string }) => a.kebele_id === caregiverProfile.kebele_id,
-  );
-
-  if (!hasAccess) {
-    throw new ApiError(
-      "HEW is not assigned to the caregiver's kebele or has no active assignment",
-      403,
-    );
-  }
-
-  const { data, error } = await supabase
-    .from("hew_caregiver_assignments")
-    .insert({
-      hew_profile_id: hewProfileId,
-      caregiver_profile_id: input.caregiver_profile_id,
-      assigned_by_profile_id: assignedBy,
-      notes: input.notes ?? null,
-    })
-    .select(CAREGIVER_ASSIGNMENT_SELECT_FIELDS)
-    .single();
-
-  if (error) {
-    if (error.code === "23505") throw new ApiError("Assignment already exists for this HEW and caregiver", 409);
-    throw new ApiError(error.message, 400);
-  }
-
-  return data as HewCaregiverAssignment;
-}
+// --- Caregiver Assignments (read-only, auto-created on registration) ---
 
 export async function listCaregiverAssignments(hewProfileId: string): Promise<HewCaregiverAssignment[]> {
   const { data, error } = await supabase
@@ -262,27 +177,4 @@ export async function listCaregiverAssignments(hewProfileId: string): Promise<He
 
   if (error) throw new ApiError(error.message, 500);
   return (data as HewCaregiverAssignment[]) || [];
-}
-
-export async function updateCaregiverAssignment(
-  id: string,
-  updates: HewCaregiverAssignmentUpdate,
-): Promise<HewCaregiverAssignment> {
-  const payload: Record<string, unknown> = {};
-  if (updates.status !== undefined) payload.status = updates.status;
-  if (updates.notes !== undefined) payload.notes = updates.notes;
-
-  if (Object.keys(payload).length === 0) {
-    throw new ApiError("No valid fields to update", 400);
-  }
-
-  const { data, error } = await supabase
-    .from("hew_caregiver_assignments")
-    .update(payload)
-    .eq("id", id)
-    .select(CAREGIVER_ASSIGNMENT_SELECT_FIELDS)
-    .single();
-
-  if (error) throw new ApiError(error.message, 400);
-  return data as HewCaregiverAssignment;
 }
