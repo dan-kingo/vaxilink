@@ -5,6 +5,7 @@ import { useAuthStore } from "@/store/authStore"
 import { persistSession, clearSession } from "@/services/sessionService"
 import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
+import type { ApiError } from "@/types/api"
 
 type LoginMutationInput = LoginForm & {
   rememberMe?: boolean
@@ -59,6 +60,7 @@ export function useRegister() {
         woredaId: data.woredaId,
         kebeleId: data.kebeleId,
         employeeCode: data.employeeCode,
+        supervisorName: data.supervisorName,
       }),
     onSuccess: async (response) => {
       if (response.data.success) {
@@ -66,10 +68,19 @@ export function useRegister() {
         await persistSession(authData.session, authData.profile)
         hydrate(authData)
         showToast({ title: safeT(t, "status.registerSuccessful", "Account created"), type: "success" })
+      } else {
+        const msg = response.data.error || "Registration failed"
+        console.log("[Register] API returned error:", msg)
+        showToast({ title: msg, type: "error" })
       }
     },
-    onError: () => {
-      showToast({ title: safeT(t, "status.registerFailed", "Registration failed"), type: "error" })
+    onError: (error) => {
+      const axiosErr = error as { response?: { data?: ApiError } }
+      const apiErr = axiosErr?.response?.data
+      const msg = apiErr?.error || safeT(t, "status.registerFailed", "Registration failed")
+      const details = apiErr?.details
+      console.log("[Register] Request failed:", msg, details ? JSON.stringify(details) : "")
+      showToast({ title: msg, type: "error" })
     },
   })
 }

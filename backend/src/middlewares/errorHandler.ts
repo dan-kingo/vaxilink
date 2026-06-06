@@ -14,7 +14,11 @@ export default function errorHandler(
   console.error(err);
 
   if (err instanceof ZodError) {
-    return sendError(res, "Validation failed", 400);
+    const details = err.issues.map((e) => ({
+      field: e.path.join("."),
+      message: e.message,
+    }));
+    return sendError(res, "Validation failed", 400, details);
   }
 
   if (err instanceof ApiError) {

@@ -9,13 +9,14 @@ export function register(data: {
   email: string
   password: string
   fullName: string
-  role: "caregiver" | "hew" | "admin"
+  role: "caregiver" | "hew"
   phone?: string
   regionId: string
   zoneId: string
   woredaId: string
   kebeleId: string
   employeeCode?: string
+  supervisorName?: string
 }) {
   return client.post<ApiResponse<AuthData>>("/auth/register", data)
 }

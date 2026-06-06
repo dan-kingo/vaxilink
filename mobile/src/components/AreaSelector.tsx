@@ -101,11 +101,9 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
       {selection.regionId && (
         <AreaPicker
           label={t("locations.zone")}
-          parentId={selection.regionId}
           selectedId={selection.zoneId}
           onSelect={(id) => handleSelect("zone", id)}
           disabled={disabled}
-          cacheKey={`zones_${selection.regionId}`}
           onLoad={() => loadZones(selection.regionId!)}
         />
       )}
@@ -113,11 +111,9 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
       {selection.zoneId && (
         <AreaPicker
           label={t("locations.woreda")}
-          parentId={selection.zoneId}
           selectedId={selection.woredaId}
           onSelect={(id) => handleSelect("woreda", id)}
           disabled={disabled}
-          cacheKey={`woredas_${selection.zoneId}`}
           onLoad={() => loadWoredas(selection.zoneId!)}
         />
       )}
@@ -125,11 +121,9 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
       {selection.woredaId && (
         <AreaPicker
           label={t("locations.kebele")}
-          parentId={selection.woredaId}
           selectedId={selection.kebeleId}
           onSelect={(id) => handleSelect("kebele", id)}
           disabled={disabled}
-          cacheKey={`kebeles_${selection.woredaId}`}
           onLoad={() => loadKebeles(selection.woredaId!)}
         />
       )}
@@ -139,8 +133,6 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
 
 type AreaPickerProps = {
   label: string
-  parentId?: string
-  cacheKey?: string
   options?: PickerOption[]
   selectedId: string | null
   onSelect: (id: string) => void
@@ -150,8 +142,6 @@ type AreaPickerProps = {
 
 function AreaPicker({
   label,
-  parentId,
-  cacheKey,
   options: staticOptions,
   selectedId,
   onSelect,
@@ -166,13 +156,12 @@ function AreaPicker({
 
   const options = staticOptions ?? dynamicOptions
   const selected = options.find((o) => o.id === selectedId)
-  const hasCached = cacheKey ? useLocationStore.getState().zonesByRegion[parentId ?? ""] !== undefined : !!staticOptions
 
   const handleOpen = useCallback(async () => {
     if (disabled) return
     setError(null)
 
-    if (!hasCached && onLoad) {
+    if (onLoad) {
       setLoading(true)
       try {
         const result = await onLoad()
@@ -185,7 +174,7 @@ function AreaPicker({
     }
 
     setOpen(true)
-  }, [disabled, hasCached, onLoad, t])
+  }, [disabled, onLoad, t])
 
   return (
     <View>

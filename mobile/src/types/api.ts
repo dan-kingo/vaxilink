@@ -6,6 +6,7 @@ export type ApiSuccess<T = unknown> = {
 export type ApiError = {
   success: false
   error: string
+  details?: { field: string; message: string }[]
 }
 
 export type ApiResponse<T = unknown> = ApiSuccess<T> | ApiError

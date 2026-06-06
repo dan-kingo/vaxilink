@@ -7,21 +7,31 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    email: z.string().email("Invalid email address"),
+    email: z.string().trim().min(1, "Email is required").email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string(),
-    fullName: z.string().min(2, "Name must be at least 2 characters"),
-    role: z.enum(["caregiver", "hew", "admin"]),
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+    fullName: z.string().trim().min(2, "Name must be at least 2 characters"),
+    role: z.enum(["caregiver", "hew"]),
     phone: z.string().optional(),
-    regionId: z.string().uuid("Region is required"),
-    zoneId: z.string().uuid("Zone is required"),
-    woredaId: z.string().uuid("Woreda is required"),
-    kebeleId: z.string().uuid("Kebele is required"),
+    regionId: z.string().min(1, "Region is required"),
+    zoneId: z.string().min(1, "Zone is required"),
+    woredaId: z.string().min(1, "Woreda is required"),
+    kebeleId: z.string().min(1, "Kebele is required"),
     employeeCode: z.string().optional(),
+    supervisorName: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
     path: ["confirmPassword"],
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === "hew" && (!data.employeeCode || data.employeeCode.trim() === "")) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Employee code is required for HEW registrations",
+        path: ["employeeCode"],
+      })
+    }
   })
 
 export const forgotPasswordSchema = z.object({
