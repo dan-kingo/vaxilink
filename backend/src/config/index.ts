@@ -13,6 +13,7 @@ const EnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   JWT_SECRET: z.string().min(10).optional(),
   SENTRY_DSN: z.string().url().optional(),
+  EXPO_ACCESS_TOKEN: z.string().optional(),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
@@ -43,6 +44,7 @@ const config = {
   supabaseServiceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY ?? null,
   jwtSecret: env.JWT_SECRET ?? null,
   sentryDsn: env.SENTRY_DSN ?? null,
+  expoAccessToken: env.EXPO_ACCESS_TOKEN ?? null,
 } as const;
 
 export default config;

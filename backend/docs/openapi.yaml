@@ -30,6 +30,12 @@ tags:
     description: Child registration and management
   - name: Vaccine Records
     description: Vaccination records for children
+  - name: Reminders
+    description: Vaccination reminders for upcoming, missed, and follow-up notifications
+  - name: Follow-ups
+    description: Child follow-up visit management for HEWs
+  - name: Notifications
+    description: In-app notifications and push token registration
 paths:
   /health:
     get:
@@ -1677,6 +1683,321 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
           $ref: "#/components/responses/InternalError"
+
+  /reminders:
+    get:
+      summary: List reminders
+      tags: [Reminders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: child_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [pending, sent, failed, cancelled]
+        - in: query
+          name: reminder_type
+          required: false
+          schema:
+            type: string
+            enum: [upcoming, missed, follow_up]
+      responses:
+        "200":
+          description: Paginated reminders list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessRemindersResponse"
+    post:
+      summary: Create a reminder
+      tags: [Reminders]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReminderRequest"
+      responses:
+        "201":
+          description: Reminder created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessReminderResponse"
+  /reminders/{id}:
+    get:
+      summary: Get a reminder by ID
+      tags: [Reminders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Reminder details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessReminderResponse"
+    put:
+      summary: Update a reminder
+      tags: [Reminders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReminderRequest"
+      responses:
+        "200":
+          description: Reminder updated
+    delete:
+      summary: Delete a reminder
+      tags: [Reminders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Reminder deleted
+
+  /follow-ups:
+    get:
+      summary: List follow-up visits
+      tags: [Follow-ups]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: child_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: hew_profile_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [planned, completed, missed, cancelled]
+      responses:
+        "200":
+          description: Paginated follow-ups list
+    post:
+      summary: Create a follow-up visit
+      tags: [Follow-ups]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFollowUpRequest"
+      responses:
+        "201":
+          description: Follow-up created
+  /follow-ups/{id}:
+    get:
+      summary: Get a follow-up visit by ID
+      tags: [Follow-ups]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Follow-up details
+    put:
+      summary: Update a follow-up visit
+      tags: [Follow-ups]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Follow-up updated
+    delete:
+      summary: Delete a follow-up visit
+      tags: [Follow-ups]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Follow-up deleted
+
+  /notifications:
+    get:
+      summary: List in-app notifications
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated notifications list
+  /notifications/unread-count:
+    get:
+      summary: Get unread notification count
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Unread count
+  /notifications/read-all:
+    put:
+      summary: Mark all notifications as read
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All marked as read
+  /notifications/{id}/read:
+    put:
+      summary: Mark a notification as read
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Notification marked as read
+  /notifications/push-token:
+    post:
+      summary: Register push token
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                platform:
+                  type: string
+      responses:
+        "200":
+          description: Push token registered
+    delete:
+      summary: Unregister push token
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+      responses:
+        "200":
+          description: Push token unregistered
+
 components:
   responses:
     BadRequest:
@@ -3056,6 +3377,132 @@ components:
           type: string
           enum: [offline, web, sync]
           default: web
+
+    SuccessRemindersResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Reminder"
+            total:
+              type: integer
+            page:
+              type: integer
+            limit:
+              type: integer
+
+    SuccessReminderResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/Reminder"
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        child_id:
+          type: string
+          format: uuid
+        vaccine_id:
+          type: string
+          format: uuid
+          nullable: true
+        due_date:
+          type: string
+          format: date
+        reminder_type:
+          type: string
+          enum: [upcoming, missed, follow_up]
+        channel:
+          type: string
+          enum: [push, sms, email]
+        status:
+          type: string
+          enum: [pending, sent, failed, cancelled]
+        scheduled_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        payload:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateReminderRequest:
+      type: object
+      required: [child_id, due_date, reminder_type]
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        vaccine_id:
+          type: string
+          format: uuid
+          nullable: true
+        due_date:
+          type: string
+          format: date
+        reminder_type:
+          type: string
+          enum: [upcoming, missed, follow_up]
+        channel:
+          type: string
+          enum: [push, sms, email]
+          default: push
+        payload:
+          type: object
+
+    UpdateReminderRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, sent, failed, cancelled]
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        payload:
+          type: object
+
+    CreateFollowUpRequest:
+      type: object
+      required: [child_id, scheduled_for]
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        hew_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+        scheduled_for:
+          type: string
+          format: date
+        priority_rank:
+          type: integer
+          default: 0
+        notes:
+          type: string
+          nullable: true
 
   securitySchemes:
     bearerAuth:
