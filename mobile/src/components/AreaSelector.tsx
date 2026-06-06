@@ -1,6 +1,7 @@
 import { useEffect, useCallback, useState } from "react"
 import { View, Text, TouchableOpacity, FlatList, Modal } from "react-native"
 import { ChevronDown, X } from "lucide-react-native"
+import { useTranslation } from "react-i18next"
 import { getRegions, getZones, getWoredas, getKebeles } from "@/api/locations"
 import { useLocationStore } from "@/store/locationStore"
 import { LoadingState } from "./LoadingState"
@@ -21,6 +22,7 @@ type PickerOption = {
 }
 
 export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProps) {
+  const { t } = useTranslation()
   const { regions, setRegions, setZones, setWoredas, setKebeles } = useLocationStore()
 
   useEffect(() => {
@@ -89,7 +91,7 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
   return (
     <View className="gap-3">
       <AreaPicker
-        label="Region"
+        label={t("locations.region")}
         options={regions.map((r) => ({ id: r.id, name: r.name }))}
         selectedId={selection.regionId}
         onSelect={(id) => handleSelect("region", id)}
@@ -98,7 +100,7 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
 
       {selection.regionId && (
         <AreaPicker
-          label="Zone"
+          label={t("locations.zone")}
           parentId={selection.regionId}
           selectedId={selection.zoneId}
           onSelect={(id) => handleSelect("zone", id)}
@@ -110,7 +112,7 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
 
       {selection.zoneId && (
         <AreaPicker
-          label="Woreda"
+          label={t("locations.woreda")}
           parentId={selection.zoneId}
           selectedId={selection.woredaId}
           onSelect={(id) => handleSelect("woreda", id)}
@@ -122,7 +124,7 @@ export function AreaSelector({ selection, onChange, disabled }: AreaSelectorProp
 
       {selection.woredaId && (
         <AreaPicker
-          label="Kebele"
+          label={t("locations.kebele")}
           parentId={selection.woredaId}
           selectedId={selection.kebeleId}
           onSelect={(id) => handleSelect("kebele", id)}
@@ -156,6 +158,7 @@ function AreaPicker({
   disabled,
   onLoad,
 }: AreaPickerProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -175,14 +178,14 @@ function AreaPicker({
         const result = await onLoad()
         setDynamicOptions(result)
       } catch {
-        setError("Failed to load options")
+        setError(t("locations.failedToLoadOptions"))
       } finally {
         setLoading(false)
       }
     }
 
     setOpen(true)
-  }, [disabled, hasCached, onLoad])
+  }, [disabled, hasCached, onLoad, t])
 
   return (
     <View>
@@ -195,7 +198,7 @@ function AreaPicker({
         } ${error ? "border-red-300" : "border-gray-300"}`}
       >
         <Text className={`flex-1 text-base ${selected ? "text-gray-900" : "text-gray-400"}`}>
-          {selected?.name ?? `Select ${label.toLowerCase()}...`}
+          {selected?.name ?? t("common.selectLabelWithEllipsis", { label: label.toLowerCase() })}
         </Text>
         <ChevronDown size={18} color="#9ca3af" />
       </TouchableOpacity>
@@ -205,7 +208,9 @@ function AreaPicker({
         <View className="flex-1 bg-black/50">
           <View className="mt-auto max-h-[60%] rounded-t-2xl bg-white">
             <View className="flex-row items-center justify-between border-b border-gray-200 px-4 py-3">
-              <Text className="text-lg font-semibold text-gray-900">Select {label.toLowerCase()}</Text>
+              <Text className="text-lg font-semibold text-gray-900">
+                {t("common.selectLabel", { label: label.toLowerCase() })}
+              </Text>
               <TouchableOpacity onPress={() => setOpen(false)}>
                 <X size={22} color="#6b7280" />
               </TouchableOpacity>
@@ -213,7 +218,7 @@ function AreaPicker({
 
             {loading ? (
               <View className="py-12">
-                <LoadingState message="Loading..." />
+                <LoadingState message={t("common.loading")} />
               </View>
             ) : error ? (
               <View className="py-8">
@@ -221,7 +226,7 @@ function AreaPicker({
               </View>
             ) : options.length === 0 ? (
               <View className="py-12">
-                <Text className="text-center text-gray-400">No options available</Text>
+                <Text className="text-center text-gray-400">{t("common.noOptions")}</Text>
               </View>
             ) : (
               <FlatList

@@ -1,8 +1,10 @@
 import { View, Text } from "react-native"
+import { useTranslation } from "react-i18next"
 import { useNetworkStore } from "@/store/networkStore"
 import { useSyncStore } from "@/store/syncStore"
 
 export function OfflineBanner() {
+  const { t } = useTranslation()
   const isConnected = useNetworkStore((s) => s.isConnected)
   const queue = useSyncStore((s) => s.queue)
   const isSyncing = useSyncStore((s) => s.isSyncing)
@@ -14,15 +16,15 @@ export function OfflineBanner() {
     <View className="px-4 py-2 bg-amber-50 border-b border-amber-200">
       {!isConnected ? (
         <Text className="text-sm text-amber-700 text-center font-medium">
-          You are offline. Changes will sync when connected.
+          {t("offline.offline")}
         </Text>
       ) : isSyncing ? (
         <Text className="text-sm text-blue-700 text-center font-medium">
-          Syncing {pendingCount} change{pendingCount !== 1 ? "s" : ""}...
+          {t("offline.syncing", { count: pendingCount })}
         </Text>
       ) : pendingCount > 0 ? (
         <Text className="text-sm text-amber-700 text-center font-medium">
-          {pendingCount} change{pendingCount !== 1 ? "s" : ""} pending sync
+          {t("offline.pendingSync", { count: pendingCount })}
         </Text>
       ) : null}
     </View>

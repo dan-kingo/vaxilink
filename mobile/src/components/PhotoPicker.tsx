@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react"
 import { View, Text, TouchableOpacity, Image, Alert } from "react-native"
 import { Camera, X } from "lucide-react-native"
+import { useTranslation } from "react-i18next"
 import { pickImage, takePhoto } from "@/services/mediaService"
 import type { MediaFile } from "@/types/media"
 
@@ -12,6 +13,7 @@ type PhotoPickerProps = {
 }
 
 export function PhotoPicker({ value, onChange, size = 120, label }: PhotoPickerProps) {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
 
   const handleSelect = useCallback(
@@ -28,12 +30,12 @@ export function PhotoPicker({ value, onChange, size = 120, label }: PhotoPickerP
   )
 
   const handlePress = useCallback(() => {
-    Alert.alert("Add Photo", "Choose a source", [
-      { text: "Camera", onPress: () => handleSelect("camera") },
-      { text: "Gallery", onPress: () => handleSelect("gallery") },
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("common.addPhoto"), t("common.chooseSource"), [
+      { text: t("common.camera"), onPress: () => handleSelect("camera") },
+      { text: t("common.gallery"), onPress: () => handleSelect("gallery") },
+      { text: t("common.cancel"), style: "cancel" },
     ])
-  }, [handleSelect])
+  }, [handleSelect, t])
 
   const handleRemove = useCallback(() => {
     onChange(null)
@@ -62,7 +64,7 @@ export function PhotoPicker({ value, onChange, size = 120, label }: PhotoPickerP
         ) : (
           <View className="items-center gap-1">
             <Camera size={size * 0.3} color="#9ca3af" />
-            <Text className="text-xs text-gray-400">Tap to add</Text>
+            <Text className="text-xs text-gray-400">{t("common.tapToAdd")}</Text>
           </View>
         )}
       </TouchableOpacity>

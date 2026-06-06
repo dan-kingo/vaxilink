@@ -1,11 +1,14 @@
 import { useEffect } from "react"
 import { View, Text, Image, ActivityIndicator, Dimensions } from "react-native"
 import { router } from "expo-router"
+import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window")
 
 export default function WelcomeScreen() {
+  const { t } = useTranslation()
+
   useEffect(() => {
     const timer = setTimeout(() => {
       router.push("/(onboarding)/permissions")
@@ -53,10 +56,10 @@ export default function WelcomeScreen() {
           {/* Title & Subtitle */}
           <View className="items-center mt-2 w-full">
             <Text className="text-4xl font-bold text-slate-900 tracking-tight">
-              VaxiLink
+              {t("app.name")}
             </Text>
             <Text className="text-lg text-slate-600 text-center mt-6 leading-6 font-medium px-4">
-              Protecting Every Child{"\n"}Through Timely Vaccination
+              {t("app.tagline")}
             </Text>
           </View>
 
@@ -67,5 +70,4 @@ export default function WelcomeScreen() {
     </ScreenWrapper>
   )
 }
-
 

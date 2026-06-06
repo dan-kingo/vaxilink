@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native"
 import { ChevronDown } from "lucide-react-native"
 import { useController, useFormContext } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { FormField } from "./FormField"
 
 type SelectOption = {
@@ -18,6 +19,7 @@ type SelectProps = {
 }
 
 export function Select({ name, label, options, placeholder = "Select...", required, onPress }: SelectProps) {
+  const { t } = useTranslation()
   const { control } = useFormContext()
   const { field, fieldState } = useController({ control, name })
 
@@ -32,7 +34,7 @@ export function Select({ name, label, options, placeholder = "Select...", requir
         }`}
       >
         <Text className={`flex-1 text-base ${selected ? "text-gray-900" : "text-gray-400"}`}>
-          {selected?.label ?? placeholder}
+          {selected?.label ?? (placeholder === "Select..." ? t("common.select") : placeholder)}
         </Text>
         <ChevronDown size={18} color="#9ca3af" />
       </TouchableOpacity>
