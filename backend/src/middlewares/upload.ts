@@ -1,25 +1,33 @@
 import multer from "multer";
 import ApiError from "../errors/ApiError.js";
 
-const ALLOWED_MIME_TYPES = [
+const IMAGE_MIME_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
   "image/avif",
 ];
 
-const FIVE_MB = 5 * 1024 * 1024;
+const CSV_MIME_TYPES = [
+  "text/csv",
+  "text/plain",
+  "application/csv",
+  "application/vnd.ms-excel",
+];
 
-const upload = multer({
+const FIVE_MB = 5 * 1024 * 1024;
+const TEN_MB = 10 * 1024 * 1024;
+
+const imageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: FIVE_MB },
   fileFilter: (_req, file, cb) => {
-    if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+    if (IMAGE_MIME_TYPES.includes(file.mimetype)) {
       cb(null, true);
     } else {
       cb(
         new ApiError(
-          `Invalid file type. Allowed: ${ALLOWED_MIME_TYPES.join(", ")}`,
+          `Invalid file type. Allowed: ${IMAGE_MIME_TYPES.join(", ")}`,
           400,
         ),
       );
@@ -27,5 +35,23 @@ const upload = multer({
   },
 });
 
-export const uploadAvatar = upload.single("avatar");
-export default upload;
+const csvUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: TEN_MB },
+  fileFilter: (_req, file, cb) => {
+    if (CSV_MIME_TYPES.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(
+        new ApiError(
+          `Invalid file type. Allowed: CSV files only`,
+          400,
+        ),
+      );
+    }
+  },
+});
+
+export const uploadAvatar = imageUpload.single("avatar");
+export const uploadCsv = csvUpload.single("file");
+export default imageUpload;

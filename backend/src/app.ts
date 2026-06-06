@@ -10,7 +10,7 @@ import { fileURLToPath } from "url";
 import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
-import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter } from "./modules/index.js";
+import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter, clinicsRouter } from "./modules/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +43,7 @@ app.use("/profiles", profileRouter);
 app.use("/households", householdsRouter);
 app.use("/caregivers", caregiversRouter);
 app.use("/hews", hewsRouter);
+app.use("/clinics", clinicsRouter);
 
 // Swagger spec JSON (before UI middleware to avoid capture)
 app.get("/api-docs/swagger.json", (_req, res) => res.json(swaggerDocument));
