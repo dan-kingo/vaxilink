@@ -5,3 +5,5 @@ export { default as householdsRouter } from "./households/routes/households.rout
 export { default as caregiversRouter } from "./caregivers/routes/caregivers.routes.js";
 export { default as hewsRouter } from "./hews/routes/hews.routes.js";
 export { default as clinicsRouter } from "./clinics/routes/clinics.routes.js";
+export { default as vaccinesRouter } from "./vaccines/routes/vaccines.routes.js";
+export { default as schedulesRouter } from "./schedules/routes/schedules.routes.js";

@@ -22,6 +22,10 @@ tags:
     description: Health Extension Worker management and assignments
   - name: Clinics
     description: Clinic and facility management
+  - name: Vaccines
+    description: Vaccine catalog management
+  - name: Schedules
+    description: Immunization schedule rules and computed schedule for children
 paths:
   /health:
     get:
@@ -1153,6 +1157,292 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/InternalError"
+  /vaccines:
+    get:
+      summary: List all vaccines
+      tags: [Vaccines]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of vaccines
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccinesListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      summary: Create a vaccine
+      tags: [Vaccines]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVaccineRequest"
+      responses:
+        "201":
+          description: Vaccine created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccineResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /vaccines/{id}:
+    get:
+      summary: Get vaccine by ID
+      tags: [Vaccines]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Vaccine data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccineResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      summary: Update vaccine
+      tags: [Vaccines]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVaccineRequest"
+      responses:
+        "200":
+          description: Vaccine updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccineResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      summary: Delete vaccine
+      tags: [Vaccines]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Vaccine deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /schedules:
+    get:
+      summary: List schedule rules
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: vaccine_id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: List of schedule rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleRulesListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      summary: Create a schedule rule
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScheduleRuleRequest"
+      responses:
+        "201":
+          description: Schedule rule created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleRuleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /schedules/compute:
+    get:
+      summary: Compute a child's immunization schedule
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: child_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Computed schedule with given/due/upcoming doses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComputedScheduleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /schedules/{id}:
+    get:
+      summary: Get schedule rule by ID
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Schedule rule data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleRuleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      summary: Update schedule rule
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScheduleRuleRequest"
+      responses:
+        "200":
+          description: Schedule rule updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleRuleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      summary: Delete schedule rule
+      tags: [Schedules]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Schedule rule deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
 components:
   responses:
     BadRequest:
@@ -2093,6 +2383,195 @@ components:
                   type: integer
                 message:
                   type: string
+
+    # --- Vaccines ---
+    Vaccine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    VaccineResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/Vaccine"
+    CreateVaccineRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+    UpdateVaccineRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+    VaccinesListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Vaccine"
+
+    # --- Schedules ---
+    ScheduleRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        vaccine_id:
+          type: string
+          format: uuid
+        dose_number:
+          type: integer
+        recommended_age_days:
+          type: integer
+        minimum_interval_days:
+          type: integer
+        grace_period_days:
+          type: integer
+        is_mandatory:
+          type: boolean
+        notes:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ScheduleRuleResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/ScheduleRule"
+    CreateScheduleRuleRequest:
+      type: object
+      required: [vaccine_id, dose_number, recommended_age_days]
+      properties:
+        vaccine_id:
+          type: string
+          format: uuid
+        dose_number:
+          type: integer
+          minimum: 1
+        recommended_age_days:
+          type: integer
+          minimum: 0
+        minimum_interval_days:
+          type: integer
+          minimum: 0
+          default: 0
+        grace_period_days:
+          type: integer
+          minimum: 0
+          default: 0
+        is_mandatory:
+          type: boolean
+          default: true
+        notes:
+          type: string
+          nullable: true
+    UpdateScheduleRuleRequest:
+      type: object
+      properties:
+        recommended_age_days:
+          type: integer
+          minimum: 0
+        minimum_interval_days:
+          type: integer
+          minimum: 0
+        grace_period_days:
+          type: integer
+          minimum: 0
+        is_mandatory:
+          type: boolean
+        notes:
+          type: string
+          nullable: true
+    ScheduleRulesListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/ScheduleRule"
+    ComputedDose:
+      type: object
+      properties:
+        vaccine_id:
+          type: string
+          format: uuid
+        vaccine_code:
+          type: string
+        vaccine_name:
+          type: string
+        dose_number:
+          type: integer
+        recommended_age_days:
+          type: integer
+        recommended_age_label:
+          type: string
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [given, due, upcoming]
+        given_on:
+          type: string
+          format: date
+          nullable: true
+        is_overdue:
+          type: boolean
+    ComputedScheduleResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/ComputedDose"
 
   securitySchemes:
     bearerAuth:
