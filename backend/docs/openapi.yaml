@@ -2176,7 +2176,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Comma-separated channel names (default: all)
+          description: "Comma-separated channel names (default: all)"
       responses:
         "200":
           description: SSE stream connection established
