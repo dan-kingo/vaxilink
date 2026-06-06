@@ -1,11 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../../utils/response.js";
+import { sendSuccess, sendError } from "../../../utils/response.js";
 import {
   createChild,
   getChildById,
   listChildren,
   updateChild,
   deactivateChild,
+  uploadChildPhoto as uploadChildPhotoService,
 } from "../services/children.service.js";
 import {
   createChildSchema,
@@ -79,6 +80,27 @@ export async function deleteChildController(
     const id = req.params.id as string;
     await deactivateChild(id);
     return sendSuccess(res, { message: "Child deactivated successfully" });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function uploadChildPhotoController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.file) {
+      return sendError(res, "No file provided", 400);
+    }
+    const id = req.params.id as string;
+    const url = await uploadChildPhotoService(
+      id,
+      req.file.buffer,
+      req.file.mimetype,
+    );
+    return sendSuccess(res, { photo_url: url }, 200);
   } catch (err) {
     return next(err);
   }

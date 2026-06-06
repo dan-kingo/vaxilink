@@ -3,26 +3,30 @@ import config from "../config/index.js";
 import ApiError from "../errors/ApiError.js";
 
 const AVATAR_BUCKET = "avatars";
+const CHILD_PHOTOS_BUCKET = "child-photos";
+const BUCKETS = [AVATAR_BUCKET, CHILD_PHOTOS_BUCKET] as const;
 
-function getPublicUrl(filePath: string): string {
+function getPublicUrl(bucket: string, filePath: string): string {
   const base = config.supabaseUrl;
-  return `${base}/storage/v1/object/public/${AVATAR_BUCKET}/${filePath}`;
+  return `${base}/storage/v1/object/public/${bucket}/${filePath}`;
 }
 
 export async function initStorageBucket(): Promise<void> {
   const supabase = getSupabaseClient();
 
   const { data: buckets } = await supabase.storage.listBuckets();
-  const exists = buckets?.some((b) => b.name === AVATAR_BUCKET);
+  const existingNames = buckets?.map((b) => b.name) ?? [];
 
-  if (!exists) {
-    const { error: createError } = await supabase.storage.createBucket(
-      AVATAR_BUCKET,
-      { public: true },
-    );
-    if (createError) {
-      // eslint-disable-next-line no-console
-      console.error(`Failed to create ${AVATAR_BUCKET} bucket:`, createError.message);
+  for (const bucket of BUCKETS) {
+    if (!existingNames.includes(bucket)) {
+      const { error: createError } = await supabase.storage.createBucket(
+        bucket,
+        { public: true },
+      );
+      if (createError) {
+        // eslint-disable-next-line no-console
+        console.error(`Failed to create ${bucket} bucket:`, createError.message);
+      }
     }
   }
 }
@@ -37,19 +41,22 @@ export async function ensureBucketExists(): Promise<void> {
     throw new ApiError(`Failed to list storage buckets: ${listError.message}`, 500);
   }
 
-  const exists = buckets?.some((b) => b.name === AVATAR_BUCKET);
-  if (exists) return;
+  const existingNames = buckets?.map((b) => b.name) ?? [];
 
-  const { error: createError } = await supabase.storage.createBucket(
-    AVATAR_BUCKET,
-    { public: true },
-  );
+  for (const bucket of BUCKETS) {
+    if (existingNames.includes(bucket)) continue;
 
-  if (createError) {
-    throw new ApiError(
-      `Failed to create ${AVATAR_BUCKET} bucket: ${createError.message}`,
-      500,
+    const { error: createError } = await supabase.storage.createBucket(
+      bucket,
+      { public: true },
     );
+
+    if (createError) {
+      throw new ApiError(
+        `Failed to create ${bucket} bucket: ${createError.message}`,
+        500,
+      );
+    }
   }
 }
 
@@ -74,7 +81,7 @@ export async function uploadAvatar(
     throw new ApiError(`Avatar upload failed: ${error.message}`, 500);
   }
 
-  return getPublicUrl(filePath);
+  return getPublicUrl(AVATAR_BUCKET, filePath);
 }
 
 export async function deleteAvatar(publicUrl: string): Promise<void> {
@@ -103,4 +110,49 @@ export async function updateAvatar(
     await deleteAvatar(oldUrl).catch(() => {});
   }
   return uploadAvatar(profileId, buffer, mimeType);
+}
+
+async function deleteChildPhotoByUrl(publicUrl: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  const base = config.supabaseUrl;
+  const prefix = `${base}/storage/v1/object/public/${CHILD_PHOTOS_BUCKET}/`;
+  if (!publicUrl.startsWith(prefix)) return;
+
+  const filePath = publicUrl.slice(prefix.length);
+  const { error } = await supabase.storage
+    .from(CHILD_PHOTOS_BUCKET)
+    .remove([filePath]);
+
+  if (error) {
+    throw new ApiError(`Child photo deletion failed: ${error.message}`, 500);
+  }
+}
+
+export async function uploadChildPhoto(
+  childId: string,
+  buffer: globalThis.Buffer,
+  mimeType: string,
+  oldUrl: string | null,
+): Promise<string> {
+  if (oldUrl) {
+    await deleteChildPhotoByUrl(oldUrl).catch(() => {});
+  }
+
+  const ext = mimeType.split("/")[1] ?? "jpg";
+  const filePath = `${childId}/${Date.now()}.${ext}`;
+
+  const supabase = getSupabaseClient();
+
+  const { error } = await supabase.storage
+    .from(CHILD_PHOTOS_BUCKET)
+    .upload(filePath, buffer, {
+      contentType: mimeType,
+      upsert: false,
+    });
+
+  if (error) {
+    throw new ApiError(`Child photo upload failed: ${error.message}`, 500);
+  }
+
+  return getPublicUrl(CHILD_PHOTOS_BUCKET, filePath);
 }

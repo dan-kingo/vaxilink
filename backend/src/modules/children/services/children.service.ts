@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
+import { uploadChildPhoto as storageUploadChildPhoto } from "../../../services/storage.js";
 import type { Child, ChildCreate, ChildUpdate } from "../types/children.types.js";
 
 const supabase = getSupabaseClient();
@@ -156,4 +157,21 @@ export async function deactivateChild(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+}
+
+export async function uploadChildPhoto(
+  childId: string,
+  buffer: globalThis.Buffer,
+  mimeType: string,
+): Promise<string> {
+  const child = await getChildById(childId);
+  const url = await storageUploadChildPhoto(childId, buffer as globalThis.Buffer, mimeType, child.photo_url);
+
+  const { error } = await supabase
+    .from("children")
+    .update({ photo_url: url })
+    .eq("id", childId);
+
+  if (error) throw new ApiError(error.message, 400);
+  return url;
 }

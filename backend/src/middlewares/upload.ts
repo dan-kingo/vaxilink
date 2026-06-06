@@ -53,5 +53,6 @@ const csvUpload = multer({
 });
 
 export const uploadAvatar = imageUpload.single("avatar");
+export const uploadPhoto = imageUpload.single("photo");
 export const uploadCsv = csvUpload.single("file");
 export default imageUpload;
