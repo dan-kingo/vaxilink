@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native"
+import { View, Text, TouchableOpacity, Image } from "react-native"
 import { router } from "expo-router"
 import { Camera, Bell, MapPin, HardDrive } from "lucide-react-native"
 import { ScreenWrapper, Container } from "@/components/layout"
@@ -41,6 +41,11 @@ export default function PermissionsScreen() {
     <ScreenWrapper>
       <Container className="justify-between">
         <View className="flex-1 items-center justify-center pt-12">
+          <Image
+            source={require("../../assets/svgs/vaxilink logo.png")}
+            style={{ width: 144, height: 144, marginBottom: 16 }}
+            resizeMode="contain"
+          />
           <Text className="text-2xl font-bold text-gray-900">App Permissions</Text>
           <Text className="mt-2 text-center text-base text-gray-500">
             VaxiLink needs a few permissions to work properly
