@@ -45,7 +45,7 @@ Get users into the app reliably and preserve session state.
 
 ### Steps
 1. Build login, registration, forgot-password, and reset-password screens.
-2. Add role-aware routing after login (caregiver vs HEW vs admin).
+2. Add role-aware routing after login (caregiver vs HEW ).
 3. Store access token, refresh token, and profile snapshot in Secure Store.
 4. Fetch and cache the signed-in profile immediately after authentication.
 5. Add logout with local session cleanup.

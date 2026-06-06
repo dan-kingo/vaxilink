@@ -1,3 +1,5 @@
 export { client, uploadFile } from "./client"
 export { getHealth, getMetrics } from "./health"
 export { getRegions, getZones, getWoredas, getKebeles } from "./locations"
+export { login, register, refresh, logout, forgotPassword, resetPassword } from "./auth"
+export { getMyProfile } from "./profiles"
