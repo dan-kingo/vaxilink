@@ -7,10 +7,12 @@ import {
   getDefaulters,
   getAreaTree,
 } from "../services/analytics.service.js";
+import { getZeroDoseHeatmap } from "../services/heatmap.service.js";
 import {
   coverageQuerySchema,
   zeroDoseQuerySchema,
   defaulterQuerySchema,
+  heatmapQuerySchema,
 } from "../schema/analytics.schema.js";
 
 export async function overviewController(
@@ -76,6 +78,20 @@ export async function areaTreeController(
   try {
     const tree = await getAreaTree();
     return sendSuccess(res, tree);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function heatmapController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { region_id, zone_id, woreda_id } = heatmapQuerySchema.parse(req.query);
+    const data = await getZeroDoseHeatmap(region_id, zone_id, woreda_id);
+    return sendSuccess(res, data);
   } catch (err) {
     return next(err);
   }

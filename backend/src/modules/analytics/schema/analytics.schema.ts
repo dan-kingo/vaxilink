@@ -36,6 +36,12 @@ export const defaulterQuerySchema = z.object({
   woreda_id: geoId.optional(),
 });
 
+export const heatmapQuerySchema = z.object({
+  region_id: z.string().uuid().optional(),
+  zone_id: z.string().uuid().optional(),
+  woreda_id: z.string().uuid().optional(),
+});
+
 export const sseQuerySchema = z.object({
   channels: z
     .string()

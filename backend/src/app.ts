@@ -10,7 +10,7 @@ import { fileURLToPath } from "url";
 import { corsMiddleware, errorHandler, logger } from "./middlewares/index.js";
 import config from "./config/index.js";
 import { sendSuccess } from "./utils/response.js";
-import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter, clinicsRouter, vaccinesRouter, schedulesRouter, childrenRouter, childVaccineRecordsRouter, remindersRouter, followUpsRouter, notificationsRouter, syncRouter, analyticsRouter } from "./modules/index.js";
+import { authRouter, locationsRouter, profileRouter, householdsRouter, caregiversRouter, hewsRouter, clinicsRouter, vaccinesRouter, schedulesRouter, childrenRouter, childVaccineRecordsRouter, remindersRouter, followUpsRouter, notificationsRouter, syncRouter, analyticsRouter, educationalContentRouter, feedbackRouter, homeVisitsRouter, immunizationCardRouter } from "./modules/index.js";
 import sseRouter from "./events/sse.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,6 +55,10 @@ app.use("/notifications", notificationsRouter);
 app.use("/sync", syncRouter);
 app.use("/analytics", analyticsRouter);
 app.use("/events", sseRouter);
+app.use("/educational-content", educationalContentRouter);
+app.use("/feedback", feedbackRouter);
+app.use("/home-visits", homeVisitsRouter);
+app.use("/immunization-card", immunizationCardRouter);
 
 // Swagger spec JSON (before UI middleware to avoid capture)
 app.get("/api-docs/swagger.json", (_req, res) => res.json(swaggerDocument));

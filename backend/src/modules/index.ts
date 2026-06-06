@@ -14,3 +14,7 @@ export { default as followUpsRouter } from "./followUps/routes/followUps.routes.
 export { default as notificationsRouter } from "./notifications/routes/notifications.routes.js";
 export { default as syncRouter } from "./sync/routes/sync.routes.js";
 export { default as analyticsRouter } from "./analytics/routes/analytics.routes.js";
+export { default as educationalContentRouter } from "./educational-content/routes/educational-content.routes.js";
+export { default as feedbackRouter } from "./feedback/routes/feedback.routes.js";
+export { default as homeVisitsRouter } from "./home-visits/routes/home-visits.routes.js";
+export { default as immunizationCardRouter } from "./immunization-card/routes/immunization-card.routes.js";

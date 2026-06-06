@@ -6,6 +6,7 @@ import {
   zeroDoseController,
   defaulterController,
   areaTreeController,
+  heatmapController,
 } from "../controller/analytics.controller.js";
 
 const router = Router();
@@ -15,5 +16,6 @@ router.get("/coverage", authenticate, coverageController);
 router.get("/zero-dose", authenticate, zeroDoseController);
 router.get("/defaulters", authenticate, defaulterController);
 router.get("/area-tree", authenticate, areaTreeController);
+router.get("/heatmap", authenticate, heatmapController);
 
 export default router;

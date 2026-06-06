@@ -42,6 +42,14 @@ tags:
     description: Dashboard analytics, coverage stats, zero-dose identification, and defaulter lists
   - name: Events
     description: Server-Sent Events for real-time dashboard updates
+  - name: Educational Content
+    description: Educational content management for caregivers and HEWs
+  - name: Feedback
+    description: Community feedback submission and management
+  - name: Home Visits
+    description: Home visit planning for HEWs
+  - name: Immunization Card
+    description: Digital immunization card with vaccination history
 paths:
   /health:
     get:
@@ -2176,6 +2184,385 @@ paths:
             text/event-stream:
               schema:
                 type: string
+
+  /educational-content:
+    get:
+      summary: List educational content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: audience
+          schema:
+            type: string
+            enum: [caregiver, hew, admin, all]
+        - in: query
+          name: is_published
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated content list
+    post:
+      summary: Create educational content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Content created
+  /educational-content/{id}:
+    get:
+      summary: Get content by ID
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Content details
+    put:
+      summary: Update content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Content updated
+    delete:
+      summary: Delete content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Content deleted
+  /educational-content/{id}/publish:
+    put:
+      summary: Publish content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Content published
+  /educational-content/{id}/unpublish:
+    put:
+      summary: Unpublish content
+      tags: [Educational Content]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Content unpublished
+
+  /feedback:
+    get:
+      summary: List feedback
+      tags: [Feedback]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, in_review, resolved, dismissed]
+        - in: query
+          name: category
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated feedback list
+    post:
+      summary: Submit feedback
+      tags: [Feedback]
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Feedback submitted
+  /feedback/{id}:
+    get:
+      summary: Get feedback by ID
+      tags: [Feedback]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Feedback details
+    delete:
+      summary: Delete feedback
+      tags: [Feedback]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Feedback deleted
+  /feedback/{id}/resolve:
+    put:
+      summary: Resolve feedback
+      tags: [Feedback]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Feedback resolved
+
+  /home-visits:
+    get:
+      summary: List home visits
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: hew_profile_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [planned, completed, missed, cancelled]
+        - in: query
+          name: scheduled_from
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: scheduled_to
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Paginated home visits list
+    post:
+      summary: Create a home visit
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Home visit created
+  /home-visits/{id}:
+    get:
+      summary: Get home visit by ID
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Home visit details
+    put:
+      summary: Update home visit
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Home visit updated
+    delete:
+      summary: Delete home visit
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Home visit deleted
+  /home-visits/{id}/complete:
+    put:
+      summary: Complete a home visit
+      tags: [Home Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Home visit completed
+
+  /immunization-card/{childId}:
+    get:
+      summary: Get immunization card data
+      tags: [Immunization Card]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: childId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Immunization card data
+  /immunization-card/{childId}/download:
+    get:
+      summary: Download immunization card as PDF
+      tags: [Immunization Card]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: childId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: PDF file download
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /analytics/heatmap:
+    get:
+      summary: Get zero-dose heatmap data
+      tags: [Analytics]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: region_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: zone_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: woreda_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Heatmap data with zero-dose rates by kebele
 
 components:
   responses:
