@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { AuthSession, AuthProfile } from "@/types/api"
+import type { AuthSession, AuthProfile, AuthData } from "@/types/api"
 
 type AuthState = {
   session: AuthSession | null
@@ -12,6 +12,7 @@ type AuthActions = {
   setSession: (session: AuthSession | null) => void
   setProfile: (profile: AuthProfile | null) => void
   setLoading: (isLoading: boolean) => void
+  hydrate: (data: AuthData) => void
   clear: () => void
 }
 
@@ -24,6 +25,15 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   setSession: (session) => set({ session, isAuthenticated: !!session }),
   setProfile: (profile) => set({ profile }),
   setLoading: (isLoading) => set({ isLoading }),
+
+  hydrate: (data) =>
+    set({
+      session: data.session,
+      profile: data.profile,
+      isAuthenticated: true,
+      isLoading: false,
+    }),
+
   clear: () =>
     set({
       session: null,
