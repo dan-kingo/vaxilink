@@ -4,17 +4,22 @@ import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { AppProviders } from "@/providers/AppProviders"
+import { NetworkProvider } from "@/providers/NetworkProvider"
+import { OfflineBanner } from "@/components/OfflineBanner"
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AppProviders>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(main)" />
-        </Stack>
+        <NetworkProvider>
+          <StatusBar style="dark" />
+          <OfflineBanner />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(main)" />
+          </Stack>
+        </NetworkProvider>
       </AppProviders>
     </GestureHandlerRootView>
   )
