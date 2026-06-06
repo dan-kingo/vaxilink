@@ -4,8 +4,6 @@ import type {
   HewProfile,
   HewProfileUpdate,
   HewKebeleAssignment,
-  HewKebeleAssignmentCreate,
-  HewKebeleAssignmentUpdate,
   HewCaregiverAssignment,
 } from "../types/hews.types.js";
 
@@ -106,31 +104,7 @@ export async function deleteHewProfile(profileId: string): Promise<void> {
   if (error) throw new ApiError(error.message, 400);
 }
 
-// --- Kebele Assignments ---
-
-export async function createKebeleAssignment(
-  hewProfileId: string,
-  input: HewKebeleAssignmentCreate,
-): Promise<HewKebeleAssignment> {
-  const { data, error } = await supabase
-    .from("hew_kebele_assignments")
-    .insert({
-      hew_profile_id: hewProfileId,
-      kebele_id: input.kebele_id,
-      is_primary: input.is_primary ?? true,
-      starts_on: input.starts_on ?? new Date().toISOString().split("T")[0]!,
-      ends_on: input.ends_on ?? null,
-    })
-    .select(KEBELE_ASSIGNMENT_SELECT_FIELDS)
-    .single();
-
-  if (error) {
-    if (error.code === "23505") throw new ApiError("Assignment already exists for this HEW and kebele", 409);
-    throw new ApiError(error.message, 400);
-  }
-
-  return data as HewKebeleAssignment;
-}
+// --- Kebele Assignments (read-only, auto-created on HEW registration) ---
 
 export async function listKebeleAssignments(hewProfileId: string): Promise<HewKebeleAssignment[]> {
   const { data, error } = await supabase
@@ -141,29 +115,6 @@ export async function listKebeleAssignments(hewProfileId: string): Promise<HewKe
 
   if (error) throw new ApiError(error.message, 500);
   return (data as HewKebeleAssignment[]) || [];
-}
-
-export async function updateKebeleAssignment(
-  id: string,
-  updates: HewKebeleAssignmentUpdate,
-): Promise<HewKebeleAssignment> {
-  const payload: Record<string, unknown> = {};
-  if (updates.is_primary !== undefined) payload.is_primary = updates.is_primary;
-  if (updates.ends_on !== undefined) payload.ends_on = updates.ends_on;
-
-  if (Object.keys(payload).length === 0) {
-    throw new ApiError("No valid fields to update", 400);
-  }
-
-  const { data, error } = await supabase
-    .from("hew_kebele_assignments")
-    .update(payload)
-    .eq("id", id)
-    .select(KEBELE_ASSIGNMENT_SELECT_FIELDS)
-    .single();
-
-  if (error) throw new ApiError(error.message, 400);
-  return data as HewKebeleAssignment;
 }
 
 // --- Caregiver Assignments (read-only, auto-created on registration) ---

@@ -5,16 +5,12 @@ import {
   listHewProfiles,
   updateHewProfile,
   deleteHewProfile,
-  createKebeleAssignment,
   listKebeleAssignments,
-  updateKebeleAssignment,
   listCaregiverAssignments,
 } from "../services/hews.service.js";
 import {
   updateHewSchema,
   listHewsQuerySchema,
-  createKebeleAssignmentSchema,
-  updateKebeleAssignmentSchema,
 } from "../schema/hews.schema.js";
 
 export async function getHewController(
@@ -74,21 +70,6 @@ export async function deleteHewController(
   }
 }
 
-export async function createKebeleAssignmentController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  try {
-    const hewProfileId = req.params.profileId as string;
-    const input = createKebeleAssignmentSchema.parse(req.body);
-    const assignment = await createKebeleAssignment(hewProfileId, input);
-    return sendSuccess(res, assignment, 201);
-  } catch (err) {
-    return next(err);
-  }
-}
-
 export async function listKebeleAssignmentsController(
   req: Request,
   res: Response,
@@ -98,21 +79,6 @@ export async function listKebeleAssignmentsController(
     const hewProfileId = req.params.profileId as string;
     const assignments = await listKebeleAssignments(hewProfileId);
     return sendSuccess(res, assignments);
-  } catch (err) {
-    return next(err);
-  }
-}
-
-export async function updateKebeleAssignmentController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  try {
-    const id = req.params.id as string;
-    const input = updateKebeleAssignmentSchema.parse(req.body);
-    const assignment = await updateKebeleAssignment(id, input);
-    return sendSuccess(res, assignment);
   } catch (err) {
     return next(err);
   }

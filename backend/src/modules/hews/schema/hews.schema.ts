@@ -17,15 +17,3 @@ export const listHewsQuerySchema = z.object({
     .transform((val) => (val ? parseInt(val, 10) : 20)),
   q: z.string().optional(),
 });
-
-export const createKebeleAssignmentSchema = z.object({
-  kebele_id: z.string().uuid(),
-  is_primary: z.boolean().optional().default(true),
-  starts_on: z.string().optional(),
-  ends_on: z.string().nullish(),
-});
-
-export const updateKebeleAssignmentSchema = z.object({
-  is_primary: z.boolean().optional(),
-  ends_on: z.string().nullish(),
-});

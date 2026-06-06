@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate } from "../../../middlewares/auth.js";
+import { authenticate, requireRole } from "../../../middlewares/auth.js";
 import {
   getCaregiverController,
   listCaregiversController,
@@ -9,9 +9,9 @@ import {
 
 const router = Router();
 
-router.get("/", authenticate, listCaregiversController);
-router.get("/:profileId", authenticate, getCaregiverController);
-router.put("/:profileId", authenticate, updateCaregiverController);
-router.delete("/:profileId", authenticate, deleteCaregiverController);
+router.get("/", authenticate, requireRole("hew", "admin"), listCaregiversController);
+router.get("/:profileId", authenticate, requireRole("hew", "admin"), getCaregiverController);
+router.put("/:profileId", authenticate, requireRole("hew", "admin"), updateCaregiverController);
+router.delete("/:profileId", authenticate, requireRole("admin"), deleteCaregiverController);
 
 export default router;

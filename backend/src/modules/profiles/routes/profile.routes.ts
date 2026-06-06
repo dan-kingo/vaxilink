@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate } from "../../../middlewares/auth.js";
+import { authenticate, requireRole } from "../../../middlewares/auth.js";
 import { uploadAvatar } from "../../../middlewares/upload.js";
 import {
   getMeController,
@@ -18,9 +18,9 @@ profileRouter.put("/me", authenticate, updateMeController);
 
 profileRouter.post("/avatar", authenticate, uploadAvatar, uploadAvatarController);
 
-profileRouter.get("/", authenticate, listProfilesController);
-profileRouter.get("/:id", authenticate, getProfileController);
-profileRouter.patch("/:id", authenticate, adminUpdateProfileController);
-profileRouter.delete("/:id", authenticate, deactivateProfileController);
+profileRouter.get("/", authenticate, requireRole("admin"), listProfilesController);
+profileRouter.get("/:id", authenticate, requireRole("admin"), getProfileController);
+profileRouter.patch("/:id", authenticate, requireRole("admin"), adminUpdateProfileController);
+profileRouter.delete("/:id", authenticate, requireRole("admin"), deactivateProfileController);
 
 export default profileRouter;

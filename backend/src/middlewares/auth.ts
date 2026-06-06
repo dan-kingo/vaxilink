@@ -54,6 +54,18 @@ export async function authenticate(
   }
 }
 
+export function requireRole(...roles: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return sendError(res, "Authentication required", 401);
+    }
+    if (!roles.includes(req.user.role)) {
+      return sendError(res, "Insufficient permissions", 403);
+    }
+    return next();
+  };
+}
+
 export async function optionalAuth(
   req: Request,
   _res: Response,

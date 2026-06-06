@@ -24,19 +24,6 @@ export type HewKebeleAssignment = {
   updated_at: string;
 };
 
-export type HewKebeleAssignmentCreate = {
-  hew_profile_id?: string | undefined;
-  kebele_id: string;
-  is_primary?: boolean | undefined;
-  starts_on?: string | undefined;
-  ends_on?: string | null | undefined;
-};
-
-export type HewKebeleAssignmentUpdate = {
-  is_primary?: boolean | undefined;
-  ends_on?: string | null | undefined;
-};
-
 export type HewCaregiverAssignment = {
   id: string;
   hew_profile_id: string;

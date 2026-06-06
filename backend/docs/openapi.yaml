@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: VaxiLink Backend API
   version: 1.0.0
-  description: VaxiLink Backend API — health, auth, locations, profiles, households, caregivers, and HEW management. Profile extensions (caregiver_profiles, hew_profiles) are auto-created during registration; HEW→caregiver assignments are auto-matched by shared kebele.
+  description: VaxiLink Backend API — health, auth, locations, profiles, households, caregivers, and HEW management. Profile extensions (caregiver_profiles, hew_profiles) are auto-created during registration; primary kebele assignment is auto-created for HEWs on registration; HEW→caregiver assignments are auto-matched by shared kebele.
 servers:
   - url: http://localhost:5000
 tags:
@@ -885,69 +885,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalError"
-    post:
-      summary: Create a kebele assignment
-      tags: [HEWs]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateKebeleAssignmentRequest"
-      responses:
-        "201":
-          description: Kebele assignment created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HewKebeleAssignmentResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
-  /hews/kebele-assignments/{id}:
-    patch:
-      summary: Update a kebele assignment
-      tags: [HEWs]
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateKebeleAssignmentRequest"
-      responses:
-        "200":
-          description: Kebele assignment updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HewKebeleAssignmentResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/InternalError"
+
   /hews/{profileId}/caregiver-assignments:
     get:
       summary: List caregiver assignments for a HEW
@@ -1706,13 +1644,6 @@ components:
         updated_at:
           type: string
           format: date-time
-    HewKebeleAssignmentResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiSuccess"
-        - type: object
-          properties:
-            data:
-              $ref: "#/components/schemas/HewKebeleAssignment"
     HewKebeleAssignmentsResponse:
       allOf:
         - $ref: "#/components/schemas/ApiSuccess"
@@ -1722,32 +1653,6 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/HewKebeleAssignment"
-    CreateKebeleAssignmentRequest:
-      type: object
-      required: [kebele_id]
-      properties:
-        kebele_id:
-          type: string
-          format: uuid
-        is_primary:
-          type: boolean
-          default: true
-        starts_on:
-          type: string
-          format: date
-        ends_on:
-          type: string
-          format: date
-          nullable: true
-    UpdateKebeleAssignmentRequest:
-      type: object
-      properties:
-        is_primary:
-          type: boolean
-        ends_on:
-          type: string
-          format: date
-          nullable: true
     HewCaregiverAssignment:
       type: object
       properties:

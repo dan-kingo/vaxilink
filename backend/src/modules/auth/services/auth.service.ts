@@ -83,6 +83,14 @@ async function createExtensionProfile(userId: string, kebeleId: string, role: st
       if (error.code === "23505") throw new ApiError("Employee code already in use", 409);
       throw new ApiError(error.message, 400);
     }
+
+    const { error: kaError } = await supabase.from("hew_kebele_assignments").insert({
+      hew_profile_id: userId,
+      kebele_id: kebeleId,
+      is_primary: true,
+      starts_on: new Date().toISOString().split("T")[0],
+    });
+    if (kaError) throw new ApiError(kaError.message, 400);
   }
 }
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate } from "../../../middlewares/auth.js";
+import { authenticate, requireRole } from "../../../middlewares/auth.js";
 import {
   createHouseholdController,
   getHouseholdController,
@@ -10,10 +10,10 @@ import {
 
 const router = Router();
 
-router.post("/", authenticate, createHouseholdController);
-router.get("/", authenticate, listHouseholdsController);
-router.get("/:id", authenticate, getHouseholdController);
-router.put("/:id", authenticate, updateHouseholdController);
-router.delete("/:id", authenticate, deleteHouseholdController);
+router.post("/", authenticate, requireRole("hew", "admin"), createHouseholdController);
+router.get("/", authenticate, requireRole("hew", "admin"), listHouseholdsController);
+router.get("/:id", authenticate, requireRole("hew", "admin"), getHouseholdController);
+router.put("/:id", authenticate, requireRole("hew", "admin"), updateHouseholdController);
+router.delete("/:id", authenticate, requireRole("hew", "admin"), deleteHouseholdController);
 
 export default router;
