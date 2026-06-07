@@ -6,6 +6,12 @@ export const createFeedbackSchema = z.object({
   message: z.string().min(1).max(5000),
 });
 
+export const updateMyFeedbackSchema = z.object({
+  category: z.string().min(1).max(100).optional(),
+  subject: z.string().min(1).max(255).optional(),
+  message: z.string().min(1).max(5000).optional(),
+});
+
 export const resolveFeedbackSchema = z.object({
   status: z.enum(["open", "in_review", "resolved", "dismissed"]).optional(),
   resolution_notes: z.string().max(5000).nullish(),

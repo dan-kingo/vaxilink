@@ -3,10 +3,11 @@ import { View, Text, Pressable, ScrollView, ActivityIndicator, TextInput, Modal,
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send, ChevronDown } from "lucide-react-native"
+import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send, ChevronDown, Edit3, Trash2 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { Shimmer } from "@/components/Shimmer"
-import { getMyFeedbackHistory, submitFeedback } from "@/api/feedback"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { getMyFeedbackHistory, submitFeedback, updateFeedback, deleteFeedback } from "@/api/feedback"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
 import type { FeedbackItem } from "@/api/feedback"
@@ -52,45 +53,68 @@ const FEEDBACK_CATEGORIES = [
   "Other",
 ]
 
-function FeedbackCard({ item }: { item: FeedbackItem }) {
+const CATEGORY_COLORS: Record<string, string> = {
+  "App Issue": "#2563eb",
+  "Vaccination Concern": "#059669",
+  "Account Problem": "#d97706",
+  "Feature Request": "#7c3aed",
+  "Content Feedback": "#0891b2",
+  "Other": "#6b7280",
+}
+
+function FeedbackCard({ item, onPress }: { item: FeedbackItem; onPress: () => void }) {
   const { t } = useTranslation()
   const config = statusConfig[item.status] ?? statusConfig.open
+  const badgeColor = CATEGORY_COLORS[item.category] ?? colors.gray[500]
+  const truncated = item.message.length > 100 ? item.message.slice(0, 100) + "..." : item.message
 
   return (
-    <View
-      style={{
-        backgroundColor: "#ffffff",
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => ({
+        backgroundColor: pressed ? colors.gray[50] : "#ffffff",
         borderRadius: 14,
         borderWidth: 1,
         borderColor: colors.gray[200],
         padding: 16,
         marginBottom: 10,
-      }}
+      })}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
         <View style={{ flex: 1, marginRight: 12 }}>
           <Text style={{ fontSize: 15, fontWeight: "600", color: colors.gray[800] }} numberOfLines={1}>
             {item.subject}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.gray[500], marginTop: 2 }}>
-            {item.category}
-          </Text>
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 4,
-            backgroundColor: config.color + "15",
-            borderRadius: 8,
-            paddingVertical: 4,
-            paddingHorizontal: 8,
-          }}
-        >
-          {config.icon}
-          <Text style={{ fontSize: 11, fontWeight: "600", color: config.color }}>
-            {t(config.labelKey)}
-          </Text>
+          <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
+            <View
+              style={{
+                borderRadius: 6,
+                paddingVertical: 2,
+                paddingHorizontal: 8,
+                backgroundColor: badgeColor + "15",
+              }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: "600", color: badgeColor }}>
+                {item.category}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 3,
+                borderRadius: 6,
+                paddingVertical: 2,
+                paddingHorizontal: 6,
+                backgroundColor: config.color + "15",
+              }}
+            >
+              {config.icon}
+              <Text style={{ fontSize: 10, fontWeight: "600", color: config.color }}>
+                {t(config.labelKey)}
+              </Text>
+            </View>
+          </View>
         </View>
       </View>
 
@@ -100,15 +124,14 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
           color: colors.gray[600],
           lineHeight: 18,
         }}
-        numberOfLines={3}
       >
-        {item.message}
+        {truncated}
       </Text>
 
       <Text style={{ fontSize: 11, color: colors.gray[400], marginTop: 8 }}>
         {t("feedbackHistory.submittedOn")}: {new Date(item.created_at).toLocaleDateString()}
       </Text>
-    </View>
+    </Pressable>
   )
 }
 
@@ -116,11 +139,26 @@ export default function FeedbackHistoryScreen() {
   const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
   const queryClient = useQueryClient()
+
+  /* --- new feedback state --- */
   const [showForm, setShowForm] = useState(false)
   const [showCategoryPicker, setShowCategoryPicker] = useState(false)
   const [category, setCategory] = useState("")
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
+
+  /* --- edit feedback state --- */
+  const [editingItem, setEditingItem] = useState<FeedbackItem | null>(null)
+  const [editCategory, setEditCategory] = useState("")
+  const [editSubject, setEditSubject] = useState("")
+  const [editMessage, setEditMessage] = useState("")
+  const [showEditCategoryPicker, setShowEditCategoryPicker] = useState(false)
+
+  /* --- detail view state --- */
+  const [detailItem, setDetailItem] = useState<FeedbackItem | null>(null)
+
+  /* --- delete feedback state --- */
+  const [deletingItem, setDeletingItem] = useState<FeedbackItem | null>(null)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["my-feedback-history"],
@@ -131,6 +169,7 @@ export default function FeedbackHistoryScreen() {
     enabled: !!profile?.id,
   })
 
+  /* --- mutations --- */
   const submitMutation = useMutation({
     mutationFn: () => submitFeedback({ category, subject, message }),
     onSuccess: () => {
@@ -142,7 +181,34 @@ export default function FeedbackHistoryScreen() {
     },
   })
 
+  const updateMutation = useMutation({
+    mutationFn: () => updateFeedback(editingItem!.id, { category: editCategory, subject: editSubject, message: editMessage }),
+    onSuccess: () => {
+      setEditingItem(null)
+      setEditCategory("")
+      setEditSubject("")
+      setEditMessage("")
+      queryClient.invalidateQueries({ queryKey: ["my-feedback-history"] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteFeedback(deletingItem!.id),
+    onSuccess: () => {
+      setDeletingItem(null)
+      queryClient.invalidateQueries({ queryKey: ["my-feedback-history"] })
+    },
+  })
+
   const canSubmit = category.trim() && subject.trim() && message.trim() && !submitMutation.isPending
+  const canUpdate = editCategory.trim() && editSubject.trim() && editMessage.trim() && !updateMutation.isPending
+
+  const handleEdit = (item: FeedbackItem) => {
+    setEditingItem(item)
+    setEditCategory(item.category)
+    setEditSubject(item.subject)
+    setEditMessage(item.message)
+  }
 
   return (
     <ScreenWrapper>
@@ -200,7 +266,11 @@ export default function FeedbackHistoryScreen() {
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}>
           {(data as FeedbackItem[]).map((item) => (
-            <FeedbackCard key={item.id} item={item} />
+            <FeedbackCard
+              key={item.id}
+              item={item}
+              onPress={() => setDetailItem(item)}
+            />
           ))}
         </ScrollView>
       )}
@@ -228,7 +298,7 @@ export default function FeedbackHistoryScreen() {
         <Plus size={28} color="#ffffff" />
       </Pressable>
 
-      {/* New Feedback Modal */}
+      {/* ── New Feedback Modal ── */}
       <Modal visible={showForm} transparent animationType="slide" onRequestClose={() => setShowForm(false)}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -246,7 +316,6 @@ export default function FeedbackHistoryScreen() {
                 paddingHorizontal: 20,
               }}
             >
-              {/* Modal Header */}
               <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
                 <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }}>
                   New Feedback
@@ -266,11 +335,7 @@ export default function FeedbackHistoryScreen() {
                 </Pressable>
               </View>
 
-              <ScrollView
-                contentContainerStyle={{ paddingBottom: 40 }}
-                keyboardShouldPersistTaps="handled"
-              >
-                {/* Category */}
+              <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   Category
                 </Text>
@@ -288,13 +353,7 @@ export default function FeedbackHistoryScreen() {
                     marginBottom: 20,
                   }}
                 >
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontSize: 15,
-                      color: category ? colors.gray[800] : colors.gray[400],
-                    }}
-                  >
+                  <Text style={{ flex: 1, fontSize: 15, color: category ? colors.gray[800] : colors.gray[400] }}>
                     {category || "Select a category"}
                   </Text>
                   <ChevronDown size={18} color={colors.gray[400]} />
@@ -306,10 +365,7 @@ export default function FeedbackHistoryScreen() {
                       style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", paddingHorizontal: 32 }}
                       onPress={() => setShowCategoryPicker(false)}
                     >
-                      <Pressable
-                        style={{ backgroundColor: "#ffffff", borderRadius: 16, paddingVertical: 8 }}
-                        onPress={() => {}}
-                      >
+                      <Pressable style={{ backgroundColor: "#ffffff", borderRadius: 16, paddingVertical: 8 }} onPress={() => {}}>
                         {FEEDBACK_CATEGORIES.map((cat) => (
                           <Pressable
                             key={cat}
@@ -332,7 +388,6 @@ export default function FeedbackHistoryScreen() {
                   </Modal>
                 )}
 
-                {/* Subject */}
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   Subject
                 </Text>
@@ -354,7 +409,6 @@ export default function FeedbackHistoryScreen() {
                   }}
                 />
 
-                {/* Message */}
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   Message
                 </Text>
@@ -380,7 +434,6 @@ export default function FeedbackHistoryScreen() {
                   }}
                 />
 
-                {/* Submit Button */}
                 <Pressable
                   onPress={() => submitMutation.mutate()}
                   disabled={!canSubmit}
@@ -408,6 +461,330 @@ export default function FeedbackHistoryScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      {/* ── Edit Feedback Modal ── */}
+      <Modal visible={!!editingItem} transparent animationType="slide" onRequestClose={() => setEditingItem(null)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: "#E8F0FE",
+                marginTop: 60,
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                paddingTop: 20,
+                paddingHorizontal: 20,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
+                <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }}>
+                  Edit Feedback
+                </Text>
+                <Pressable
+                  onPress={() => setEditingItem(null)}
+                  style={({ pressed }) => ({
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: pressed ? colors.gray[100] : "transparent",
+                  })}
+                >
+                  <XCircle size={22} color={colors.gray[500]} />
+                </Pressable>
+              </View>
+
+              <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Category
+                </Text>
+                <Pressable
+                  onPress={() => setShowEditCategoryPicker(true)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text style={{ flex: 1, fontSize: 15, color: editCategory ? colors.gray[800] : colors.gray[400] }}>
+                    {editCategory || "Select a category"}
+                  </Text>
+                  <ChevronDown size={18} color={colors.gray[400]} />
+                </Pressable>
+
+                {showEditCategoryPicker && (
+                  <Modal transparent animationType="fade" onRequestClose={() => setShowEditCategoryPicker(false)}>
+                    <Pressable
+                      style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", paddingHorizontal: 32 }}
+                      onPress={() => setShowEditCategoryPicker(false)}
+                    >
+                      <Pressable style={{ backgroundColor: "#ffffff", borderRadius: 16, paddingVertical: 8 }} onPress={() => {}}>
+                        {FEEDBACK_CATEGORIES.map((cat) => (
+                          <Pressable
+                            key={cat}
+                            onPress={() => { setEditCategory(cat); setShowEditCategoryPicker(false) }}
+                            style={{ paddingVertical: 14, paddingHorizontal: 20 }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 16,
+                                color: editCategory === cat ? colors.primary : colors.gray[700],
+                                fontWeight: editCategory === cat ? "600" : "400",
+                              }}
+                            >
+                              {cat}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </Pressable>
+                    </Pressable>
+                  </Modal>
+                )}
+
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Subject
+                </Text>
+                <TextInput
+                  value={editSubject}
+                  onChangeText={setEditSubject}
+                  placeholder="Brief title for your feedback"
+                  placeholderTextColor={colors.gray[400]}
+                  style={{
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontSize: 15,
+                    color: colors.gray[800],
+                    marginBottom: 20,
+                  }}
+                />
+
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Message
+                </Text>
+                <TextInput
+                  value={editMessage}
+                  onChangeText={setEditMessage}
+                  placeholder="Describe your feedback in detail"
+                  placeholderTextColor={colors.gray[400]}
+                  multiline
+                  numberOfLines={6}
+                  textAlignVertical="top"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontSize: 15,
+                    color: colors.gray[800],
+                    minHeight: 150,
+                    marginBottom: 24,
+                  }}
+                />
+
+                <Pressable
+                  onPress={() => updateMutation.mutate()}
+                  disabled={!canUpdate}
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    borderRadius: 12,
+                    paddingVertical: 16,
+                    backgroundColor: !canUpdate ? colors.gray[300] : pressed ? colors.primaryDark : colors.primary,
+                  })}
+                >
+                  {updateMutation.isPending ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <Send size={20} color="#ffffff" />
+                  )}
+                  <Text style={{ fontSize: 16, fontWeight: "600", color: "#ffffff" }}>
+                    {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* ── Detail Modal ── */}
+      <Modal visible={!!detailItem} transparent animationType="slide" onRequestClose={() => setDetailItem(null)}>
+        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: "#E8F0FE",
+              marginTop: 60,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingTop: 20,
+              paddingHorizontal: 20,
+            }}
+          >
+            {detailItem && (
+              <>
+                <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
+                  <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }} numberOfLines={1}>
+                    {detailItem.subject}
+                  </Text>
+                  <Pressable
+                    onPress={() => setDetailItem(null)}
+                    style={({ pressed }) => ({
+                      width: 36,
+                      height: 36,
+                      borderRadius: 18,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: pressed ? colors.gray[100] : "transparent",
+                    })}
+                  >
+                    <XCircle size={22} color={colors.gray[500]} />
+                  </Pressable>
+                </View>
+
+                <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+                  <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+                    <View
+                      style={{
+                        borderRadius: 6,
+                        paddingVertical: 4,
+                        paddingHorizontal: 10,
+                        backgroundColor: (CATEGORY_COLORS[detailItem.category] ?? colors.gray[500]) + "15",
+                      }}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: "600", color: CATEGORY_COLORS[detailItem.category] ?? colors.gray[500] }}>
+                        {detailItem.category}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                        borderRadius: 6,
+                        paddingVertical: 4,
+                        paddingHorizontal: 8,
+                        backgroundColor: (statusConfig[detailItem.status] ?? statusConfig.open).color + "15",
+                      }}
+                    >
+                      {(statusConfig[detailItem.status] ?? statusConfig.open).icon}
+                      <Text style={{ fontSize: 12, fontWeight: "600", color: (statusConfig[detailItem.status] ?? statusConfig.open).color }}>
+                        {t((statusConfig[detailItem.status] ?? statusConfig.open).labelKey)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      backgroundColor: "#ffffff",
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: colors.gray[200],
+                      padding: 16,
+                      marginBottom: 20,
+                    }}
+                  >
+                    <Text style={{ fontSize: 15, color: colors.gray[800], lineHeight: 22 }}>
+                      {detailItem.message}
+                    </Text>
+                  </View>
+
+                  <Text style={{ fontSize: 12, color: colors.gray[400], marginBottom: 20 }}>
+                    {t("feedbackHistory.submittedOn")}: {new Date(detailItem.created_at).toLocaleDateString()}
+                  </Text>
+
+                  {detailItem.resolution_notes && (
+                    <View
+                      style={{
+                        backgroundColor: "#FEF3C7",
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: "#FDE68A",
+                        padding: 16,
+                        marginBottom: 20,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: "600", color: "#92400E", marginBottom: 4 }}>
+                        Resolution Notes
+                      </Text>
+                      <Text style={{ fontSize: 13, color: "#92400E", lineHeight: 18 }}>
+                        {detailItem.resolution_notes}
+                      </Text>
+                    </View>
+                  )}
+
+                  {detailItem.status === "open" && (
+                    <View style={{ flexDirection: "row", gap: 12 }}>
+                      <Pressable
+                        onPress={() => {
+                          const item = detailItem
+                          setDetailItem(null)
+                          handleEdit(item)
+                        }}
+                        style={({ pressed }) => ({
+                          flexDirection: "row", alignItems: "center", gap: 8, flex: 1,
+                          borderRadius: 12, borderWidth: 1.5, borderColor: colors.primary,
+                          paddingVertical: 14, justifyContent: "center",
+                          backgroundColor: pressed ? colors.primaryLight : "transparent",
+                        })}
+                      >
+                        <Edit3 size={18} color={colors.primary} />
+                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primary }}>Edit</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => {
+                          setDeletingItem(detailItem)
+                          setDetailItem(null)
+                        }}
+                        style={({ pressed }) => ({
+                          flexDirection: "row", alignItems: "center", gap: 8, flex: 1,
+                          borderRadius: 12, borderWidth: 1.5, borderColor: colors.danger,
+                          paddingVertical: 14, justifyContent: "center",
+                          backgroundColor: pressed ? "#FEE2E2" : "transparent",
+                        })}
+                      >
+                        <Trash2 size={18} color={colors.danger} />
+                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.danger }}>Delete</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </ScrollView>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* ── Delete Confirm Dialog ── */}
+      <ConfirmDialog
+        visible={!!deletingItem}
+        title="Delete Feedback"
+        message="Are you sure you want to delete this feedback? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={() => deleteMutation.mutate()}
+        onCancel={() => setDeletingItem(null)}
+      />
     </ScreenWrapper>
   )
 }

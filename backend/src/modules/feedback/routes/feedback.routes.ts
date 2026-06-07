@@ -4,6 +4,7 @@ import {
   submitFeedbackController,
   getFeedbackController,
   listFeedbackController,
+  updateMyFeedbackController,
   resolveFeedbackController,
   deleteFeedbackController,
 } from "../controller/feedback.controller.js";
@@ -14,7 +15,8 @@ router.get("/", authenticate, listFeedbackController);
 router.get("/:id", authenticate, getFeedbackController);
 
 router.post("/", authenticate, submitFeedbackController);
+router.put("/:id", authenticate, updateMyFeedbackController);
 router.put("/:id/resolve", authenticate, requireRole("admin"), resolveFeedbackController);
-router.delete("/:id", authenticate, requireRole("admin"), deleteFeedbackController);
+router.delete("/:id", authenticate, deleteFeedbackController);
 
 export default router;

@@ -24,3 +24,11 @@ export function getMyFeedbackHistory(profileId: string, page = 1, limit = 20) {
 export function submitFeedback(data: { category: string; subject: string; message: string }) {
   return client.post<ApiSuccess<FeedbackItem>>("/feedback", data)
 }
+
+export function updateFeedback(id: string, data: { category?: string; subject?: string; message?: string }) {
+  return client.put<ApiSuccess<FeedbackItem>>(`/feedback/${id}`, data)
+}
+
+export function deleteFeedback(id: string) {
+  return client.delete<ApiSuccess<{ message: string }>>(`/feedback/${id}`)
+}

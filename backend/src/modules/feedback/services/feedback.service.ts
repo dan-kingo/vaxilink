@@ -97,7 +97,52 @@ export async function resolveFeedback(
   return data as Feedback;
 }
 
-export async function deleteFeedback(id: string): Promise<void> {
+export async function updateMyFeedback(
+  id: string,
+  profileId: string,
+  updates: { category?: string; subject?: string; message?: string },
+): Promise<Feedback> {
+  const current = await getFeedbackById(id);
+
+  if (current.submitted_by_profile_id !== profileId) {
+    throw new ApiError("You can only edit your own feedback", 403);
+  }
+
+  if (current.status !== "open") {
+    throw new ApiError("Only open feedback can be edited", 400);
+  }
+
+  const payload: Record<string, unknown> = {};
+  if (updates.category !== undefined) payload.category = updates.category;
+  if (updates.subject !== undefined) payload.subject = updates.subject;
+  if (updates.message !== undefined) payload.message = updates.message;
+
+  if (Object.keys(payload).length === 0) {
+    throw new ApiError("No valid fields to update", 400);
+  }
+
+  const { data, error } = await supabase
+    .from("community_feedback")
+    .update(payload)
+    .eq("id", id)
+    .select(SELECT_FIELDS)
+    .single();
+
+  if (error) throw new ApiError(error.message, 400);
+  return data as Feedback;
+}
+
+export async function deleteFeedback(id: string, profileId: string): Promise<void> {
+  const current = await getFeedbackById(id);
+
+  if (current.submitted_by_profile_id !== profileId) {
+    throw new ApiError("You can only delete your own feedback", 403);
+  }
+
+  if (current.status !== "open") {
+    throw new ApiError("Only open feedback can be deleted", 400);
+  }
+
   const { error } = await supabase
     .from("community_feedback")
     .delete()
