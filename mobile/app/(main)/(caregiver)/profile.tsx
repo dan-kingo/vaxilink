@@ -90,6 +90,7 @@ export default function ProfileScreen() {
       ? [
           { id: "manage-children", label: t("settings.manageChildren"), icon: <Users size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/(caregiver)/children") },
           { id: "immunisation-cards", label: t("settings.digitalCards"), icon: <CreditCard size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/digital-cards") },
+          { id: "notifications-inbox", label: t("notificationInbox.title"), icon: <Bell size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/notifications") },
           { id: "feedback-history", label: t("settings.feedbackHistory"), icon: <MessageSquareText size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/feedback-history") },
           { id: "change-password", label: t("changePassword.title"), icon: <KeyRound size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/change-password") },
         ]
