@@ -40,36 +40,36 @@ export function NotificationBell() {
         top: insets.top + 8,
         right: 16,
         zIndex: 100,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
+        width: 48,
+        height: 48,
+        borderRadius: 24,
         backgroundColor: pressed ? colors.gray[100] : "#ffffff",
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
+        elevation: 4,
       })}
     >
-      <Bell size={20} color={colors.gray[700]} />
+      <Bell size={24} color={colors.gray[700]} />
       {unreadCount > 0 && (
         <View
           style={{
             position: "absolute",
             top: -2,
             right: -2,
-            minWidth: 18,
-            height: 18,
-            borderRadius: 9,
+            minWidth: 20,
+            height: 20,
+            borderRadius: 10,
             backgroundColor: "#ef4444",
             alignItems: "center",
             justifyContent: "center",
             paddingHorizontal: 4,
           }}
         >
-          <Text style={{ fontSize: 10, fontWeight: "700", color: "#ffffff" }}>
+          <Text style={{ fontSize: 11, fontWeight: "800", color: "#ffffff" }}>
             {unreadCount > 99 ? "99+" : unreadCount}
           </Text>
         </View>

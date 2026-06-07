@@ -1,13 +1,15 @@
 import { useState, useCallback, useRef } from "react"
-import { View, Text, Pressable, FlatList, RefreshControl, ActivityIndicator } from "react-native"
+import { View, Text, Pressable, FlatList, RefreshControl, ActivityIndicator, Image } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, useFocusEffect } from "expo-router"
-import { ArrowLeft, Bell, CheckCheck, Syringe, AlertTriangle, BookOpen, Megaphone } from "lucide-react-native"
+import { ArrowLeft, CheckCheck, Syringe, AlertTriangle, BookOpen, Megaphone } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 import { useAuthStore } from "@/store/authStore"
 import { getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount } from "@/api/notifications"
 import type { NotificationItem } from "@/api/notifications"
+
+const bellImage = require("../../../assets/svgs/notification screen bell.png")
 
 const NOTIF_ICONS: Record<string, React.ReactNode> = {
   reminder: <Syringe size={20} color="#2563eb" />,
@@ -19,19 +21,19 @@ const NOTIF_ICONS: Record<string, React.ReactNode> = {
 function getIcon(notification: NotificationItem): React.ReactNode {
   const data = notification.data ?? {}
   const type = typeof data.type === "string" ? data.type : "update"
-  return NOTIF_ICONS[type] ?? <Bell size={20} color="#7c3aed" />
+  return NOTIF_ICONS[type] ?? <Syringe size={20} color="#7c3aed" />
 }
 
 function getIconBg(notification: NotificationItem): string {
   const data = notification.data ?? {}
   const type = typeof data.type === "string" ? data.type : "update"
-  const colors_map: Record<string, string> = {
+  const colorsMap: Record<string, string> = {
     reminder: "#eff6ff",
     missed: "#fef2f2",
     educational: "#f0fdf4",
     update: "#fffbeb",
   }
-  return colors_map[type] ?? "#f5f3ff"
+  return colorsMap[type] ?? "#f5f3ff"
 }
 
 function timeAgo(dateStr: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
@@ -162,7 +164,7 @@ export default function NotificationsScreen() {
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "flex-start",
-        backgroundColor: pressed ? colors.gray[50] : item.is_read ? "#ffffff" : "#f8faff",
+        backgroundColor: pressed ? "#f8faff" : "#ffffff",
         paddingVertical: 14,
         paddingHorizontal: 16,
         borderBottomWidth: 1,
@@ -184,14 +186,14 @@ export default function NotificationsScreen() {
         {getIcon(item)}
       </View>
 
-      <View style={{ flex: 1, marginRight: 8 }}>
+      <View style={{ flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text
             style={{
               flex: 1,
               fontSize: 14,
               fontWeight: item.is_read ? "500" : "700",
-              color: item.is_read ? colors.gray[600] : colors.heading,
+              color: item.is_read ? colors.gray[600] : "#1e293b",
             }}
             numberOfLines={1}
           >
@@ -220,8 +222,9 @@ export default function NotificationsScreen() {
             width: 8,
             height: 8,
             borderRadius: 4,
-            backgroundColor: colors.primary,
+            backgroundColor: "#2563eb",
             marginTop: 6,
+            marginLeft: 8,
             flexShrink: 0,
           }}
         />
@@ -229,153 +232,139 @@ export default function NotificationsScreen() {
     </Pressable>
   ), [handleMarkRead, t])
 
-  const renderHeader = () => (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 16,
-        paddingTop: 12,
-        paddingBottom: 14,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.gray[100],
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: pressed ? colors.gray[100] : "transparent",
-          })}
-        >
-          <ArrowLeft size={22} color={colors.gray[700]} />
-        </Pressable>
-        <Text style={{ fontSize: 17, fontWeight: "700", color: colors.heading }}>
-          {t("notificationInbox.title")}
-        </Text>
-        {unreadCount > 0 && (
-          <View
-            style={{
-              backgroundColor: colors.primary,
-              borderRadius: 10,
-              paddingHorizontal: 7,
-              paddingVertical: 2,
-            }}
-          >
-            <Text style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}>
-              {unreadCount}
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {unreadCount > 0 && (
-        <Pressable
-          onPress={handleMarkAllRead}
-          disabled={markingAll}
-          style={({ pressed }) => ({
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 4,
-            paddingVertical: 6,
-            paddingHorizontal: 12,
-            borderRadius: 8,
-            backgroundColor: pressed ? colors.gray[100] : colors.gray[50],
-          })}
-        >
-          {markingAll ? (
-            <ActivityIndicator size={14} color={colors.primary} />
-          ) : (
-            <CheckCheck size={16} color={colors.primary} />
-          )}
-          <Text style={{ fontSize: 13, fontWeight: "600", color: colors.primary }}>
-            {t("notificationInbox.markAllRead")}
-          </Text>
-        </Pressable>
-      )}
-    </View>
-  )
-
-  const renderEmpty = () => {
-    if (loading) return null
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 80, paddingHorizontal: 40 }}>
-        <View
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 36,
-            backgroundColor: colors.gray[100],
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 20,
-          }}
-        >
-          <Bell size={32} color={colors.gray[300]} />
-        </View>
-        <Text style={{ fontSize: 16, fontWeight: "600", color: colors.gray[500], marginBottom: 6 }}>
-          {t("notificationInbox.empty")}
-        </Text>
-        <Text style={{ fontSize: 13, color: colors.gray[400], textAlign: "center", lineHeight: 18 }}>
-          {t("notificationInbox.emptyDesc")}
-        </Text>
-      </View>
-    )
-  }
-
   const renderFooter = () => {
     if (!loadingMore) return null
     return (
       <View style={{ paddingVertical: 20, alignItems: "center" }}>
-        <ActivityIndicator size="small" color={colors.primary} />
+        <ActivityIndicator size="small" color="#2563eb" />
       </View>
     )
   }
 
   return (
     <ScreenWrapper>
-      {loading && notifications.length === 0 ? (
-        <View>
-          {renderHeader()}
-          <View style={{ padding: 20, gap: 12 }}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gray[100] }} />
-                <View style={{ flex: 1, gap: 6 }}>
-                  <View style={{ width: "60%", height: 14, borderRadius: 7, backgroundColor: colors.gray[100] }} />
-                  <View style={{ width: "90%", height: 12, borderRadius: 6, backgroundColor: colors.gray[50] }} />
-                </View>
-              </View>
-            ))}
-          </View>
+      {/* Back button row above card */}
+      <Pressable
+        onPress={() => router.back()}
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 4,
+          paddingHorizontal: 16,
+          paddingTop: 8,
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <ArrowLeft size={20} color="#475569" />
+        <Text style={{ fontSize: 15, color: "#475569" }}>{t("auth.back")}</Text>
+      </Pressable>
+
+      {/* Fixed header card */}
+      <View
+        style={{
+          marginHorizontal: 16,
+          marginTop: 8,
+          backgroundColor: "#dbeafe",
+          flexDirection: "row",
+          alignItems: "center",
+          paddingLeft: 20,
+          paddingRight: 8,
+          paddingVertical: 12,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 22, fontWeight: "800", color: "#1e3a5f", marginBottom: 4 }}>
+            {t("notificationInbox.title")}
+          </Text>
+          <Text style={{ fontSize: 13, color: "#475569", lineHeight: 18 }}>
+            {t("notificationInbox.subtitle")}
+          </Text>
+          {unreadCount > 0 && (
+            <View
+              style={{
+                alignSelf: "flex-start",
+                backgroundColor: "#2563eb",
+                borderRadius: 8,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+                marginTop: 8,
+              }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}>
+                {unreadCount} unread
+              </Text>
+            </View>
+          )}
         </View>
-      ) : (
+        <Image
+          source={bellImage}
+          style={{ width: 130, height: 130, resizeMode: "contain" }}
+        />
+      </View>
+
+      {loading && notifications.length === 0 ? (
+        <View style={{ padding: 20, gap: 12 }}>
+          {[1, 2, 3, 4, 5].map((i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gray[100] }} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ width: "60%", height: 14, borderRadius: 7, backgroundColor: colors.gray[100] }} />
+                <View style={{ width: "90%", height: 12, borderRadius: 6, backgroundColor: colors.gray[50] }} />
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : notifications.length > 0 ? (
         <FlatList
           data={notifications}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
-          ListHeaderComponent={renderHeader}
-          ListEmptyComponent={renderEmpty}
           ListFooterComponent={renderFooter}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.3}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingTop: 8,
+            paddingBottom: 100,
+            paddingHorizontal: 16,
+            backgroundColor: "#ffffff",
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            marginTop: 12,
+            marginHorizontal: 16,
+            minHeight: 200,
+          }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+              tintColor="#2563eb"
+              colors={["#2563eb"]}
             />
           }
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
         />
+      ) : (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 40, paddingBottom: 80 }}>
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 36,
+              backgroundColor: colors.gray[100],
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 20,
+            }}
+          >
+            <Syringe size={32} color={colors.gray[300]} />
+          </View>
+          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.gray[500], marginBottom: 6 }}>
+            {t("notificationInbox.empty")}
+          </Text>
+          <Text style={{ fontSize: 13, color: colors.gray[400], textAlign: "center", lineHeight: 18 }}>
+            {t("notificationInbox.emptyDesc")}
+          </Text>
+        </View>
       )}
     </ScreenWrapper>
   )

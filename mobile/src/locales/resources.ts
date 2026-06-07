@@ -335,6 +335,7 @@ export const resources = {
       },
       notificationInbox: {
         title: "Notifications",
+        subtitle: "Stay informed, keep your child protected",
         markAllRead: "Mark All Read",
         empty: "No notifications yet",
         emptyDesc: "When you receive notifications, they will appear here",
@@ -695,6 +696,7 @@ export const resources = {
       },
       notificationInbox: {
         title: "ማሳወቂያዎች",
+        subtitle: "በመረጃ ይቆዩ፣ ልጅዎን ይጠብቁ",
         markAllRead: "ሁሉንም እንደተነበቡ ምልክት አድርግ",
         empty: "እስካሁን ምንም ማሳወቂያ የለም",
         emptyDesc: "ማሳወቂያዎች ሲደርሱ እዚህ ይታያሉ",
