@@ -21,7 +21,6 @@ export default function LanguageSettingsScreen() {
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -55,7 +54,7 @@ export default function LanguageSettingsScreen() {
             marginLeft: 8,
           }}
         >
-          Language Settings
+          {t("settings.languageSettings")}
         </Text>
       </View>
 
@@ -70,7 +69,7 @@ export default function LanguageSettingsScreen() {
             lineHeight: 18,
           }}
         >
-          Choose your preferred language for the app interface
+          {t("language.selectLanguage")}
         </Text>
 
         <View
@@ -153,7 +152,7 @@ export default function LanguageSettingsScreen() {
             lineHeight: 16,
           }}
         >
-          Changing the language will update all app text immediately
+          {t("language.selectLanguage")}
         </Text>
       </ScrollView>
     </ScreenWrapper>

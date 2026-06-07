@@ -9,14 +9,13 @@ export default function AboutScreen() {
   const { t } = useTranslation()
 
   const links = [
-    { label: "Privacy Policy", url: "#" },
-    { label: "Terms of Service", url: "#" },
-    { label: "Open Source Licenses", url: "#" },
+    { label: t("about.privacyPolicy"), url: "#" },
+    { label: t("about.termsOfService"), url: "#" },
+    { label: t("about.openSourceLicenses"), url: "#" },
   ]
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -50,7 +49,7 @@ export default function AboutScreen() {
             marginLeft: 8,
           }}
         >
-          About VaxiLink
+          {t("about.title")}
         </Text>
       </View>
 
@@ -62,7 +61,6 @@ export default function AboutScreen() {
           alignItems: "center",
         }}
       >
-        {/* App Icon */}
         <View
           style={{
             width: 96,
@@ -90,7 +88,7 @@ export default function AboutScreen() {
             marginBottom: 4,
           }}
         >
-          VaxiLink
+          {t("app.name")}
         </Text>
 
         <Text
@@ -100,7 +98,7 @@ export default function AboutScreen() {
             marginBottom: 24,
           }}
         >
-          Version 1.0.0
+          {t("about.version")}
         </Text>
 
         <View
@@ -129,9 +127,7 @@ export default function AboutScreen() {
                 lineHeight: 20,
               }}
             >
-              VaxiLink is a digital immunization platform focused on improving vaccine coverage,
-              zero-dose identification, offline vaccination recording, caregiver reminders, and
-              regional monitoring.
+              {t("about.description")}
             </Text>
           </View>
 
@@ -144,13 +140,13 @@ export default function AboutScreen() {
             }}
           >
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
-              <Text style={{ fontSize: 14, color: colors.gray[500] }}>Developer</Text>
+              <Text style={{ fontSize: 14, color: colors.gray[500] }}>{t("about.developer")}</Text>
               <Text style={{ fontSize: 14, fontWeight: "500", color: colors.heading }}>
                 VaxiLink Team
               </Text>
             </View>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text style={{ fontSize: 14, color: colors.gray[500] }}>Country</Text>
+              <Text style={{ fontSize: 14, color: colors.gray[500] }}>{t("about.country")}</Text>
               <Text style={{ fontSize: 14, fontWeight: "500", color: colors.heading }}>
                 Ethiopia
               </Text>

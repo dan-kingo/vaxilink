@@ -2,42 +2,18 @@ import { useState } from "react"
 import { View, Text, Pressable, ScrollView } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
-import { ArrowLeft, ChevronDown, ChevronUp, Search } from "lucide-react-native"
+import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 
-const faqs = [
-  {
-    question: "How do I register my child?",
-    answer:
-      "From the home screen, tap on 'Children' then tap the '+' button to add a new child. Fill in the required details and save.",
-  },
-  {
-    question: "How do I view my child's vaccination schedule?",
-    answer:
-      "Navigate to the 'Schedule' tab from the bottom navigation. You'll see all upcoming and past vaccinations for your children.",
-  },
-  {
-    question: "What happens when I'm offline?",
-    answer:
-      "VaxiLink works fully offline. All records are saved locally and will sync automatically when you have an internet connection.",
-  },
-  {
-    question: "How do I change my language preference?",
-    answer:
-      "Go to Profile > Language Settings and select your preferred language. The interface will update immediately.",
-  },
-  {
-    question: "How do I get vaccination reminders?",
-    answer:
-      "Go to Profile > Notification Preferences and enable 'Vaccination Reminders'. You'll receive notifications when vaccinations are due.",
-  },
-  {
-    question: "Can I update my child's information?",
-    answer:
-      "Yes, go to the Children tab, select the child you want to update, and tap 'Edit' to modify their details.",
-  },
-]
+const faqKeys = [
+  { q: "help.faqRegister", a: "help.faqRegisterAnswer" },
+  { q: "help.faqSchedule", a: "help.faqScheduleAnswer" },
+  { q: "help.faqOffline", a: "help.faqOfflineAnswer" },
+  { q: "help.faqLanguage", a: "help.faqLanguageAnswer" },
+  { q: "help.faqReminders", a: "help.faqRemindersAnswer" },
+  { q: "help.faqUpdate", a: "help.faqUpdateAnswer" },
+] as const
 
 export default function HelpCenterScreen() {
   const { t } = useTranslation()
@@ -49,7 +25,6 @@ export default function HelpCenterScreen() {
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -83,7 +58,7 @@ export default function HelpCenterScreen() {
             marginLeft: 8,
           }}
         >
-          Help Center
+          {t("help.title")}
         </Text>
       </View>
 
@@ -98,7 +73,7 @@ export default function HelpCenterScreen() {
             lineHeight: 18,
           }}
         >
-          Frequently asked questions to help you get the most out of VaxiLink
+          {t("help.description")}
         </Text>
 
         <View
@@ -110,13 +85,13 @@ export default function HelpCenterScreen() {
             overflow: "hidden",
           }}
         >
-          {faqs.map((faq, idx) => {
+          {faqKeys.map((faq, idx) => {
             const isExpanded = expandedId === idx
             return (
               <View
                 key={idx}
                 style={{
-                  borderBottomWidth: idx < faqs.length - 1 ? 1 : 0,
+                  borderBottomWidth: idx < faqKeys.length - 1 ? 1 : 0,
                   borderBottomColor: colors.gray[100],
                 }}
               >
@@ -139,7 +114,7 @@ export default function HelpCenterScreen() {
                       lineHeight: 20,
                     }}
                   >
-                    {faq.question}
+                    {t(faq.q)}
                   </Text>
                   {isExpanded ? (
                     <ChevronUp size={18} color={colors.gray[400]} />
@@ -163,7 +138,7 @@ export default function HelpCenterScreen() {
                         lineHeight: 20,
                       }}
                     >
-                      {faq.answer}
+                      {t(faq.a)}
                     </Text>
                   </View>
                 )}

@@ -223,6 +223,82 @@ export async function updateOwnHewProfile(
   return data as Record<string, unknown>;
 }
 
+export async function getMyActivityLog(
+  profileId: string,
+  page: number,
+  limit: number,
+) {
+  const from = (page - 1) * limit;
+  const to = page * limit - 1;
+
+  const [homeVisitsRes, followUpsRes] = await Promise.all([
+    supabase
+      .from("home_visits")
+      .select("id, visit_purpose, status, scheduled_for, notes, completed_at, created_at")
+      .eq("hew_profile_id", profileId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("child_follow_up_visits")
+      .select("id, child_id, scheduled_for, status, notes, completed_at, created_at")
+      .eq("hew_profile_id", profileId)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (homeVisitsRes.error) throw new ApiError(homeVisitsRes.error.message, 500);
+  if (followUpsRes.error) throw new ApiError(followUpsRes.error.message, 500);
+
+  const visits = (homeVisitsRes.data ?? []).map((v) => ({
+    id: v.id,
+    type: "home_visit" as const,
+    title: v.visit_purpose,
+    description: v.notes,
+    status: v.status,
+    date: v.scheduled_for,
+    created_at: v.created_at,
+  }));
+
+  const followUps = (followUpsRes.data ?? []).map((f) => ({
+    id: f.id,
+    type: "follow_up" as const,
+    title: `Follow-up visit`,
+    description: f.notes,
+    status: f.status,
+    date: f.scheduled_for,
+    created_at: f.created_at,
+  }));
+
+  const all = [...visits, ...followUps].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
+
+  const total = all.length;
+  const paged = all.slice(from, to + 1);
+
+  return { data: paged, total, page, limit };
+}
+
+export async function getMyKebeleAssignments(profileId: string) {
+  const { data, error } = await supabase
+    .from("hew_kebele_assignments")
+    .select("*")
+    .eq("hew_profile_id", profileId)
+    .order("starts_on", { ascending: false });
+
+  if (error) throw new ApiError(error.message, 500);
+  return (data ?? []) as Record<string, unknown>[];
+}
+
+export async function getMyCaregiverAssignments(profileId: string) {
+  const { data, error } = await supabase
+    .from("hew_caregiver_assignments")
+    .select("*")
+    .eq("hew_profile_id", profileId)
+    .order("assigned_at", { ascending: false });
+
+  if (error) throw new ApiError(error.message, 500);
+  return (data ?? []) as Record<string, unknown>[];
+}
+
 export async function uploadProfileAvatar(
   profileId: string,
   buffer: globalThis.Buffer,

@@ -23,6 +23,7 @@ import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
+import { useLocationNames } from "@/hooks/useLocationNames"
 import { colors } from "@/constants/theme"
 
 type MenuItem = {
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const userEmail = useAuthStore((s) => s.userEmail)
   const logout = useLogout()
   const { refetch, isRefetching } = useProfile()
+  const { data: locationNames, isLoading: locationLoading } = useLocationNames()
 
   const role = profile?.role ?? "caregiver"
   const iconSize = 22
@@ -53,19 +55,21 @@ export default function ProfileScreen() {
       ? [
           {
             id: "manage-children",
-            label: "Manage Children",
+            label: t("settings.manageChildren"),
             icon: <Users size={iconSize} color={iconColor} />,
             onPress: () => router.push("/(main)/(caregiver)/children"),
           },
           {
             id: "immunisation-cards",
-            label: "Digital Immunisation Cards",
+            label: t("settings.digitalCards"),
             icon: <CreditCard size={iconSize} color={iconColor} />,
+            onPress: () => router.push("digital-cards"),
           },
           {
             id: "feedback-history",
-            label: "Feedback History",
+            label: t("settings.feedbackHistory"),
             icon: <MessageSquareText size={iconSize} color={iconColor} />,
+            onPress: () => router.push("feedback-history"),
           },
           {
             id: "change-password",
@@ -77,22 +81,22 @@ export default function ProfileScreen() {
       : [
           {
             id: "my-assignments",
-            label: "My Assignments",
+            label: t("hew.myAssignments"),
             icon: <ClipboardList size={iconSize} color={iconColor} />,
           },
           {
             id: "my-kebeles",
-            label: "My Kebeles",
+            label: t("hew.myKebeles"),
             icon: <MapPin size={iconSize} color={iconColor} />,
           },
           {
             id: "activity-log",
-            label: "Activity Log",
+            label: t("hew.activityLog"),
             icon: <Activity size={iconSize} color={iconColor} />,
           },
           {
             id: "change-password",
-            label: "Change Password",
+            label: t("changePassword.title"),
             icon: <KeyRound size={iconSize} color={iconColor} />,
             onPress: () => router.push("change-password"),
           },
@@ -100,50 +104,50 @@ export default function ProfileScreen() {
 
   const sections: MenuSection[] = [
     {
-      title: "Account Section",
+      title: t("settings.account"),
       items: accountSectionItems,
     },
     {
-      title: "Preferences Section",
+      title: t("settings.preferences"),
       items: [
         {
           id: "notifications",
-          label: "Notification Preferences",
+          label: t("settings.notificationPreferences"),
           icon: <Bell size={iconSize} color={iconColor} />,
           onPress: () => router.push("notification-preferences"),
         },
         {
           id: "language",
-          label: "Language Settings",
+          label: t("settings.languageSettings"),
           icon: <Globe size={iconSize} color={iconColor} />,
           onPress: () => router.push("language-settings"),
         },
         {
           id: "privacy",
-          label: "Privacy Settings",
+          label: t("settings.privacySettings"),
           icon: <ShieldCheck size={iconSize} color={iconColor} />,
           onPress: () => router.push("privacy-settings"),
         },
       ],
     },
     {
-      title: "Support Section",
+      title: t("settings.support"),
       items: [
         {
           id: "help",
-          label: "Help Center",
+          label: t("settings.helpCenter"),
           icon: <HelpCircle size={iconSize} color={iconColor} />,
           onPress: () => router.push("help-center"),
         },
         {
           id: "contact",
-          label: "Contact Support",
+          label: t("settings.contactSupport"),
           icon: <PhoneCall size={iconSize} color={iconColor} />,
           onPress: () => router.push("contact-support"),
         },
         {
           id: "about",
-          label: "About VaxiLink",
+          label: t("settings.about"),
           icon: <Heart size={iconSize} color={iconColor} />,
           onPress: () => router.push("about"),
         },
@@ -151,9 +155,11 @@ export default function ProfileScreen() {
     },
   ]
 
-  const areaLabel = profile
-    ? `${profile.region_id?.slice(0, 8)}... / ${profile.kebele_id?.slice(0, 8)}...`
-    : "Area / Kebele"
+  const areaLabel = locationNames
+    ? `${locationNames.regionName} > ${locationNames.zoneName} > ${locationNames.woredaName} > ${locationNames.kebeleName}`
+    : profile
+      ? `${profile.region_id?.slice(0, 8)}... / ${profile.kebele_id?.slice(0, 8)}...`
+      : `${t("locations.kebele")} / ${t("locations.region")}`
 
   return (
     <ScreenWrapper>
@@ -229,10 +235,14 @@ export default function ProfileScreen() {
                 marginBottom: 4,
               }}
             >
-              {role === "caregiver" ? "Caregiver" : role === "hew" ? "Health Extension Worker" : "Admin"}
+              {role === "caregiver"
+                ? t("auth.roleCaregiver")
+                : role === "hew"
+                  ? t("auth.roleHew")
+                  : t("auth.roleAdmin")}
             </Text>
             <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
-              {profile?.phone ?? "+00-0000 0000"}
+              {profile?.phone ?? t("main.noPhone")}
             </Text>
             <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
               {userEmail || "user@email.com"}
@@ -253,7 +263,7 @@ export default function ProfileScreen() {
               })}
             >
               <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 14 }}>
-                Edit Profile
+                {t("profileCard.editProfile")}
               </Text>
             </Pressable>
           </View>
@@ -262,7 +272,6 @@ export default function ProfileScreen() {
         {/* ── Menu Sections ── */}
         {sections.map((section) => (
           <View key={section.title} style={{ marginBottom: 20 }}>
-            {/* Section Title */}
             <Text
               style={{
                 fontSize: 15,
@@ -275,7 +284,6 @@ export default function ProfileScreen() {
               {section.title}
             </Text>
 
-            {/* Section Card */}
             <View
               style={{
                 backgroundColor: "#ffffff",
@@ -299,7 +307,6 @@ export default function ProfileScreen() {
                     borderBottomColor: colors.gray[100],
                   })}
                 >
-                  {/* Icon container */}
                   <View
                     style={{
                       width: 40,
@@ -314,7 +321,6 @@ export default function ProfileScreen() {
                     {item.icon}
                   </View>
 
-                  {/* Label */}
                   <Text
                     style={{
                       flex: 1,
@@ -326,7 +332,6 @@ export default function ProfileScreen() {
                     {item.label}
                   </Text>
 
-                  {/* Chevron */}
                   <ChevronRight size={18} color={colors.gray[400]} />
                 </Pressable>
               ))}
@@ -359,7 +364,7 @@ export default function ProfileScreen() {
             <LogOut size={20} color={colors.primary} />
           )}
           <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>
-            {logout.isPending ? "Logging out..." : "Logout"}
+            {logout.isPending ? t("main.loggingOut") : t("main.logout")}
           </Text>
         </Pressable>
       </ScrollView>

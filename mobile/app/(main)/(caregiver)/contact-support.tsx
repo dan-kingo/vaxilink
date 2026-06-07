@@ -5,32 +5,32 @@ import { ArrowLeft, Phone, Mail, MessageCircle, Clock, ExternalLink } from "luci
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 
-const contacts = [
-  {
-    icon: <Phone size={22} color={colors.primary} />,
-    label: "Phone",
-    value: "+251-11-000-0000",
-    action: "Call",
-    url: "tel:+251110000000",
-  },
-  {
-    icon: <Mail size={22} color={colors.primary} />,
-    label: "Email",
-    value: "support@vaxilink.com",
-    action: "Send Email",
-    url: "mailto:support@vaxilink.com",
-  },
-  {
-    icon: <MessageCircle size={22} color={colors.primary} />,
-    label: "Live Chat",
-    value: "Available during working hours",
-    action: "Start Chat",
-    url: "#",
-  },
-]
-
 export default function ContactSupportScreen() {
   const { t } = useTranslation()
+
+  const contacts = [
+    {
+      icon: <Phone size={22} color={colors.primary} />,
+      label: t("contact.phone"),
+      value: "+251-11-000-0000",
+      action: t("contact.call"),
+      url: "tel:+251110000000",
+    },
+    {
+      icon: <Mail size={22} color={colors.primary} />,
+      label: t("contact.email"),
+      value: "support@vaxilink.com",
+      action: t("contact.sendEmail"),
+      url: "mailto:support@vaxilink.com",
+    },
+    {
+      icon: <MessageCircle size={22} color={colors.primary} />,
+      label: t("contact.liveChat"),
+      value: t("contact.liveChatDesc"),
+      action: t("contact.startChat"),
+      url: "#",
+    },
+  ]
 
   const handleContact = (url: string) => {
     if (url !== "#") {
@@ -40,7 +40,6 @@ export default function ContactSupportScreen() {
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -74,14 +73,13 @@ export default function ContactSupportScreen() {
             marginLeft: 8,
           }}
         >
-          Contact Support
+          {t("contact.title")}
         </Text>
       </View>
 
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
       >
-        {/* Working Hours */}
         <View
           style={{
             flexDirection: "row",
@@ -101,7 +99,7 @@ export default function ContactSupportScreen() {
                 color: colors.primary,
               }}
             >
-              Working Hours
+              {t("contact.workingHours")}
             </Text>
             <Text
               style={{
@@ -110,7 +108,7 @@ export default function ContactSupportScreen() {
                 marginTop: 1,
               }}
             >
-              Monday - Friday: 8:00 AM - 5:00 PM
+              {t("contact.workingHoursDetail")}
             </Text>
           </View>
         </View>
@@ -123,7 +121,7 @@ export default function ContactSupportScreen() {
             lineHeight: 18,
           }}
         >
-          Reach out to us through any of the following channels
+          {t("contact.description")}
         </Text>
 
         <View
@@ -149,7 +147,6 @@ export default function ContactSupportScreen() {
                 borderBottomColor: colors.gray[100],
               })}
             >
-              {/* Icon */}
               <View
                 style={{
                   width: 40,
@@ -164,7 +161,6 @@ export default function ContactSupportScreen() {
                 {contact.icon}
               </View>
 
-              {/* Text */}
               <View style={{ flex: 1 }}>
                 <Text
                   style={{
@@ -217,7 +213,7 @@ export default function ContactSupportScreen() {
             lineHeight: 16,
           }}
         >
-          We aim to respond within 24 hours during working days
+          {t("contact.responseTime")}
         </Text>
       </ScrollView>
     </ScreenWrapper>

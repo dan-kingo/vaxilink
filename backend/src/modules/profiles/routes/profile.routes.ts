@@ -11,6 +11,9 @@ import {
   adminUpdateProfileController,
   deactivateProfileController,
   uploadAvatarController,
+  getMyActivityLogController,
+  getMyKebeleAssignmentsController,
+  getMyCaregiverAssignmentsController,
 } from "../controller/profile.controller.js";
 
 const profileRouter = Router();
@@ -20,6 +23,10 @@ profileRouter.put("/me", authenticate, updateMeController);
 
 profileRouter.put("/me/caregiver", authenticate, updateMeCaregiverController);
 profileRouter.put("/me/hew", authenticate, updateMeHewController);
+
+profileRouter.get("/me/activity-log", authenticate, getMyActivityLogController);
+profileRouter.get("/me/kebele-assignments", authenticate, getMyKebeleAssignmentsController);
+profileRouter.get("/me/caregiver-assignments", authenticate, getMyCaregiverAssignmentsController);
 
 profileRouter.post("/avatar", authenticate, uploadAvatar, uploadAvatarController);
 

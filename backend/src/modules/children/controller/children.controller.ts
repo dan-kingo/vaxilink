@@ -4,6 +4,7 @@ import {
   createChild,
   getChildById,
   listChildren,
+  listMyChildren,
   updateChild,
   deactivateChild,
   uploadChildPhoto as uploadChildPhotoService,
@@ -37,6 +38,19 @@ export async function getChildController(
     const id = req.params.id as string;
     const child = await getChildById(id);
     return sendSuccess(res, child);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listMyChildrenController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const children = await listMyChildren(req.user!.id, req.user!.role);
+    return sendSuccess(res, children);
   } catch (err) {
     return next(err);
   }

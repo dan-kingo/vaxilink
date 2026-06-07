@@ -10,8 +10,8 @@ import { ConfirmDialog } from "@/components/ConfirmDialog"
 
 type NotificationItem = {
   key: keyof NotificationPreferences
-  label: string
-  description: string
+  labelKey: string
+  descKey: string
   icon: React.ReactNode
 }
 
@@ -30,26 +30,26 @@ export default function NotificationPreferencesScreen() {
   const items: NotificationItem[] = [
     {
       key: "vaccinationReminders",
-      label: "Vaccination Reminders",
-      description: "Get notified when a vaccination is due for your children",
+      labelKey: "notifications.vaccinationReminders",
+      descKey: "notifications.vaccinationRemindersDesc",
       icon: <Bell size={iconSize} color={iconColor} />,
     },
     {
       key: "missedVaccinationAlerts",
-      label: "Missed Vaccination Alerts",
-      description: "Receive alerts if a scheduled vaccination is missed",
+      labelKey: "notifications.missedVaccinationAlerts",
+      descKey: "notifications.missedVaccinationAlertsDesc",
       icon: <AlertTriangle size={iconSize} color={colors.warning} />,
     },
     {
       key: "educationalTips",
-      label: "Educational Tips",
-      description: "Receive tips and information about child healthcare",
+      labelKey: "notifications.educationalTips",
+      descKey: "notifications.educationalTipsDesc",
       icon: <BookOpen size={iconSize} color={iconColor} />,
     },
     {
       key: "generalUpdates",
-      label: "General Updates",
-      description: "News and announcements from VaxiLink",
+      labelKey: "notifications.generalUpdates",
+      descKey: "notifications.generalUpdatesDesc",
       icon: <Megaphone size={iconSize} color={iconColor} />,
     },
   ]
@@ -72,15 +72,15 @@ export default function NotificationPreferencesScreen() {
   const getDialogMessage = () => {
     const { key, newValue } = dialog
     const item = items.find((i) => i.key === key)
+    const label = item ? t(item.labelKey) : ""
     if (newValue) {
-      return `Are you sure you want to enable "${item?.label}"? You will start receiving these notifications.`
+      return `${t("notifications.enableConfirm")} "${label}"?`
     }
-    return `Are you sure you want to disable "${item?.label}"? You will no longer receive these notifications.`
+    return `${t("notifications.disableConfirm")} "${label}"?`
   }
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -114,7 +114,7 @@ export default function NotificationPreferencesScreen() {
             marginLeft: 8,
           }}
         >
-          Notification Preferences
+          {t("notifications.title")}
         </Text>
       </View>
 
@@ -129,7 +129,7 @@ export default function NotificationPreferencesScreen() {
             lineHeight: 18,
           }}
         >
-          Manage which notifications you receive. Changes take effect immediately.
+          {t("notifications.description")}
         </Text>
 
         <View
@@ -155,7 +155,6 @@ export default function NotificationPreferencesScreen() {
                   borderBottomColor: colors.gray[100],
                 }}
               >
-                {/* Icon */}
                 <View
                   style={{
                     width: 40,
@@ -170,7 +169,6 @@ export default function NotificationPreferencesScreen() {
                   {isEnabled ? item.icon : <BellOff size={iconSize} color={colors.gray[400]} />}
                 </View>
 
-                {/* Text */}
                 <View style={{ flex: 1, marginRight: 12 }}>
                   <Text
                     style={{
@@ -179,7 +177,7 @@ export default function NotificationPreferencesScreen() {
                       color: colors.heading,
                     }}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                   <Text
                     style={{
@@ -189,11 +187,10 @@ export default function NotificationPreferencesScreen() {
                       lineHeight: 16,
                     }}
                   >
-                    {item.description}
+                    {t(item.descKey)}
                   </Text>
                 </View>
 
-                {/* Switch */}
                 <Switch
                   value={isEnabled}
                   onValueChange={() => handleToggle(item.key, isEnabled)}
@@ -215,16 +212,16 @@ export default function NotificationPreferencesScreen() {
             lineHeight: 16,
           }}
         >
-          Your preferences are saved locally and will sync when you are online
+          {t("notifications.savedLocally")}
         </Text>
       </ScrollView>
 
       <ConfirmDialog
         visible={dialog.visible}
-        title="Change Notification Setting"
+        title={t("notifications.changeSetting")}
         message={getDialogMessage()}
-        confirmLabel="Yes, Change"
-        cancelLabel="Cancel"
+        confirmLabel={t("notifications.yesChange")}
+        cancelLabel={t("confirm.cancel")}
         onConfirm={confirmToggle}
         onCancel={cancelToggle}
       />

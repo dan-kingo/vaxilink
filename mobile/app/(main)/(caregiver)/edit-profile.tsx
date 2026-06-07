@@ -114,7 +114,7 @@ export default function EditProfileScreen() {
             marginLeft: 8,
           }}
         >
-          Edit Profile
+          {t("editProfile.title")}
         </Text>
 
         <Pressable
@@ -137,7 +137,7 @@ export default function EditProfileScreen() {
             <Save size={18} color="#ffffff" />
           )}
           <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 14 }}>
-            {isSaving ? "Saving..." : "Save"}
+            {isSaving ? t("editProfile.saving") : t("editProfile.save")}
           </Text>
         </Pressable>
       </View>
@@ -156,7 +156,7 @@ export default function EditProfileScreen() {
           {uploading && (
             <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6 }}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={{ fontSize: 12, color: colors.gray[500] }}>Uploading photo...</Text>
+              <Text style={{ fontSize: 12, color: colors.gray[500] }}>{t("editProfile.uploadingPhoto")}</Text>
             </View>
           )}
         </View>
@@ -172,7 +172,7 @@ export default function EditProfileScreen() {
             marginBottom: 12,
           }}
         >
-          Personal Information
+          {t("editProfile.personalInfo")}
         </Text>
 
         <View
@@ -212,7 +212,7 @@ export default function EditProfileScreen() {
             <TextInput
               value={fullName}
               onChangeText={setFullName}
-              placeholder="Full Name"
+              placeholder={t("editProfile.fullName")}
               placeholderTextColor={colors.gray[400]}
               style={{
                 flex: 1,
@@ -250,7 +250,7 @@ export default function EditProfileScreen() {
             <TextInput
               value={phone}
               onChangeText={setPhone}
-              placeholder="Phone Number"
+              placeholder={t("editProfile.phoneNumber")}
               placeholderTextColor={colors.gray[400]}
               keyboardType="phone-pad"
               style={{
@@ -293,7 +293,7 @@ export default function EditProfileScreen() {
                     marginBottom: 1,
                   }}
                 >
-                  Employee Code
+                  {t("editProfile.employeeCode")}
                 </Text>
                 <Text
                   style={{
@@ -321,7 +321,7 @@ export default function EditProfileScreen() {
                 marginBottom: 12,
               }}
             >
-              Emergency Contact
+              {t("editProfile.emergencyContact")}
             </Text>
 
             <View
@@ -361,7 +361,7 @@ export default function EditProfileScreen() {
                 <TextInput
                   value={emergencyContact}
                   onChangeText={setEmergencyContact}
-                  placeholder="Emergency Contact Name"
+                  placeholder={t("editProfile.emergencyContactName")}
                   placeholderTextColor={colors.gray[400]}
                   style={{
                     flex: 1,
@@ -399,7 +399,7 @@ export default function EditProfileScreen() {
                 <TextInput
                   value={emergencyPhone}
                   onChangeText={setEmergencyPhone}
-                  placeholder="Emergency Contact Phone"
+                  placeholder={t("editProfile.emergencyContactPhone")}
                   placeholderTextColor={colors.gray[400]}
                   keyboardType="phone-pad"
                   style={{
@@ -436,7 +436,7 @@ export default function EditProfileScreen() {
                 <TextInput
                   value={preferredLang}
                   onChangeText={setPreferredLang}
-                  placeholder="Preferred Language (e.g. English, Amharic)"
+                  placeholder={t("editProfile.preferredLanguage")}
                   placeholderTextColor={colors.gray[400]}
                   style={{
                     flex: 1,
@@ -463,7 +463,7 @@ export default function EditProfileScreen() {
                 marginBottom: 12,
               }}
             >
-              Work Information
+              {t("editProfile.workInfo")}
             </Text>
 
             <View
@@ -501,7 +501,7 @@ export default function EditProfileScreen() {
                 <TextInput
                   value={supervisorName}
                   onChangeText={setSupervisorName}
-                  placeholder="Supervisor Name"
+                  placeholder={t("editProfile.supervisorName")}
                   placeholderTextColor={colors.gray[400]}
                   style={{
                     flex: 1,
@@ -532,7 +532,7 @@ export default function EditProfileScreen() {
           >
             <AlertCircle size={18} color="#d97706" style={{ marginTop: 1 }} />
             <Text style={{ flex: 1, fontSize: 13, color: "#92400e", lineHeight: 18 }}>
-              Employee code and kebele assignments can only be changed by an administrator.
+              {t("editProfile.adminNote")}
             </Text>
           </View>
         )}

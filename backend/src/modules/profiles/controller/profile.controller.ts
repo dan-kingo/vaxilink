@@ -9,6 +9,9 @@ import {
   listProfiles,
   deactivateProfile,
   uploadProfileAvatar,
+  getMyActivityLog,
+  getMyKebeleAssignments,
+  getMyCaregiverAssignments,
 } from "../services/profile.service.js";
 import {
   updateProfileSchema,
@@ -131,6 +134,53 @@ export async function updateMeHewController(
     const input = updateMeHewSchema.parse(req.body);
     const profile = await updateOwnHewProfile(req.user!.id, input);
     return sendSuccess(res, profile);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyActivityLogController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 20));
+    const result = await getMyActivityLog(req.user!.id, page, limit);
+    return sendSuccess(res, result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyKebeleAssignmentsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "hew") {
+      return sendError(res, "Only HEWs can view kebele assignments", 403);
+    }
+    const assignments = await getMyKebeleAssignments(req.user!.id);
+    return sendSuccess(res, assignments);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyCaregiverAssignmentsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "hew") {
+      return sendError(res, "Only HEWs can view caregiver assignments", 403);
+    }
+    const assignments = await getMyCaregiverAssignments(req.user!.id);
+    return sendSuccess(res, assignments);
   } catch (err) {
     return next(err);
   }

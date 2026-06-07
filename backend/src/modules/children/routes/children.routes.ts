@@ -5,6 +5,7 @@ import {
   createChildController,
   getChildController,
   listChildrenController,
+  listMyChildrenController,
   updateChildController,
   deleteChildController,
   uploadChildPhotoController,
@@ -13,6 +14,7 @@ import {
 const router = Router();
 
 router.get("/", authenticate, listChildrenController);
+router.get("/me", authenticate, listMyChildrenController);
 router.get("/:id", authenticate, getChildController);
 router.post("/", authenticate, requireRole("caregiver", "hew", "admin"), createChildController);
 router.put("/:id", authenticate, requireRole("hew", "admin"), updateChildController);

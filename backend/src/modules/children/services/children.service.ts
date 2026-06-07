@@ -40,6 +40,46 @@ async function verifyAreaChain(region_id: string, zone_id: string, woreda_id: st
   if (zone.region_id !== region_id) throw new ApiError("zone_id does not belong to given region_id", 400);
 }
 
+export async function listMyChildren(
+  profileId: string,
+  role: string,
+): Promise<Child[]> {
+  if (role === "caregiver") {
+    const { data, error } = await supabase
+      .from("children")
+      .select("id, caregiver_profile_id, first_name, last_name, sex, date_of_birth, photo_url, is_active")
+      .eq("caregiver_profile_id", profileId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw new ApiError(error.message, 500);
+    return (data ?? []) as Child[];
+  }
+
+  if (role === "hew") {
+    const { data: kebeleIds, error: ke } = await supabase
+      .from("hew_kebele_assignments")
+      .select("kebele_id")
+      .eq("hew_profile_id", profileId);
+
+    if (ke) throw new ApiError(ke.message, 500);
+
+    const kebeles = (kebeleIds ?? []).map((k) => k.kebele_id);
+
+    if (kebeles.length === 0) return [];
+
+    const { data, error } = await supabase
+      .from("children")
+      .select("id, caregiver_profile_id, first_name, last_name, sex, date_of_birth, photo_url, is_active")
+      .in("kebele_id", kebeles)
+      .order("created_at", { ascending: false });
+
+    if (error) throw new ApiError(error.message, 500);
+    return (data ?? []) as Child[];
+  }
+
+  return [];
+}
+
 export async function createChild(input: ChildCreate, createdByProfileId: string | undefined): Promise<Child> {
   await verifyAreaChain(input.region_id, input.zone_id, input.woreda_id, input.kebele_id);
 

@@ -1,30 +1,29 @@
 import { client } from "./client"
-import type { ApiSuccess, Region, Zone, Woreda, Kebele } from "@/types"
+import type { ApiResponse } from "@/types/api"
 
-export async function getRegions() {
-  const res = await client.get<ApiSuccess<Region[]>>("/locations/regions")
-  return res.data.data
+export type Region = { id: string; code: string; name: string; is_active: boolean }
+export type Zone = { id: string; code: string; name: string; region_id: string; is_active: boolean }
+export type Woreda = { id: string; code: string; name: string; zone_id: string; is_active: boolean }
+export type Kebele = { id: string; code: string; name: string; woreda_id: string; is_active: boolean }
+
+export function getRegions() {
+  return client.get<ApiResponse<Region[]>>("/locations/regions")
 }
 
-export async function getZones(regionId: string) {
-  const res = await client.get<ApiSuccess<Zone[]>>("/locations/zones", {
-    params: { regionId },
+export function getZones(regionId?: string) {
+  return client.get<ApiResponse<Zone[]>>("/locations/zones", {
+    params: regionId ? { regionId } : undefined,
   })
-  return res.data.data
 }
 
-export async function getWoredas(zoneId: string, page = 1, limit = 50) {
-  const res = await client.get<ApiSuccess<{ data: Woreda[]; total: number; page: number; limit: number }>>(
-    "/locations/woredas",
-    { params: { zoneId, page, limit } },
-  )
-  return res.data.data
+export function getWoredas(zoneId?: string) {
+  return client.get<ApiResponse<Woreda[]>>("/locations/woredas", {
+    params: zoneId ? { zoneId } : undefined,
+  })
 }
 
-export async function getKebeles(woredaId: string, page = 1, limit = 50) {
-  const res = await client.get<ApiSuccess<{ data: Kebele[]; total: number; page: number; limit: number }>>(
-    "/locations/kebeles",
-    { params: { woredaId, page, limit } },
-  )
-  return res.data.data
+export function getKebeles(woredaId?: string) {
+  return client.get<ApiResponse<Kebele[]>>("/locations/kebeles", {
+    params: woredaId ? { woredaId } : undefined,
+  })
 }

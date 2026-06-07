@@ -23,14 +23,14 @@ export default function PrivacySettingsScreen() {
   const items = [
     {
       key: "shareUsageData" as const,
-      label: "Share Usage Data",
-      description: "Help us improve VaxiLink by sharing anonymous usage statistics",
+      labelKey: "privacy.shareUsageData",
+      descKey: "privacy.shareUsageDataDesc",
       icon: <Database size={iconSize} color={colors.primary} />,
     },
     {
       key: "saveOfflineRecords" as const,
-      label: "Save Offline Records",
-      description: "Keep vaccination records stored locally for offline access",
+      labelKey: "privacy.saveOfflineRecords",
+      descKey: "privacy.saveOfflineRecordsDesc",
       icon: <Download size={iconSize} color={colors.primary} />,
     },
   ]
@@ -53,7 +53,6 @@ export default function PrivacySettingsScreen() {
 
   return (
     <ScreenWrapper>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -87,7 +86,7 @@ export default function PrivacySettingsScreen() {
             marginLeft: 8,
           }}
         >
-          Privacy Settings
+          {t("privacy.title")}
         </Text>
       </View>
 
@@ -102,7 +101,7 @@ export default function PrivacySettingsScreen() {
             lineHeight: 18,
           }}
         >
-          Control your privacy and data preferences
+          {t("privacy.description")}
         </Text>
 
         <View
@@ -151,7 +150,7 @@ export default function PrivacySettingsScreen() {
                       color: colors.heading,
                     }}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                   <Text
                     style={{
@@ -161,7 +160,7 @@ export default function PrivacySettingsScreen() {
                       lineHeight: 16,
                     }}
                   >
-                    {item.description}
+                    {t(item.descKey)}
                   </Text>
                 </View>
 
@@ -177,7 +176,6 @@ export default function PrivacySettingsScreen() {
           })}
         </View>
 
-        {/* Reset Preferences */}
         <Pressable
           onPress={() => setResetDialog(true)}
           style={({ pressed }) => ({
@@ -196,35 +194,35 @@ export default function PrivacySettingsScreen() {
               color: colors.danger,
             }}
           >
-            Reset All Preferences
+            {t("privacy.resetPreferences")}
           </Text>
         </Pressable>
       </ScrollView>
 
       <ConfirmDialog
         visible={dialog.visible}
-        title="Change Privacy Setting"
+        title={t("privacy.changeSetting")}
         message={
           dialog.key === "shareUsageData"
             ? dialog.newValue
-              ? "Sharing usage data helps us improve VaxiLink. No personal information is collected."
-              : "Disabling this will stop sharing anonymous usage data with us."
+              ? t("confirm.enableUsageData")
+              : t("confirm.disableUsageData")
             : dialog.newValue
-              ? "Vaccination records will be stored locally for offline access."
-              : "Offline records will no longer be stored locally. Some features may not work without internet."
+              ? t("confirm.enableOfflineRecords")
+              : t("confirm.disableOfflineRecords")
         }
-        confirmLabel="Yes, Change"
-        cancelLabel="Cancel"
+        confirmLabel={t("confirm.yesChange")}
+        cancelLabel={t("confirm.cancel")}
         onConfirm={confirmToggle}
         onCancel={cancelToggle}
       />
 
       <ConfirmDialog
         visible={resetDialog}
-        title="Reset All Preferences"
-        message="This will reset all notification and privacy preferences to their default values. This action cannot be undone."
-        confirmLabel="Reset"
-        cancelLabel="Cancel"
+        title={t("confirm.resetTitle")}
+        message={t("confirm.resetMessage")}
+        confirmLabel={t("confirm.reset")}
+        cancelLabel={t("confirm.cancel")}
         destructive
         onConfirm={() => {
           resetPreferences()

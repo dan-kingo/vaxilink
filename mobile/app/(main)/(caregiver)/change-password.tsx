@@ -69,7 +69,7 @@ export default function ChangePasswordScreen() {
             marginLeft: 8,
           }}
         >
-          Change Password
+          {t("changePassword.title")}
         </Text>
       </View>
 
@@ -114,7 +114,7 @@ export default function ChangePasswordScreen() {
             <TextInput
               value={currentPassword}
               onChangeText={setCurrentPassword}
-              placeholder="Current Password"
+              placeholder={t("changePassword.currentPassword")}
               placeholderTextColor={colors.gray[400]}
               secureTextEntry={!showCurrent}
               style={{
@@ -160,7 +160,7 @@ export default function ChangePasswordScreen() {
             <TextInput
               value={newPassword}
               onChangeText={setNewPassword}
-              placeholder="New Password"
+              placeholder={t("changePassword.newPassword")}
               placeholderTextColor={colors.gray[400]}
               secureTextEntry={!showNew}
               style={{
@@ -204,7 +204,7 @@ export default function ChangePasswordScreen() {
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              placeholder="Confirm New Password"
+              placeholder={t("changePassword.confirmNewPassword")}
               placeholderTextColor={colors.gray[400]}
               secureTextEntry={!showConfirm}
               style={{
@@ -236,7 +236,7 @@ export default function ChangePasswordScreen() {
               marginBottom: 2,
             }}
           >
-            Requirements
+            {t("changePassword.requirements")}
           </Text>
 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -251,7 +251,7 @@ export default function ChangePasswordScreen() {
                 color: hasMinLength ? colors.success : colors.gray[500],
               }}
             >
-              At least 8 characters
+              {t("changePassword.minChars")}
             </Text>
           </View>
 
@@ -267,7 +267,7 @@ export default function ChangePasswordScreen() {
                 color: passwordsMatch ? colors.success : colors.gray[500],
               }}
             >
-              Passwords match
+              {t("changePassword.passwordsMatch")}
             </Text>
           </View>
         </View>
@@ -287,7 +287,7 @@ export default function ChangePasswordScreen() {
             <ActivityIndicator color="#ffffff" size="small" />
           ) : (
             <Text style={{ color: "#ffffff", fontSize: 16, fontWeight: "600" }}>
-              Change Password
+              {t("changePassword.save")}
             </Text>
           )}
         </Pressable>
