@@ -38,3 +38,8 @@ export const resetPasswordSchema = z.object({
   accessToken: z.string().min(1),
   newPassword: z.string().min(8),
 });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8),
+});

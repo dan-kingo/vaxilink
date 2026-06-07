@@ -17,6 +17,7 @@ import {
   ClipboardList,
   MapPin,
   Activity,
+  KeyRound,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
@@ -66,6 +67,12 @@ export default function ProfileScreen() {
             label: "Feedback History",
             icon: <MessageSquareText size={iconSize} color={iconColor} />,
           },
+          {
+            id: "change-password",
+            label: "Change Password",
+            icon: <KeyRound size={iconSize} color={iconColor} />,
+            onPress: () => router.push("change-password"),
+          },
         ]
       : [
           {
@@ -82,6 +89,12 @@ export default function ProfileScreen() {
             id: "activity-log",
             label: "Activity Log",
             icon: <Activity size={iconSize} color={iconColor} />,
+          },
+          {
+            id: "change-password",
+            label: "Change Password",
+            icon: <KeyRound size={iconSize} color={iconColor} />,
+            onPress: () => router.push("change-password"),
           },
         ]
 

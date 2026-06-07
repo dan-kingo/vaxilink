@@ -7,6 +7,25 @@ import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
 import type { ApiError } from "@/types/api"
 
+export function useChangePassword() {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
+
+  return useMutation({
+    mutationFn: (data: { currentPassword: string; newPassword: string }) =>
+      authApi.changePassword(data),
+    onSuccess: () => {
+      showToast({ title: "Password changed successfully", type: "success" })
+    },
+    onError: (error) => {
+      const apiErr =
+        (error as unknown as ApiError)?.error ||
+        (error as { response?: { data?: ApiError } })?.response?.data?.error
+      showToast({ title: apiErr || "Failed to change password", type: "error" })
+    },
+  })
+}
+
 type LoginMutationInput = LoginForm & {
   rememberMe?: boolean
 }

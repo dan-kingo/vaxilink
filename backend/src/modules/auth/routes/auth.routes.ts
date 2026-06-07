@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { authenticate } from "../../../middlewares/auth.js";
 
 import {
+  changePasswordController,
   forgotPasswordController,
   loginController,
   logoutController,
@@ -17,5 +19,7 @@ authRouter.post("/refresh", refreshController);
 authRouter.post("/logout", logoutController);
 authRouter.post("/forgot-password", forgotPasswordController);
 authRouter.post("/reset-password", resetPasswordController);
+
+authRouter.post("/change-password", authenticate, changePasswordController);
 
 export default authRouter;

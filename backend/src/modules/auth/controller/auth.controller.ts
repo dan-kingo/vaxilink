@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 
 import { sendSuccess } from "../../../utils/response.js";
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
   logoutSchema,
@@ -10,6 +11,7 @@ import {
   resetPasswordSchema,
 } from "../schema/auth.schema.js";
 import {
+  changePassword,
   forgotPassword,
   login,
   logout,
@@ -82,6 +84,20 @@ export async function forgotPasswordController(
   try {
     const input = forgotPasswordSchema.parse(req.body);
     const result = await forgotPassword(input);
+    return sendSuccess(res, result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function changePasswordController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = changePasswordSchema.parse(req.body);
+    const result = await changePassword(req.user!.id, input);
     return sendSuccess(res, result);
   } catch (error) {
     return next(error);

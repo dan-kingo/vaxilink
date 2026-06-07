@@ -234,6 +234,39 @@ export async function forgotPassword(input: ForgotPasswordInput) {
   };
 }
 
+export async function changePassword(userId: string, input: { currentPassword: string; newPassword: string }) {
+  const { data: userData, error: userError } =
+    await supabase.auth.admin.getUserById(userId);
+
+  if (userError || !userData.user) {
+    throw new ApiError("User not found", 404);
+  }
+
+  const email = userData.user.email;
+  if (!email) {
+    throw new ApiError("User email not found", 400);
+  }
+
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password: input.currentPassword,
+  });
+
+  if (signInError) {
+    throw new ApiError("Current password is incorrect", 401);
+  }
+
+  const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
+    password: input.newPassword,
+  });
+
+  if (updateError) {
+    throw new ApiError(updateError.message, 400);
+  }
+
+  return { message: "Password changed successfully" };
+}
+
 export async function resetPassword(input: ResetPasswordInput) {
   const { data: userData, error: userError } = await supabase.auth.getUser(
     input.accessToken,

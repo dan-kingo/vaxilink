@@ -39,3 +39,10 @@ export function resetPassword(data: {
 }) {
   return client.post<ApiResponse<MessageResponse>>("/auth/reset-password", data)
 }
+
+export function changePassword(data: {
+  currentPassword: string
+  newPassword: string
+}) {
+  return client.post<ApiResponse<MessageResponse>>("/auth/change-password", data)
+}
