@@ -1,16 +1,20 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { ArrowLeft, Save, User, Phone, AlertCircle, Stethoscope, BadgeCheck, Globe } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { PhotoPicker } from "@/components/PhotoPicker"
 import { useAuthStore } from "@/store/authStore"
 import { useProfileUpdate, useCaregiverProfileUpdate, useHewProfileUpdate } from "@/hooks/useProfileUpdate"
+import { uploadFile } from "@/api/client"
 import { colors } from "@/constants/theme"
+import type { MediaFile } from "@/types/media"
 
 export default function EditProfileScreen() {
   const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
+  const setProfile = useAuthStore((s) => s.setProfile)
   const role = profile?.role ?? "caregiver"
 
   const profileUpdate = useProfileUpdate()
@@ -19,18 +23,41 @@ export default function EditProfileScreen() {
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "")
   const [phone, setPhone] = useState(profile?.phone ?? "")
+  const [photo, setPhoto] = useState<MediaFile | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [emergencyContact, setEmergencyContact] = useState("")
   const [emergencyPhone, setEmergencyPhone] = useState("")
   const [preferredLang, setPreferredLang] = useState("")
   const [supervisorName, setSupervisorName] = useState(profile?.full_name ? "" : "")
 
-  const isSaving = profileUpdate.isPending || caregiverUpdate.isPending || hewUpdate.isPending
+  const isSaving = profileUpdate.isPending || caregiverUpdate.isPending || hewUpdate.isPending || uploading
 
   const handleSave = async () => {
-    await profileUpdate.mutateAsync({
+    let avatarUrl = profile?.avatar_url
+
+    if (photo) {
+      setUploading(true)
+      try {
+        const uploadRes = await uploadFile("/profiles/avatar", photo.uri, "avatar")
+        if (uploadRes.data?.success && uploadRes.data?.data?.avatar_url) {
+          avatarUrl = uploadRes.data.data.avatar_url
+        }
+      } finally {
+        setUploading(false)
+      }
+    } else if (photo === null && profile?.avatar_url) {
+      // Photo was removed - but the backend doesn't support removing avatars via this flow; skip for now
+    }
+
+    const res = await profileUpdate.mutateAsync({
       full_name: fullName.trim() || undefined,
       phone: phone.trim() || null,
+      ...(avatarUrl !== profile?.avatar_url ? { avatar_url: avatarUrl ?? undefined } : {}),
     })
+
+    if (res?.data?.success) {
+      setProfile(res.data.data)
+    }
 
     if (role === "caregiver") {
       await caregiverUpdate.mutateAsync({
@@ -46,6 +73,10 @@ export default function EditProfileScreen() {
 
     router.back()
   }
+
+  const currentAvatarUri = photo
+    ? photo.uri
+    : profile?.avatar_url ?? null
 
   return (
     <ScreenWrapper>
@@ -115,6 +146,21 @@ export default function EditProfileScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
+        {/* Profile Photo */}
+        <View style={{ alignItems: "center", marginBottom: 28 }}>
+          <PhotoPicker
+            value={photo}
+            onChange={setPhoto}
+            size={120}
+          />
+          {uploading && (
+            <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={{ fontSize: 12, color: colors.gray[500] }}>Uploading photo...</Text>
+            </View>
+          )}
+        </View>
+
         {/* Personal Information */}
         <Text
           style={{
