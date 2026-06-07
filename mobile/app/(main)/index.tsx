@@ -1,10 +1,12 @@
-import { View, Text, Pressable } from "react-native"
+import { View, Text, Pressable, ActivityIndicator } from "react-native"
 import { useTranslation } from "react-i18next"
+import { LogOut } from "lucide-react-native"
 import { ScreenWrapper, Container } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
 import { ShimmerProfileCard } from "@/components/Shimmer"
+import { colors } from "@/constants/theme"
 
 export default function HomeScreen() {
   const { t } = useTranslation()
@@ -32,9 +34,15 @@ export default function HomeScreen() {
           <Pressable
             onPress={() => logout.mutate()}
             disabled={logout.isPending}
-            className="mt-6 rounded-xl bg-red-500 px-8 py-3"
+            className="mt-6 flex-row items-center justify-center gap-2 rounded-xl bg-red-50 px-8 py-3 border border-red-100"
+            style={({ pressed }) => [{ opacity: pressed || logout.isPending ? 0.78 : 1 }]}
           >
-            <Text className="font-semibold text-white">
+            {logout.isPending ? (
+              <ActivityIndicator color={colors.danger} size="small" />
+            ) : (
+              <LogOut size={20} color={colors.danger} />
+            )}
+            <Text className="font-semibold text-red-500">
               {logout.isPending ? t("main.loggingOut") : t("main.logout")}
             </Text>
           </Pressable>
