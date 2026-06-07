@@ -261,7 +261,6 @@ export default function EducationScreen() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [debouncedSearch, setDebouncedSearch] = useState("")
-  const [headerHeight, setHeaderHeight] = useState(0)
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchQuery(text)
@@ -313,6 +312,16 @@ export default function EducationScreen() {
     setPage(1)
   }, [])
 
+  const headerContent = (
+    <EducationHeader
+      selectedCategory={selectedCategory}
+      searchQuery={searchQuery}
+      onSearchChange={handleSearchChange}
+      onCategoryToggle={toggleCategory}
+      onClearSearch={handleClearSearch}
+    />
+  )
+
   return (
     <ScreenWrapper>
       <KeyboardAvoidingView
@@ -320,50 +329,28 @@ export default function EducationScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
+        <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
+          {headerContent}
+        </View>
+
         {isLoading ? (
-          <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
-            <EducationHeader
-              selectedCategory={selectedCategory}
-              searchQuery={searchQuery}
-              onSearchChange={handleSearchChange}
-              onCategoryToggle={toggleCategory}
-              onClearSearch={handleClearSearch}
-            />
+          <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
             {Array.from({ length: 5 }).map((_, i) => (
               <ContentCardShimmer key={i} />
             ))}
           </View>
         ) : error || !data?.data || data.data.length === 0 ? (
-          <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 24 }}>
-            <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
-              <EducationHeader
-                selectedCategory={selectedCategory}
-                searchQuery={searchQuery}
-                onSearchChange={handleSearchChange}
-                onCategoryToggle={toggleCategory}
-                onClearSearch={handleClearSearch}
-              />
-            </View>
-            <View
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 20,
-                paddingBottom: headerHeight,
-              }}
-            >
-              <BookOpen size={48} color={colors.gray[300]} />
-              <Text style={{ fontSize: 15, color: colors.gray[500], marginTop: 12, textAlign: "center" }}>
-                {t("education.empty")}
-              </Text>
-            </View>
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 }}>
+            <BookOpen size={48} color={colors.gray[300]} />
+            <Text style={{ fontSize: 15, color: colors.gray[500], marginTop: 12, textAlign: "center" }}>
+              {t("education.empty")}
+            </Text>
           </View>
         ) : (
           <FlatList
             data={data.data}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => (
               <ContentCard
@@ -371,15 +358,6 @@ export default function EducationScreen() {
                 onPress={() => setDetailId(item.id)}
               />
             )}
-            ListHeaderComponent={
-              <EducationHeader
-                selectedCategory={selectedCategory}
-                searchQuery={searchQuery}
-                onSearchChange={handleSearchChange}
-                onCategoryToggle={toggleCategory}
-                onClearSearch={handleClearSearch}
-              />
-            }
             refreshing={isFetching}
             onRefresh={() => refetch()}
             ListFooterComponent={
