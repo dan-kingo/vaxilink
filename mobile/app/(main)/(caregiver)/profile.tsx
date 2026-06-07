@@ -63,19 +63,19 @@ export default function ProfileScreen() {
             id: "immunisation-cards",
             label: t("settings.digitalCards"),
             icon: <CreditCard size={iconSize} color={iconColor} />,
-            onPress: () => router.push("digital-cards"),
+            onPress: () => router.push("/(main)/shared/digital-cards"),
           },
           {
             id: "feedback-history",
             label: t("settings.feedbackHistory"),
             icon: <MessageSquareText size={iconSize} color={iconColor} />,
-            onPress: () => router.push("feedback-history"),
+            onPress: () => router.push("/(main)/shared/feedback-history"),
           },
           {
             id: "change-password",
             label: "Change Password",
             icon: <KeyRound size={iconSize} color={iconColor} />,
-            onPress: () => router.push("change-password"),
+            onPress: () => router.push("/(main)/shared/change-password"),
           },
         ]
       : [
@@ -114,20 +114,20 @@ export default function ProfileScreen() {
           id: "notifications",
           label: t("settings.notificationPreferences"),
           icon: <Bell size={iconSize} color={iconColor} />,
-          onPress: () => router.push("notification-preferences"),
-        },
-        {
-          id: "language",
-          label: t("settings.languageSettings"),
-          icon: <Globe size={iconSize} color={iconColor} />,
-          onPress: () => router.push("language-settings"),
-        },
-        {
-          id: "privacy",
-          label: t("settings.privacySettings"),
-          icon: <ShieldCheck size={iconSize} color={iconColor} />,
-          onPress: () => router.push("privacy-settings"),
-        },
+            onPress: () => router.push("/(main)/shared/notification-preferences"),
+          },
+          {
+            id: "language",
+            label: t("settings.languageSettings"),
+            icon: <Globe size={iconSize} color={iconColor} />,
+            onPress: () => router.push("/(main)/shared/language-settings"),
+          },
+          {
+            id: "privacy",
+            label: t("settings.privacySettings"),
+            icon: <ShieldCheck size={iconSize} color={iconColor} />,
+            onPress: () => router.push("/(main)/shared/privacy-settings"),
+          },
       ],
     },
     {
@@ -137,20 +137,20 @@ export default function ProfileScreen() {
           id: "help",
           label: t("settings.helpCenter"),
           icon: <HelpCircle size={iconSize} color={iconColor} />,
-          onPress: () => router.push("help-center"),
-        },
-        {
-          id: "contact",
-          label: t("settings.contactSupport"),
-          icon: <PhoneCall size={iconSize} color={iconColor} />,
-          onPress: () => router.push("contact-support"),
-        },
-        {
-          id: "about",
-          label: t("settings.about"),
-          icon: <Heart size={iconSize} color={iconColor} />,
-          onPress: () => router.push("about"),
-        },
+            onPress: () => router.push("/(main)/shared/help-center"),
+          },
+          {
+            id: "contact",
+            label: t("settings.contactSupport"),
+            icon: <PhoneCall size={iconSize} color={iconColor} />,
+            onPress: () => router.push("/(main)/shared/contact-support"),
+          },
+          {
+            id: "about",
+            label: t("settings.about"),
+            icon: <Heart size={iconSize} color={iconColor} />,
+            onPress: () => router.push("/(main)/shared/about"),
+          },
       ],
     },
   ]
@@ -253,7 +253,7 @@ export default function ProfileScreen() {
 
             {/* Edit Profile Button */}
             <Pressable
-              onPress={() => router.push("edit-profile")}
+              onPress={() => router.push("/(main)/shared/edit-profile")}
               style={({ pressed }) => ({
                 backgroundColor: pressed ? colors.primaryDark : colors.primary,
                 borderRadius: 8,

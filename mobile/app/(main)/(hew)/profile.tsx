@@ -69,7 +69,7 @@ export default function HewProfileScreen() {
       id: "change-password",
       label: t("changePassword.title"),
       icon: <KeyRound size={iconSize} color={iconColor} />,
-      onPress: () => router.push("/(main)/(caregiver)/change-password"),
+      onPress: () => router.push("/(main)/shared/change-password"),
     },
   ]
 
@@ -85,19 +85,19 @@ export default function HewProfileScreen() {
           id: "notifications",
           label: t("settings.notificationPreferences"),
           icon: <Bell size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/notification-preferences"),
+          onPress: () => router.push("/(main)/shared/notification-preferences"),
         },
         {
           id: "language",
           label: t("settings.languageSettings"),
           icon: <Globe size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/language-settings"),
+          onPress: () => router.push("/(main)/shared/language-settings"),
         },
         {
           id: "privacy",
           label: t("settings.privacySettings"),
           icon: <ShieldCheck size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/privacy-settings"),
+          onPress: () => router.push("/(main)/shared/privacy-settings"),
         },
       ],
     },
@@ -108,19 +108,19 @@ export default function HewProfileScreen() {
           id: "help",
           label: t("settings.helpCenter"),
           icon: <HelpCircle size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/help-center"),
+          onPress: () => router.push("/(main)/shared/help-center"),
         },
         {
           id: "contact",
           label: t("settings.contactSupport"),
           icon: <PhoneCall size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/contact-support"),
+          onPress: () => router.push("/(main)/shared/contact-support"),
         },
         {
           id: "about",
           label: t("settings.about"),
           icon: <Heart size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/about"),
+          onPress: () => router.push("/(main)/shared/about"),
         },
       ],
     },
@@ -217,7 +217,7 @@ export default function HewProfileScreen() {
             </Text>
 
             <Pressable
-              onPress={() => router.push("/(main)/(caregiver)/edit-profile")}
+              onPress={() => router.push("/(main)/shared/edit-profile")}
               style={({ pressed }) => ({
                 backgroundColor: pressed ? colors.primaryDark : colors.primary,
                 borderRadius: 8,
