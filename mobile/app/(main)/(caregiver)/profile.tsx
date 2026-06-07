@@ -14,6 +14,7 @@ import {
   LogOut,
   User,
 } from "lucide-react-native"
+import { router } from "expo-router"
 import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
@@ -47,6 +48,7 @@ export default function ProfileScreen() {
           id: "manage-children",
           label: "Manage Children",
           icon: <Users size={iconSize} color={iconColor} />,
+          onPress: () => router.push("/(main)/(caregiver)/children"),
         },
         {
           id: "immunisation-cards",
@@ -67,16 +69,19 @@ export default function ProfileScreen() {
           id: "notifications",
           label: "Notification Preferences",
           icon: <Bell size={iconSize} color={iconColor} />,
+          onPress: () => router.push("notification-preferences"),
         },
         {
           id: "language",
           label: "Language Settings",
           icon: <Globe size={iconSize} color={iconColor} />,
+          onPress: () => router.push("language-settings"),
         },
         {
           id: "privacy",
           label: "Privacy Settings",
           icon: <ShieldCheck size={iconSize} color={iconColor} />,
+          onPress: () => router.push("privacy-settings"),
         },
       ],
     },
@@ -87,16 +92,19 @@ export default function ProfileScreen() {
           id: "help",
           label: "Help Center",
           icon: <HelpCircle size={iconSize} color={iconColor} />,
+          onPress: () => router.push("help-center"),
         },
         {
           id: "contact",
           label: "Contact Support",
           icon: <PhoneCall size={iconSize} color={iconColor} />,
+          onPress: () => router.push("contact-support"),
         },
         {
           id: "about",
           label: "About VaxiLink",
           icon: <Heart size={iconSize} color={iconColor} />,
+          onPress: () => router.push("about"),
         },
       ],
     },

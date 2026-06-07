@@ -1,4 +1,5 @@
 export { useAuthStore } from "./authStore"
 export { useNetworkStore } from "./networkStore"
 export { useSyncStore } from "./syncStore"
+export { usePreferencesStore } from "./preferencesStore"
 export { useLocationStore } from "./locationStore"
