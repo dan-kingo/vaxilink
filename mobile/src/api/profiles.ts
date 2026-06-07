@@ -8,6 +8,7 @@ export function getMyProfile() {
 export function updateMyProfile(data: {
   full_name?: string
   phone?: string | null
+  avatar_url?: string
 }) {
   return client.put<ApiResponse<AuthProfile>>("/profiles/me", data)
 }

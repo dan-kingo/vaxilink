@@ -1,4 +1,5 @@
-import { View, Text, Pressable, ScrollView, Image, ActivityIndicator, RefreshControl } from "react-native"
+import { useState, useCallback } from "react"
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator, RefreshControl, Alert } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import {
@@ -20,108 +21,73 @@ import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
+import { useProfileUpdate } from "@/hooks/useProfileUpdate"
+import { pickImage, takePhoto } from "@/services/mediaService"
+import { uploadFile } from "@/api/client"
 import { colors } from "@/constants/theme"
+import type { MediaFile } from "@/types/media"
 
-type MenuItem = {
-  id: string
-  label: string
-  icon: React.ReactNode
-  onPress?: () => void
-}
-
-type MenuSection = {
-  title: string
-  items: MenuItem[]
-}
+type MenuItem = { id: string; label: string; icon: React.ReactNode; onPress?: () => void }
+type MenuSection = { title: string; items: MenuItem[] }
 
 export default function HewProfileScreen() {
   const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
+  const setProfile = useAuthStore((s) => s.setProfile)
   const userEmail = useAuthStore((s) => s.userEmail)
   const logout = useLogout()
   const { refetch, isRefetching } = useProfile()
+  const profileUpdate = useProfileUpdate()
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
 
   const iconSize = 22
   const iconColor = colors.primary
 
+  const handleAvatarPress = useCallback(() => {
+    Alert.alert(t("common.addPhoto"), t("common.chooseSource"), [
+      { text: t("common.camera"), onPress: () => pickAndUpload("camera") },
+      { text: t("common.gallery"), onPress: () => pickAndUpload("gallery") },
+      { text: t("common.cancel"), style: "cancel" },
+    ])
+  }, [t])
+
+  const pickAndUpload = async (source: "camera" | "gallery") => {
+    const file: MediaFile | null = source === "camera" ? await takePhoto() : await pickImage()
+    if (!file) return
+    setUploadingAvatar(true)
+    try {
+      const uploadRes = await uploadFile("/profiles/avatar", file.uri, "avatar")
+      if (uploadRes.data?.success && uploadRes.data?.data?.avatar_url) {
+        const avatarUrl = uploadRes.data.data.avatar_url
+        const res = await profileUpdate.mutateAsync({ avatar_url: avatarUrl })
+        if (res?.data?.success) {
+          setProfile(res.data.data)
+        }
+      }
+    } finally {
+      setUploadingAvatar(false)
+    }
+  }
+
   const accountSectionItems: MenuItem[] = [
-    {
-      id: "my-assignments",
-      label: t("hew.myAssignments"),
-      icon: <ClipboardList size={iconSize} color={iconColor} />,
-      onPress: () => router.push("my-assignments"),
-    },
-    {
-      id: "my-kebeles",
-      label: t("hew.myKebeles"),
-      icon: <MapPin size={iconSize} color={iconColor} />,
-      onPress: () => router.push("my-kebeles"),
-    },
-    {
-      id: "activity-log",
-      label: t("hew.activityLog"),
-      icon: <Activity size={iconSize} color={iconColor} />,
-      onPress: () => router.push("activity-log"),
-    },
-    {
-      id: "change-password",
-      label: t("changePassword.title"),
-      icon: <KeyRound size={iconSize} color={iconColor} />,
-      onPress: () => router.push("/(main)/shared/change-password"),
-    },
+    { id: "my-assignments", label: t("hew.myAssignments"), icon: <ClipboardList size={iconSize} color={iconColor} />, onPress: () => router.push("my-assignments") },
+    { id: "my-kebeles", label: t("hew.myKebeles"), icon: <MapPin size={iconSize} color={iconColor} />, onPress: () => router.push("my-kebeles") },
+    { id: "activity-log", label: t("hew.activityLog"), icon: <Activity size={iconSize} color={iconColor} />, onPress: () => router.push("activity-log") },
+    { id: "change-password", label: t("changePassword.title"), icon: <KeyRound size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/change-password") },
   ]
 
   const sections: MenuSection[] = [
-    {
-      title: t("settings.account"),
-      items: accountSectionItems,
-    },
-    {
-      title: t("settings.preferences"),
-      items: [
-        {
-          id: "notifications",
-          label: t("settings.notificationPreferences"),
-          icon: <Bell size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/notification-preferences"),
-        },
-        {
-          id: "language",
-          label: t("settings.languageSettings"),
-          icon: <Globe size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/language-settings"),
-        },
-        {
-          id: "privacy",
-          label: t("settings.privacySettings"),
-          icon: <ShieldCheck size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/privacy-settings"),
-        },
-      ],
-    },
-    {
-      title: t("settings.support"),
-      items: [
-        {
-          id: "help",
-          label: t("settings.helpCenter"),
-          icon: <HelpCircle size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/help-center"),
-        },
-        {
-          id: "contact",
-          label: t("settings.contactSupport"),
-          icon: <PhoneCall size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/contact-support"),
-        },
-        {
-          id: "about",
-          label: t("settings.about"),
-          icon: <Heart size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/shared/about"),
-        },
-      ],
-    },
+    { title: t("settings.account"), items: accountSectionItems },
+    { title: t("settings.preferences"), items: [
+      { id: "notifications", label: t("settings.notificationPreferences"), icon: <Bell size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/notification-preferences") },
+      { id: "language", label: t("settings.languageSettings"), icon: <Globe size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/language-settings") },
+      { id: "privacy", label: t("settings.privacySettings"), icon: <ShieldCheck size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/privacy-settings") },
+    ]},
+    { title: t("settings.support"), items: [
+      { id: "help", label: t("settings.helpCenter"), icon: <HelpCircle size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/help-center") },
+      { id: "contact", label: t("settings.contactSupport"), icon: <PhoneCall size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/contact-support") },
+      { id: "about", label: t("settings.about"), icon: <Heart size={iconSize} color={iconColor} />, onPress: () => router.push("/(main)/shared/about") },
+    ]},
   ]
 
   return (
@@ -133,61 +99,61 @@ export default function HewProfileScreen() {
           borderRadius: 16,
           borderWidth: 1,
           borderColor: colors.gray[200],
-          padding: 24,
+          padding: 20,
           marginHorizontal: 20,
           marginTop: 8,
-          alignItems: "center",
         }}
       >
-        {profile?.avatar_url ? (
-          <Image
-            source={{ uri: profile.avatar_url }}
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: 60,
-              borderWidth: 3,
-              borderColor: colors.primary,
-              marginBottom: 12,
-            }}
-          />
-        ) : (
-          <View
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: 60,
-              backgroundColor: colors.gray[100],
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 3,
-              borderColor: colors.primary,
-              marginBottom: 12,
-            }}
-          >
-            <User size={52} color={colors.gray[400]} />
-          </View>
-        )}
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {/* Tappable Avatar */}
+          <Pressable onPress={handleAvatarPress} disabled={uploadingAvatar}>
+            {profile?.avatar_url ? (
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={{
+                  width: 90,
+                  height: 90,
+                  borderRadius: 45,
+                  borderWidth: 3,
+                  borderColor: colors.primary,
+                }}
+              />
+            ) : (
+              <View
+                style={{
+                  width: 90,
+                  height: 90,
+                  borderRadius: 45,
+                  backgroundColor: colors.gray[100],
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 3,
+                  borderColor: colors.primary,
+                }}
+              >
+                {uploadingAvatar ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <User size={40} color={colors.gray[400]} />
+                )}
+              </View>
+            )}
+          </Pressable>
 
-        <Text style={{ fontSize: 20, fontWeight: "700", color: colors.heading, marginBottom: 2 }}>
-          {profile?.full_name ?? "User Name"}
-        </Text>
-        <Text
-          style={{
-            fontSize: 13,
-            color: colors.gray[500],
-            textTransform: "capitalize",
-            marginBottom: 4,
-          }}
-        >
-          {t("auth.roleHew")}
-        </Text>
-        <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 2 }}>
-          {profile?.phone ?? t("main.noPhone")}
-        </Text>
-        <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 16 }}>
-          {userEmail || "user@email.com"}
-        </Text>
+          <View style={{ flex: 1, marginLeft: 16, gap: 2 }}>
+            <Text style={{ fontSize: 18, fontWeight: "700", color: colors.heading }}>
+              {profile?.full_name ?? "User Name"}
+            </Text>
+            <Text style={{ fontSize: 12, color: colors.gray[500], textTransform: "capitalize", marginBottom: 2 }}>
+              {t("auth.roleHew")}
+            </Text>
+            <Text style={{ fontSize: 13, color: colors.gray[600] }}>{profile?.phone ?? t("main.noPhone")}</Text>
+            <Text style={{ fontSize: 13, color: colors.gray[600] }}>{userEmail || "user@email.com"}</Text>
+            {uploadingAvatar && (
+              <Text style={{ fontSize: 11, color: colors.primary, marginTop: 2 }}>{t("editProfile.uploadingPhoto")}</Text>
+            )}
+          </View>
+        </View>
 
         <Pressable
           onPress={() => router.push("/(main)/shared/edit-profile")}
@@ -196,7 +162,7 @@ export default function HewProfileScreen() {
             borderRadius: 10,
             paddingVertical: 12,
             alignItems: "center",
-            alignSelf: "stretch",
+            marginTop: 16,
           })}
         >
           <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 15 }}>
@@ -210,72 +176,27 @@ export default function HewProfileScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
-        }
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
       >
         {sections.map((section) => (
           <View key={section.title} style={{ marginBottom: 20 }}>
-            <Text
-              style={{
-                fontSize: 15,
-                fontWeight: "700",
-                color: colors.heading,
-                marginBottom: 10,
-                paddingLeft: 2,
-              }}
-            >
+            <Text style={{ fontSize: 15, fontWeight: "700", color: colors.heading, marginBottom: 10, paddingLeft: 2 }}>
               {section.title}
             </Text>
-
-            <View
-              style={{
-                backgroundColor: "#ffffff",
-                borderRadius: 14,
-                borderWidth: 1,
-                borderColor: colors.gray[200],
-                overflow: "hidden",
-              }}
-            >
+            <View style={{ backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: colors.gray[200], overflow: "hidden" }}>
               {section.items.map((item, idx) => (
                 <Pressable
-                  key={item.id}
-                  onPress={item.onPress}
+                  key={item.id} onPress={item.onPress}
                   style={({ pressed }) => ({
-                    flexDirection: "row",
-                    alignItems: "center",
-                    paddingVertical: 15,
-                    paddingHorizontal: 16,
+                    flexDirection: "row", alignItems: "center", paddingVertical: 15, paddingHorizontal: 16,
                     backgroundColor: pressed ? colors.gray[50] : "transparent",
-                    borderBottomWidth: idx < section.items.length - 1 ? 1 : 0,
-                    borderBottomColor: colors.gray[100],
+                    borderBottomWidth: idx < section.items.length - 1 ? 1 : 0, borderBottomColor: colors.gray[100],
                   })}
                 >
-                  <View
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 20,
-                      backgroundColor: colors.primaryLight,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      marginRight: 14,
-                    }}
-                  >
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primaryLight, alignItems: "center", justifyContent: "center", marginRight: 14 }}>
                     {item.icon}
                   </View>
-
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontSize: 15,
-                      fontWeight: "500",
-                      color: colors.gray[800],
-                    }}
-                  >
-                    {item.label}
-                  </Text>
-
+                  <Text style={{ flex: 1, fontSize: 15, fontWeight: "500", color: colors.gray[800] }}>{item.label}</Text>
                   <ChevronRight size={18} color={colors.gray[400]} />
                 </Pressable>
               ))}
@@ -285,28 +206,15 @@ export default function HewProfileScreen() {
 
         {/* ── Logout Button ── */}
         <Pressable
-          onPress={() => logout.mutate()}
-          disabled={logout.isPending}
+          onPress={() => logout.mutate()} disabled={logout.isPending}
           style={({ pressed }) => ({
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            borderRadius: 14,
-            borderWidth: 1.5,
-            borderColor: colors.primary,
-            paddingVertical: 14,
-            marginTop: 4,
-            marginBottom: 8,
+            flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 14,
+            borderWidth: 1.5, borderColor: colors.primary, paddingVertical: 14, marginTop: 4, marginBottom: 8,
             backgroundColor: pressed || logout.isPending ? colors.primaryLight : "transparent",
             opacity: logout.isPending ? 0.7 : 1,
           })}
         >
-          {logout.isPending ? (
-            <ActivityIndicator color={colors.primary} size="small" />
-          ) : (
-            <LogOut size={20} color={colors.primary} />
-          )}
+          {logout.isPending ? <ActivityIndicator color={colors.primary} size="small" /> : <LogOut size={20} color={colors.primary} />}
           <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>
             {logout.isPending ? t("main.loggingOut") : t("main.logout")}
           </Text>

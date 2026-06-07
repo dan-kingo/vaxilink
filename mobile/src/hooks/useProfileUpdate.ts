@@ -12,7 +12,7 @@ export function useProfileUpdate() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: { full_name?: string; phone?: string | null }) =>
+    mutationFn: (data: { full_name?: string; phone?: string | null; avatar_url?: string }) =>
       profileApi.updateMyProfile(data),
     onSuccess: (response) => {
       if (response.data.success) {
