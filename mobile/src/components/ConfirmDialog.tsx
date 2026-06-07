@@ -26,7 +26,21 @@ export function ConfirmDialog({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View className="flex-1 items-center justify-center bg-black/40 px-6">
-        <View className="w-full rounded-2xl bg-white px-6 pb-6 pt-8 shadow-lg">
+        <View
+          style={{
+            width: "100%",
+            borderRadius: 16,
+            backgroundColor: "#ffffff",
+            paddingHorizontal: 24,
+            paddingBottom: 24,
+            paddingTop: 32,
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.25,
+            shadowRadius: 24,
+            elevation: 20,
+          }}
+        >
           {destructive && (
             <View className="mb-3 items-center">
               <View

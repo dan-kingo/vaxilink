@@ -17,7 +17,7 @@ export function ScreenWrapper({
   return (
     <View
       style={[
-        { flex: 1, backgroundColor: "#ffffff" },
+        { flex: 1, backgroundColor: "#E8F0FE" },
         withSafeArea && { paddingTop: insets.top, paddingBottom: insets.bottom },
         style,
       ]}

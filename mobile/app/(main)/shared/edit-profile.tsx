@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native"
+import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { ArrowLeft, Save, User, Phone, AlertCircle, Stethoscope, BadgeCheck, Globe } from "lucide-react-native"
@@ -142,6 +142,10 @@ export default function EditProfileScreen() {
         </Pressable>
       </View>
 
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1 }}
+      >
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
@@ -151,7 +155,6 @@ export default function EditProfileScreen() {
           <PhotoPicker
             value={photo}
             onChange={setPhoto}
-            size={120}
           />
           {uploading && (
             <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -537,6 +540,7 @@ export default function EditProfileScreen() {
           </View>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   )
 }

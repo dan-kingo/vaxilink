@@ -164,13 +164,16 @@ export default function PrivacySettingsScreen() {
                   </Text>
                 </View>
 
-                <Switch
-                  value={isEnabled}
-                  onValueChange={() => handleToggle(item.key, isEnabled)}
-                  trackColor={{ false: colors.gray[300], true: colors.primary }}
-                  thumbColor="#ffffff"
-                  style={{ transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] }}
-                />
+                <Pressable onPress={() => handleToggle(item.key, isEnabled)}>
+                  <View pointerEvents="none">
+                    <Switch
+                      value={isEnabled}
+                      trackColor={{ false: colors.gray[300], true: colors.primary }}
+                      thumbColor="#ffffff"
+                      style={{ transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] }}
+                    />
+                  </View>
+                </Pressable>
               </View>
             )
           })}

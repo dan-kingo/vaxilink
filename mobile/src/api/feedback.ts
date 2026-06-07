@@ -1,5 +1,5 @@
 import { client } from "./client"
-import type { PaginatedResponse } from "@/types/api"
+import type { ApiSuccess, PaginatedResponse } from "@/types/api"
 
 export type FeedbackItem = {
   id: string
@@ -19,4 +19,8 @@ export function getMyFeedbackHistory(profileId: string, page = 1, limit = 20) {
   return client.get<PaginatedResponse<FeedbackItem>>("/feedback", {
     params: { page, limit, submitted_by: profileId },
   })
+}
+
+export function submitFeedback(data: { category: string; subject: string; message: string }) {
+  return client.post<ApiSuccess<FeedbackItem>>("/feedback", data)
 }

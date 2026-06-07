@@ -1,18 +1,18 @@
 import { useState, useCallback } from "react"
 import { View, Text, TouchableOpacity, Image, Alert } from "react-native"
-import { Camera, X } from "lucide-react-native"
+import { X } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { pickImage, takePhoto } from "@/services/mediaService"
+import { colors } from "@/constants/theme"
 import type { MediaFile } from "@/types/media"
 
 type PhotoPickerProps = {
   value: MediaFile | null
   onChange: (file: MediaFile | null) => void
-  size?: number
   label?: string
 }
 
-export function PhotoPicker({ value, onChange, size = 120, label }: PhotoPickerProps) {
+export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
 
@@ -42,29 +42,56 @@ export function PhotoPicker({ value, onChange, size = 120, label }: PhotoPickerP
   }, [onChange])
 
   return (
-    <View className="items-center gap-2">
-      {label && <Text className="text-sm font-medium text-gray-700">{label}</Text>}
+    <View style={{ alignItems: "center", gap: 8 }}>
+      {label && <Text style={{ fontSize: 14, fontWeight: "500", color: colors.gray[700] }}>{label}</Text>}
 
       <TouchableOpacity
         onPress={handlePress}
         disabled={loading}
-        className="relative items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50"
-        style={{ width: size, height: size }}
+        activeOpacity={0.7}
+        style={{
+          width: "100%",
+          height: 160,
+          borderRadius: 12,
+          borderWidth: 2,
+          borderColor: colors.gray[300],
+          borderStyle: "dashed",
+          backgroundColor: colors.gray[50],
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+        }}
       >
         {value ? (
           <>
-            <Image source={{ uri: value.uri }} className="h-full w-full" resizeMode="cover" />
+            <Image source={{ uri: value.uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
             <TouchableOpacity
               onPress={handleRemove}
-              className="absolute -right-1 -top-1 rounded-full bg-white p-1 shadow-sm"
+              style={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                borderRadius: 20,
+                backgroundColor: "#ffffff",
+                padding: 6,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.15,
+                shadowRadius: 4,
+                elevation: 3,
+              }}
             >
               <X size={16} color="#ef4444" />
             </TouchableOpacity>
           </>
         ) : (
-          <View className="items-center gap-1">
-            <Camera size={size * 0.3} color="#9ca3af" />
-            <Text className="text-xs text-gray-400">{t("common.tapToAdd")}</Text>
+          <View style={{ alignItems: "center", gap: 8 }}>
+            <Image
+              source={require("../../assets/svgs/camera image.png")}
+              style={{ width: 48, height: 48 }}
+              resizeMode="contain"
+            />
+            <Text style={{ fontSize: 13, color: colors.gray[400] }}>{t("common.tapToAdd")}</Text>
           </View>
         )}
       </TouchableOpacity>

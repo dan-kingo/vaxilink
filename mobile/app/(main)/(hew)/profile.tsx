@@ -20,7 +20,6 @@ import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
-import { useLocationNames } from "@/hooks/useLocationNames"
 import { colors } from "@/constants/theme"
 
 type MenuItem = {
@@ -41,7 +40,6 @@ export default function HewProfileScreen() {
   const userEmail = useAuthStore((s) => s.userEmail)
   const logout = useLogout()
   const { refetch, isRefetching } = useProfile()
-  const { data: locationNames } = useLocationNames()
 
   const iconSize = 22
   const iconColor = colors.primary
@@ -126,114 +124,96 @@ export default function HewProfileScreen() {
     },
   ]
 
-  const areaLabel = locationNames
-    ? `${locationNames.regionName} > ${locationNames.zoneName} > ${locationNames.woredaName} > ${locationNames.kebeleName}`
-    : profile
-      ? `${profile.region_id?.slice(0, 8)}... / ${profile.kebele_id?.slice(0, 8)}...`
-      : `${t("locations.kebele")} / ${t("locations.region")}`
-
   return (
     <ScreenWrapper>
+      {/* ── Fixed Profile Card ── */}
+      <View
+        style={{
+          backgroundColor: "#ffffff",
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: colors.gray[200],
+          padding: 24,
+          marginHorizontal: 20,
+          marginTop: 8,
+          alignItems: "center",
+        }}
+      >
+        {profile?.avatar_url ? (
+          <Image
+            source={{ uri: profile.avatar_url }}
+            style={{
+              width: 120,
+              height: 120,
+              borderRadius: 60,
+              borderWidth: 3,
+              borderColor: colors.primary,
+              marginBottom: 12,
+            }}
+          />
+        ) : (
+          <View
+            style={{
+              width: 120,
+              height: 120,
+              borderRadius: 60,
+              backgroundColor: colors.gray[100],
+              alignItems: "center",
+              justifyContent: "center",
+              borderWidth: 3,
+              borderColor: colors.primary,
+              marginBottom: 12,
+            }}
+          >
+            <User size={52} color={colors.gray[400]} />
+          </View>
+        )}
+
+        <Text style={{ fontSize: 20, fontWeight: "700", color: colors.heading, marginBottom: 2 }}>
+          {profile?.full_name ?? "User Name"}
+        </Text>
+        <Text
+          style={{
+            fontSize: 13,
+            color: colors.gray[500],
+            textTransform: "capitalize",
+            marginBottom: 4,
+          }}
+        >
+          {t("auth.roleHew")}
+        </Text>
+        <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 2 }}>
+          {profile?.phone ?? t("main.noPhone")}
+        </Text>
+        <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 16 }}>
+          {userEmail || "user@email.com"}
+        </Text>
+
+        <Pressable
+          onPress={() => router.push("/(main)/shared/edit-profile")}
+          style={({ pressed }) => ({
+            backgroundColor: pressed ? colors.primaryDark : colors.primary,
+            borderRadius: 10,
+            paddingVertical: 12,
+            alignItems: "center",
+            alignSelf: "stretch",
+          })}
+        >
+          <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 15 }}>
+            {t("profileCard.editProfile")}
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* ── Scrollable Menu Sections ── */}
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
         }
       >
-        {/* ── Profile Card ── */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            backgroundColor: "#ffffff",
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: colors.gray[200],
-            padding: 16,
-            marginBottom: 24,
-          }}
-        >
-          {profile?.avatar_url ? (
-            <Image
-              source={{ uri: profile.avatar_url }}
-              style={{
-                width: 100,
-                height: 100,
-                borderRadius: 50,
-                marginRight: 16,
-                borderWidth: 2,
-                borderColor: colors.primary,
-              }}
-            />
-          ) : (
-            <View
-              style={{
-                width: 100,
-                height: 100,
-                borderRadius: 50,
-                backgroundColor: colors.gray[100],
-                alignItems: "center",
-                justifyContent: "center",
-                marginRight: 16,
-                borderWidth: 2,
-                borderColor: colors.primary,
-              }}
-            >
-              <User size={44} color={colors.gray[400]} />
-            </View>
-          )}
-
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: "700",
-                color: colors.heading,
-                marginBottom: 1,
-              }}
-            >
-              {profile?.full_name ?? "User Name"}
-            </Text>
-            <Text
-              style={{
-                fontSize: 13,
-                color: colors.gray[500],
-                textTransform: "capitalize",
-                marginBottom: 4,
-              }}
-            >
-              {t("auth.roleHew")}
-            </Text>
-            <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
-              {profile?.phone ?? t("main.noPhone")}
-            </Text>
-            <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
-              {userEmail || "user@email.com"}
-            </Text>
-            <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 6 }}>
-              {areaLabel}
-            </Text>
-
-            <Pressable
-              onPress={() => router.push("/(main)/shared/edit-profile")}
-              style={({ pressed }) => ({
-                backgroundColor: pressed ? colors.primaryDark : colors.primary,
-                borderRadius: 8,
-                paddingVertical: 10,
-                paddingHorizontal: 20,
-                alignItems: "center",
-              })}
-            >
-              <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 14 }}>
-                {t("profileCard.editProfile")}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* ── Menu Sections ── */}
         {sections.map((section) => (
           <View key={section.title} style={{ marginBottom: 20 }}>
             <Text

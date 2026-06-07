@@ -1,10 +1,11 @@
-import { View, Text, Pressable, ScrollView, ActivityIndicator } from "react-native"
+import { useState } from "react"
+import { View, Text, Pressable, ScrollView, ActivityIndicator, TextInput, Modal, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
-import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle } from "lucide-react-native"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
-import { getMyFeedbackHistory } from "@/api/feedback"
+import { getMyFeedbackHistory, submitFeedback } from "@/api/feedback"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
 import type { FeedbackItem } from "@/api/feedback"
@@ -15,6 +16,15 @@ const statusConfig: Record<string, { icon: React.ReactNode; color: string; label
   resolved: { icon: <CheckCircle2 size={16} color={colors.success} />, color: colors.success, labelKey: "feedbackHistory.resolved" },
   dismissed: { icon: <XCircle size={16} color={colors.gray[500]} />, color: colors.gray[500], labelKey: "feedbackHistory.dismissed" },
 }
+
+const FEEDBACK_CATEGORIES = [
+  "App Issue",
+  "Vaccination Concern",
+  "Account Problem",
+  "Feature Request",
+  "Content Feedback",
+  "Other",
+]
 
 function FeedbackCard({ item }: { item: FeedbackItem }) {
   const { t } = useTranslation()
@@ -79,15 +89,33 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
 export default function FeedbackHistoryScreen() {
   const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
+  const queryClient = useQueryClient()
+  const [showForm, setShowForm] = useState(false)
+  const [category, setCategory] = useState("")
+  const [subject, setSubject] = useState("")
+  const [message, setMessage] = useState("")
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["my-feedback-history"],
-      queryFn: async () => {
-          const res = await getMyFeedbackHistory(profile!.id)
-          return res.data.data.data
-        },
+    queryFn: async () => {
+      const res = await getMyFeedbackHistory(profile!.id)
+      return res.data.data.data
+    },
     enabled: !!profile?.id,
   })
+
+  const submitMutation = useMutation({
+    mutationFn: () => submitFeedback({ category, subject, message }),
+    onSuccess: () => {
+      setShowForm(false)
+      setCategory("")
+      setSubject("")
+      setMessage("")
+      queryClient.invalidateQueries({ queryKey: ["my-feedback-history"] })
+    },
+  })
+
+  const canSubmit = category.trim() && subject.trim() && message.trim() && !submitMutation.isPending
 
   return (
     <ScreenWrapper>
@@ -141,12 +169,186 @@ export default function FeedbackHistoryScreen() {
           </Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}>
           {(data as FeedbackItem[]).map((item) => (
             <FeedbackCard key={item.id} item={item} />
           ))}
         </ScrollView>
       )}
+
+      {/* New Feedback FAB */}
+      <Pressable
+        onPress={() => setShowForm(true)}
+        style={({ pressed }) => ({
+          position: "absolute",
+          bottom: 24,
+          right: 20,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: pressed ? colors.primaryDark : colors.primary,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.35,
+          shadowRadius: 8,
+          elevation: 8,
+        })}
+      >
+        <Plus size={28} color="#ffffff" />
+      </Pressable>
+
+      {/* New Feedback Modal */}
+      <Modal visible={showForm} transparent animationType="slide" onRequestClose={() => setShowForm(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: "#E8F0FE",
+                marginTop: 60,
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                paddingTop: 20,
+                paddingHorizontal: 20,
+              }}
+            >
+              {/* Modal Header */}
+              <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
+                <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }}>
+                  New Feedback
+                </Text>
+                <Pressable
+                  onPress={() => setShowForm(false)}
+                  style={({ pressed }) => ({
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: pressed ? colors.gray[100] : "transparent",
+                  })}
+                >
+                  <XCircle size={22} color={colors.gray[500]} />
+                </Pressable>
+              </View>
+
+              <ScrollView
+                contentContainerStyle={{ paddingBottom: 40 }}
+                keyboardShouldPersistTaps="handled"
+              >
+                {/* Category */}
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Category
+                </Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
+                  {FEEDBACK_CATEGORIES.map((cat) => (
+                    <Pressable
+                      key={cat}
+                      onPress={() => setCategory(cat)}
+                      style={({ pressed }) => ({
+                        borderRadius: 20,
+                        paddingVertical: 8,
+                        paddingHorizontal: 16,
+                        backgroundColor: category === cat ? colors.primary : "#ffffff",
+                        borderWidth: 1,
+                        borderColor: category === cat ? colors.primary : colors.gray[200],
+                        opacity: pressed ? 0.8 : 1,
+                      })}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 13,
+                          fontWeight: "500",
+                          color: category === cat ? "#ffffff" : colors.gray[600],
+                        }}
+                      >
+                        {cat}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+
+                {/* Subject */}
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Subject
+                </Text>
+                <TextInput
+                  value={subject}
+                  onChangeText={setSubject}
+                  placeholder="Brief title for your feedback"
+                  placeholderTextColor={colors.gray[400]}
+                  style={{
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontSize: 15,
+                    color: colors.gray[800],
+                    marginBottom: 20,
+                  }}
+                />
+
+                {/* Message */}
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  Message
+                </Text>
+                <TextInput
+                  value={message}
+                  onChangeText={setMessage}
+                  placeholder="Describe your feedback in detail"
+                  placeholderTextColor={colors.gray[400]}
+                  multiline
+                  numberOfLines={6}
+                  textAlignVertical="top"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontSize: 15,
+                    color: colors.gray[800],
+                    minHeight: 150,
+                    marginBottom: 24,
+                  }}
+                />
+
+                {/* Submit Button */}
+                <Pressable
+                  onPress={() => submitMutation.mutate()}
+                  disabled={!canSubmit}
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    borderRadius: 12,
+                    paddingVertical: 16,
+                    backgroundColor: !canSubmit ? colors.gray[300] : pressed ? colors.primaryDark : colors.primary,
+                  })}
+                >
+                  {submitMutation.isPending ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <Send size={20} color="#ffffff" />
+                  )}
+                  <Text style={{ fontSize: 16, fontWeight: "600", color: "#ffffff" }}>
+                    {submitMutation.isPending ? "Submitting..." : "Submit Feedback"}
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </ScreenWrapper>
   )
 }
