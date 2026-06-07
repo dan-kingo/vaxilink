@@ -3,12 +3,38 @@ import { View, Text, Pressable, ScrollView, ActivityIndicator, TextInput, Modal,
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send } from "lucide-react-native"
+import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send, ChevronDown } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { Shimmer } from "@/components/Shimmer"
 import { getMyFeedbackHistory, submitFeedback } from "@/api/feedback"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
 import type { FeedbackItem } from "@/api/feedback"
+
+function FeedbackCardShimmer() {
+  return (
+    <View
+      style={{
+        backgroundColor: "#ffffff",
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: colors.gray[200],
+        padding: 16,
+        marginBottom: 10,
+      }}
+    >
+      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 12 }}>
+        <Shimmer width="60%" height={18} borderRadius={999} />
+        <Shimmer width={70} height={24} borderRadius={8} />
+      </View>
+      <View style={{ gap: 6, marginBottom: 12 }}>
+        <Shimmer width="100%" height={14} borderRadius={999} />
+        <Shimmer width="80%" height={14} borderRadius={999} />
+      </View>
+      <Shimmer width="40%" height={12} borderRadius={999} />
+    </View>
+  )
+}
 
 const statusConfig: Record<string, { icon: React.ReactNode; color: string; labelKey: string }> = {
   open: { icon: <AlertCircle size={16} color="#d97706" />, color: "#d97706", labelKey: "feedbackHistory.open" },
@@ -91,6 +117,7 @@ export default function FeedbackHistoryScreen() {
   const profile = useAuthStore((s) => s.profile)
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
+  const [showCategoryPicker, setShowCategoryPicker] = useState(false)
   const [category, setCategory] = useState("")
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
@@ -158,9 +185,11 @@ export default function FeedbackHistoryScreen() {
       </View>
 
       {isLoading ? (
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <FeedbackCardShimmer key={i} />
+          ))}
+        </ScrollView>
       ) : error || !data || (Array.isArray(data) && data.length === 0) ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 }}>
           <MessageSquareText size={48} color={colors.gray[300]} />
@@ -245,33 +274,63 @@ export default function FeedbackHistoryScreen() {
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   Category
                 </Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
-                  {FEEDBACK_CATEGORIES.map((cat) => (
+                <Pressable
+                  onPress={() => setShowCategoryPicker(true)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    backgroundColor: "#ffffff",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.gray[200],
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text
+                    style={{
+                      flex: 1,
+                      fontSize: 15,
+                      color: category ? colors.gray[800] : colors.gray[400],
+                    }}
+                  >
+                    {category || "Select a category"}
+                  </Text>
+                  <ChevronDown size={18} color={colors.gray[400]} />
+                </Pressable>
+
+                {showCategoryPicker && (
+                  <Modal transparent animationType="fade" onRequestClose={() => setShowCategoryPicker(false)}>
                     <Pressable
-                      key={cat}
-                      onPress={() => setCategory(cat)}
-                      style={({ pressed }) => ({
-                        borderRadius: 20,
-                        paddingVertical: 8,
-                        paddingHorizontal: 16,
-                        backgroundColor: category === cat ? colors.primary : "#ffffff",
-                        borderWidth: 1,
-                        borderColor: category === cat ? colors.primary : colors.gray[200],
-                        opacity: pressed ? 0.8 : 1,
-                      })}
+                      style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", paddingHorizontal: 32 }}
+                      onPress={() => setShowCategoryPicker(false)}
                     >
-                      <Text
-                        style={{
-                          fontSize: 13,
-                          fontWeight: "500",
-                          color: category === cat ? "#ffffff" : colors.gray[600],
-                        }}
+                      <Pressable
+                        style={{ backgroundColor: "#ffffff", borderRadius: 16, paddingVertical: 8 }}
+                        onPress={() => {}}
                       >
-                        {cat}
-                      </Text>
+                        {FEEDBACK_CATEGORIES.map((cat) => (
+                          <Pressable
+                            key={cat}
+                            onPress={() => { setCategory(cat); setShowCategoryPicker(false) }}
+                            style={{ paddingVertical: 14, paddingHorizontal: 20 }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 16,
+                                color: category === cat ? colors.primary : colors.gray[700],
+                                fontWeight: category === cat ? "600" : "400",
+                              }}
+                            >
+                              {cat}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </Pressable>
                     </Pressable>
-                  ))}
-                </View>
+                  </Modal>
+                )}
 
                 {/* Subject */}
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
