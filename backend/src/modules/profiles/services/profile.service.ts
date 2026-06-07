@@ -54,9 +54,10 @@ export async function updateOwnProfile(
     .update(payload)
     .eq("id", id)
     .select(SELECT_FIELDS)
-    .single();
+    .maybeSingle();
 
   if (error) throw new ApiError(error.message, 400);
+  if (!data) throw new ApiError("Profile not found after update", 404);
   return data as Profile;
 }
 
@@ -92,9 +93,10 @@ export async function adminUpdateProfile(
     .update(payload)
     .eq("id", id)
     .select(SELECT_FIELDS)
-    .single();
+    .maybeSingle();
 
   if (error) throw new ApiError(error.message, 400);
+  if (!data) throw new ApiError("Profile not found after update", 404);
   return data as Profile;
 }
 

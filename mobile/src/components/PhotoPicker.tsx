@@ -42,7 +42,7 @@ export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
   }, [onChange])
 
   return (
-    <View style={{ alignItems: "center", gap: 8 }}>
+    <View style={{ alignSelf: "stretch", gap: 8 }}>
       {label && <Text style={{ fontSize: 14, fontWeight: "500", color: colors.gray[700] }}>{label}</Text>}
 
       <TouchableOpacity
@@ -64,7 +64,7 @@ export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
       >
         {value ? (
           <>
-            <Image source={{ uri: value.uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+            <Image source={{ uri: value.uri }} style={{ width: "100%", height: "100%" }}  resizeMode="cover" />
             <TouchableOpacity
               onPress={handleRemove}
               style={{
@@ -88,7 +88,7 @@ export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
           <View style={{ alignItems: "center", gap: 8 }}>
             <Image
               source={require("../../assets/svgs/camera image.png")}
-              style={{ width: 48, height: 48 }}
+              style={{ width: 128, height: 96 }}
               resizeMode="contain"
             />
             <Text style={{ fontSize: 13, color: colors.gray[400] }}>{t("common.tapToAdd")}</Text>
