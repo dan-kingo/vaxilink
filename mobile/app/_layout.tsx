@@ -7,8 +7,10 @@ import { AppProviders } from "@/providers/AppProviders"
 import { NetworkProvider } from "@/providers/NetworkProvider"
 import { EventProvider } from "@/providers/EventProvider"
 import { OfflineBanner } from "@/components/OfflineBanner"
+import { usePushNotifications } from "@/hooks/usePushNotifications"
 
 export default function RootLayout() {
+  usePushNotifications()
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AppProviders>

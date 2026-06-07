@@ -2,6 +2,7 @@ import { View, Text, Pressable, ActivityIndicator } from "react-native"
 import { useTranslation } from "react-i18next"
 import { LogOut } from "lucide-react-native"
 import { ScreenWrapper, Container } from "@/components/layout"
+import { NotificationBell } from "@/components/NotificationBell"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
@@ -16,6 +17,7 @@ export default function HomeScreen() {
 
   return (
     <ScreenWrapper>
+      <NotificationBell />
       <Container>
         <View className="flex-1 items-center justify-center gap-4">
           <Text className="text-2xl font-semibold text-gray-800">{t("main.dashboard")}</Text>
