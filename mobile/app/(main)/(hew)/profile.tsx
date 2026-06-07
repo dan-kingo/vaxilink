@@ -18,6 +18,7 @@ import {
   KeyRound,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
@@ -39,6 +40,9 @@ export default function HewProfileScreen() {
   const { refetch, isRefetching } = useProfile()
   const profileUpdate = useProfileUpdate()
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false)
+  const rawLogoutMsg = t("main.logoutConfirm")
+  const logoutMessage = rawLogoutMsg === "main.logoutConfirm" ? "Are you sure you want to sign out?" : rawLogoutMsg
 
   const iconSize = 22
   const iconColor = colors.primary
@@ -206,20 +210,35 @@ export default function HewProfileScreen() {
 
         {/* ── Logout Button ── */}
         <Pressable
-          onPress={() => logout.mutate()} disabled={logout.isPending}
+          onPress={() => setShowLogoutDialog(true)}
+          disabled={logout.isPending}
           style={({ pressed }) => ({
             flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 14,
-            borderWidth: 1.5, borderColor: colors.primary, paddingVertical: 14, marginTop: 4, marginBottom: 8,
-            backgroundColor: pressed || logout.isPending ? colors.primaryLight : "transparent",
+            borderWidth: 1.5, borderColor: colors.danger, paddingVertical: 14, marginTop: 4, marginBottom: 8,
+            backgroundColor: pressed || logout.isPending ? "#FEE2E2" : "transparent",
             opacity: logout.isPending ? 0.7 : 1,
           })}
         >
-          {logout.isPending ? <ActivityIndicator color={colors.primary} size="small" /> : <LogOut size={20} color={colors.primary} />}
-          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>
+          {logout.isPending ? <ActivityIndicator color={colors.danger} size="small" /> : <LogOut size={20} color={colors.danger} />}
+          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.danger }}>
             {logout.isPending ? t("main.loggingOut") : t("main.logout")}
           </Text>
         </Pressable>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={showLogoutDialog}
+        title={t("confirm.title")}
+        message={logoutMessage}
+        confirmLabel={t("confirm.confirm")}
+        cancelLabel={t("confirm.cancel")}
+        destructive
+        onConfirm={() => {
+          setShowLogoutDialog(false)
+          logout.mutate()
+        }}
+        onCancel={() => setShowLogoutDialog(false)}
+      />
     </ScreenWrapper>
   )
 }

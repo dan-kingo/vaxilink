@@ -143,17 +143,7 @@ export default function LanguageSettingsScreen() {
           })}
         </View>
 
-        <Text
-          style={{
-            fontSize: 12,
-            color: colors.gray[400],
-            textAlign: "center",
-            marginTop: 20,
-            lineHeight: 16,
-          }}
-        >
-          {t("language.selectLanguage")}
-        </Text>
+      
       </ScrollView>
     </ScreenWrapper>
   )

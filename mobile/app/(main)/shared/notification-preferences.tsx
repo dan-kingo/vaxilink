@@ -206,7 +206,7 @@ export default function NotificationPreferencesScreen() {
           })}
         </View>
 
-        <Text
+        {/* <Text
           style={{
             fontSize: 12,
             color: colors.gray[400],
@@ -216,7 +216,7 @@ export default function NotificationPreferencesScreen() {
           }}
         >
           {t("notifications.savedLocally")}
-        </Text>
+        </Text> */}
       </ScrollView>
 
       <ConfirmDialog
