@@ -4,6 +4,8 @@ import { uploadAvatar } from "../../../middlewares/upload.js";
 import {
   getMeController,
   updateMeController,
+  updateMeCaregiverController,
+  updateMeHewController,
   getProfileController,
   listProfilesController,
   adminUpdateProfileController,
@@ -15,6 +17,9 @@ const profileRouter = Router();
 
 profileRouter.get("/me", authenticate, getMeController);
 profileRouter.put("/me", authenticate, updateMeController);
+
+profileRouter.put("/me/caregiver", authenticate, updateMeCaregiverController);
+profileRouter.put("/me/hew", authenticate, updateMeHewController);
 
 profileRouter.post("/avatar", authenticate, uploadAvatar, uploadAvatarController);
 

@@ -4,6 +4,7 @@ import type { AuthSession, AuthProfile, AuthData } from "@/types/api"
 type AuthState = {
   session: AuthSession | null
   profile: AuthProfile | null
+  userEmail: string
   isAuthenticated: boolean
   isLoading: boolean
   onboardingDone: boolean
@@ -21,6 +22,7 @@ type AuthActions = {
 export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   session: null,
   profile: null,
+  userEmail: "",
   isAuthenticated: false,
   isLoading: true,
   onboardingDone: false,
@@ -34,6 +36,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     set({
       session: data.session,
       profile: data.profile,
+      userEmail: data.user?.email ?? "",
       isAuthenticated: true,
       isLoading: false,
     }),
@@ -42,6 +45,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
     set({
       session: null,
       profile: null,
+      userEmail: "",
       isAuthenticated: false,
       isLoading: false,
     }),

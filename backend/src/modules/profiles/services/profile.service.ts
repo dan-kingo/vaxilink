@@ -2,6 +2,8 @@ import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import { updateAvatar } from "../../../services/storage.js";
 import type { Profile, ProfileUpdate } from "../types/profile.types.js";
+import type { CaregiverProfileUpdate } from "../../caregivers/types/caregivers.types.js";
+import type { HewProfileUpdate } from "../../hews/types/hews.types.js";
 
 const supabase = getSupabaseClient();
 
@@ -149,6 +151,76 @@ export async function deactivateProfile(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+}
+
+export async function updateOwnCaregiverProfile(
+  profileId: string,
+  updates: CaregiverProfileUpdate,
+): Promise<Record<string, unknown>> {
+  const safeFields: (keyof CaregiverProfileUpdate)[] = [
+    "emergency_contact_name",
+    "emergency_contact_phone",
+    "preferred_language",
+    "notes",
+  ];
+
+  const payload: Record<string, unknown> = {};
+  for (const field of safeFields) {
+    const val = updates[field];
+    if (val !== undefined) {
+      payload[field] = val;
+    }
+  }
+
+  if (Object.keys(payload).length === 0) {
+    throw new ApiError("No valid fields to update", 400);
+  }
+
+  const { data, error } = await supabase
+    .from("caregiver_profiles")
+    .update(payload)
+    .eq("profile_id", profileId)
+    .select()
+    .single();
+
+  if (error) throw new ApiError(error.message, 400);
+  return data as Record<string, unknown>;
+}
+
+export async function updateOwnHewProfile(
+  profileId: string,
+  updates: HewProfileUpdate,
+): Promise<Record<string, unknown>> {
+  const safeFields: (keyof HewProfileUpdate)[] = [
+    "employee_code",
+    "supervisor_name",
+    "notes",
+  ];
+
+  const payload: Record<string, unknown> = {};
+  for (const field of safeFields) {
+    const val = updates[field];
+    if (val !== undefined) {
+      payload[field] = val;
+    }
+  }
+
+  if (Object.keys(payload).length === 0) {
+    throw new ApiError("No valid fields to update", 400);
+  }
+
+  const { data, error } = await supabase
+    .from("hew_profiles")
+    .update(payload)
+    .eq("profile_id", profileId)
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === "23505") throw new ApiError("Employee code already exists", 409);
+    throw new ApiError(error.message, 400);
+  }
+  return data as Record<string, unknown>;
 }
 
 export async function uploadProfileAvatar(

@@ -1,5 +1,6 @@
-import { View, Text, Pressable, ScrollView, Image, ActivityIndicator } from "react-native"
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator, RefreshControl } from "react-native"
 import { useTranslation } from "react-i18next"
+import { router } from "expo-router"
 import {
   Users,
   CreditCard,
@@ -13,11 +14,14 @@ import {
   ChevronRight,
   LogOut,
   User,
+  ClipboardList,
+  MapPin,
+  Activity,
 } from "lucide-react-native"
-import { router } from "expo-router"
 import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
+import { useProfile } from "@/hooks/useProfile"
 import { colors } from "@/constants/theme"
 
 type MenuItem = {
@@ -35,32 +39,56 @@ type MenuSection = {
 export default function ProfileScreen() {
   const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
+  const userEmail = useAuthStore((s) => s.userEmail)
   const logout = useLogout()
+  const { refetch, isRefetching } = useProfile()
 
+  const role = profile?.role ?? "caregiver"
   const iconSize = 22
   const iconColor = colors.primary
+
+  const accountSectionItems: MenuItem[] =
+    role === "caregiver"
+      ? [
+          {
+            id: "manage-children",
+            label: "Manage Children",
+            icon: <Users size={iconSize} color={iconColor} />,
+            onPress: () => router.push("/(main)/(caregiver)/children"),
+          },
+          {
+            id: "immunisation-cards",
+            label: "Digital Immunisation Cards",
+            icon: <CreditCard size={iconSize} color={iconColor} />,
+          },
+          {
+            id: "feedback-history",
+            label: "Feedback History",
+            icon: <MessageSquareText size={iconSize} color={iconColor} />,
+          },
+        ]
+      : [
+          {
+            id: "my-assignments",
+            label: "My Assignments",
+            icon: <ClipboardList size={iconSize} color={iconColor} />,
+          },
+          {
+            id: "my-kebeles",
+            label: "My Kebeles",
+            icon: <MapPin size={iconSize} color={iconColor} />,
+          },
+          {
+            id: "activity-log",
+            label: "Activity Log",
+            icon: <Activity size={iconSize} color={iconColor} />,
+          },
+        ]
 
   const sections: MenuSection[] = [
     {
       title: "Account Section",
-      items: [
-        {
-          id: "manage-children",
-          label: "Manage Children",
-          icon: <Users size={iconSize} color={iconColor} />,
-          onPress: () => router.push("/(main)/(caregiver)/children"),
-        },
-        {
-          id: "immunisation-cards",
-          label: "Digital Immunisation Cards",
-          icon: <CreditCard size={iconSize} color={iconColor} />,
-        },
-        {
-          id: "feedback-history",
-          label: "Feedback History",
-          icon: <MessageSquareText size={iconSize} color={iconColor} />,
-        },
-      ],
+      items: accountSectionItems,
     },
     {
       title: "Preferences Section",
@@ -110,12 +138,19 @@ export default function ProfileScreen() {
     },
   ]
 
+  const areaLabel = profile
+    ? `${profile.region_id?.slice(0, 8)}... / ${profile.kebele_id?.slice(0, 8)}...`
+    : "Area / Kebele"
+
   return (
     <ScreenWrapper>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
+        }
       >
         {/* ── Profile Card ── */}
         <View
@@ -130,22 +165,36 @@ export default function ProfileScreen() {
             marginBottom: 24,
           }}
         >
-          {/* Avatar placeholder */}
-          <View
-            style={{
-              width: 100,
-              height: 100,
-              borderRadius: 50,
-              backgroundColor: colors.gray[100],
-              alignItems: "center",
-              justifyContent: "center",
-              marginRight: 16,
-              borderWidth: 2,
-              borderColor: colors.primary,
-            }}
-          >
-            <User size={44} color={colors.gray[400]} />
-          </View>
+          {/* Avatar */}
+          {profile?.avatar_url ? (
+            <Image
+              source={{ uri: profile.avatar_url }}
+              style={{
+                width: 100,
+                height: 100,
+                borderRadius: 50,
+                marginRight: 16,
+                borderWidth: 2,
+                borderColor: colors.primary,
+              }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 100,
+                height: 100,
+                borderRadius: 50,
+                backgroundColor: colors.gray[100],
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 16,
+                borderWidth: 2,
+                borderColor: colors.primary,
+              }}
+            >
+              <User size={44} color={colors.gray[400]} />
+            </View>
+          )}
 
           {/* Profile info */}
           <View style={{ flex: 1, gap: 2 }}>
@@ -167,21 +216,21 @@ export default function ProfileScreen() {
                 marginBottom: 4,
               }}
             >
-              {profile?.role ?? "Caregiver"}
+              {role === "caregiver" ? "Caregiver" : role === "hew" ? "Health Extension Worker" : "Admin"}
             </Text>
             <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
               {profile?.phone ?? "+00-0000 0000"}
             </Text>
             <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 1 }}>
-              {/* Email placeholder — will come from API */}
-              {"user@email.com"}
+              {userEmail || "user@email.com"}
             </Text>
             <Text style={{ fontSize: 13, color: colors.gray[600], marginBottom: 6 }}>
-              Area / Kebele
+              {areaLabel}
             </Text>
 
             {/* Edit Profile Button */}
             <Pressable
+              onPress={() => router.push("edit-profile")}
               style={({ pressed }) => ({
                 backgroundColor: pressed ? colors.primaryDark : colors.primary,
                 borderRadius: 8,

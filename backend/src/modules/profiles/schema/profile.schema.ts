@@ -22,6 +22,19 @@ export const adminUpdateProfileSchema = z.object({
   kebele_id: z.string().uuid().optional(),
 });
 
+export const updateMeCaregiverSchema = z.object({
+  emergency_contact_name: z.string().max(255).nullish(),
+  emergency_contact_phone: z.string().max(50).nullish(),
+  preferred_language: z.string().max(50).nullish(),
+  notes: z.string().max(1000).nullish(),
+});
+
+export const updateMeHewSchema = z.object({
+  employee_code: z.string().min(1).max(50).optional(),
+  supervisor_name: z.string().max(255).nullish(),
+  notes: z.string().max(1000).nullish(),
+});
+
 export const listProfilesQuerySchema = z.object({
   role: z.enum(["caregiver", "hew", "admin"]).optional(),
   is_active: z

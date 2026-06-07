@@ -3,6 +3,8 @@ import { sendSuccess, sendError } from "../../../utils/response.js";
 import {
   getProfileById,
   updateOwnProfile,
+  updateOwnCaregiverProfile,
+  updateOwnHewProfile,
   adminUpdateProfile,
   listProfiles,
   deactivateProfile,
@@ -10,6 +12,8 @@ import {
 } from "../services/profile.service.js";
 import {
   updateProfileSchema,
+  updateMeCaregiverSchema,
+  updateMeHewSchema,
   adminUpdateProfileSchema,
   listProfilesQuerySchema,
 } from "../schema/profile.schema.js";
@@ -93,6 +97,40 @@ export async function deactivateProfileController(
     const id = req.params.id as string;
     await deactivateProfile(id);
     return sendSuccess(res, { message: "Profile deactivated successfully" });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateMeCaregiverController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "caregiver") {
+      return sendError(res, "Only caregivers can update caregiver profile", 403);
+    }
+    const input = updateMeCaregiverSchema.parse(req.body);
+    const profile = await updateOwnCaregiverProfile(req.user!.id, input);
+    return sendSuccess(res, profile);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateMeHewController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "hew") {
+      return sendError(res, "Only HEWs can update HEW profile", 403);
+    }
+    const input = updateMeHewSchema.parse(req.body);
+    const profile = await updateOwnHewProfile(req.user!.id, input);
+    return sendSuccess(res, profile);
   } catch (err) {
     return next(err);
   }
