@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
 import { useLogin } from "@/hooks/useAuth"
+import { colors } from "@/constants/theme"
 import { defaultLanguage, resources, supportedLanguages, type SupportedLanguage } from "@/locales"
 import { loginSchema, type LoginForm } from "@/schemas/auth"
 
@@ -56,7 +57,7 @@ export default function LoginScreen() {
   return (
     <ScreenWrapper withSafeArea={false}>
       <KeyboardAwareScrollView
-        className="flex-1 bg-[#F7FAFD]"
+        className="flex-1 bg-surface"
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}
         extraScrollHeight={32}
         keyboardShouldPersistTaps="handled"
@@ -67,13 +68,13 @@ export default function LoginScreen() {
           <View className="items-center">
             <Image source={logo} style={{ width: 132, height: 45 }} resizeMode="contain" />
             <Text
-              className="mt-12 text-center font-bold text-[#071426]"
+              className="mt-12 text-center font-bold text-heading"
               style={{ fontSize: 34, lineHeight: 41 }}
             >
               {authText("welcomeBack")}
             </Text>
             <Text
-              className="mt-3 max-w-[320px] text-center text-[#111827]"
+              className="mt-3 max-w-[320px] text-center text-body"
               style={{ fontSize: 18, lineHeight: 26 }}
             >
               {authText("loginSubtitle")}
@@ -83,7 +84,7 @@ export default function LoginScreen() {
           <View
             className="mt-9 rounded-[28px] bg-white px-6 py-7 shadow-2xl"
             style={{
-              shadowColor: "#94a3b8",
+              shadowColor: colors.gray[400],
               shadowOffset: { width: 0, height: 12 },
               shadowOpacity: 0.14,
               shadowRadius: 20,
@@ -104,12 +105,12 @@ export default function LoginScreen() {
                       autoCapitalize="none"
                       autoComplete="email"
                       autoCorrect={false}
-                      className="text-base text-[#071426]"
+                       className="text-base text-heading"
                       keyboardType="email-address"
                       onBlur={onBlur}
                       onChangeText={onChange}
                       placeholder={authText("emailPlaceholder")}
-                      placeholderTextColor="#111827"
+                       placeholderTextColor={colors.body}
                       returnKeyType="next"
                       textContentType="emailAddress"
                       value={value}
@@ -136,11 +137,11 @@ export default function LoginScreen() {
                       key={passwordVisible ? "password-visible" : "password-hidden"}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      className="flex-1 text-base text-[#071426]"
+                      className="flex-1 text-base text-heading"
                       onBlur={onBlur}
                       onChangeText={onChange}
                       placeholder={authText("passwordPlaceholder")}
-                      placeholderTextColor="#111827"
+                       placeholderTextColor={colors.body}
                       returnKeyType="done"
                       secureTextEntry={!passwordVisible}
                       textContentType={passwordVisible ? "none" : "password"}
@@ -154,9 +155,9 @@ export default function LoginScreen() {
                       hitSlop={8}
                     >
                       {passwordVisible ? (
-                        <EyeOff size={22} color="#6b7280" />
+                        <EyeOff size={22} color={colors.icon} />
                       ) : (
-                        <Eye size={22} color="#6b7280" />
+                        <Eye size={22} color={colors.icon} />
                       )}
                     </Pressable>
                   </View>
@@ -177,16 +178,16 @@ export default function LoginScreen() {
               >
                 <View
                   className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
-                    rememberMe ? "border-[#24A86B] bg-[#24A86B]" : "border-[#24A86B] bg-white"
+                    rememberMe ? "border-success bg-success" : "border-success bg-white"
                   }`}
                 >
-                  {rememberMe && <Check size={15} color="#ffffff" strokeWidth={3} />}
+                  {rememberMe && <Check size={15} color={colors.white} strokeWidth={3} />}
                 </View>
-                <Text className="text-sm text-[#111827]">{authText("rememberMe")}</Text>
+                <Text className="text-sm text-body">{authText("rememberMe")}</Text>
               </Pressable>
 
               <Pressable onPress={() => router.push("/(auth)/forgot-password")}>
-                <Text className="text-sm text-[#2D7FBE]">{authText("forgotPassword")}</Text>
+                <Text className="text-sm text-link">{authText("forgotPassword")}</Text>
               </Pressable>
             </View>
 
@@ -194,11 +195,11 @@ export default function LoginScreen() {
               accessibilityRole="button"
               disabled={login.isPending}
               onPress={handleSubmit(handleLogin)}
-              className="mt-8 h-14 flex-row items-center justify-center rounded-full bg-[#2588EB] opacity-100"
+              className="mt-8 h-14 flex-row items-center justify-center rounded-full bg-primary opacity-100"
               style={({ pressed }) => [{ opacity: pressed || login.isPending ? 0.78 : 1 }]}
             >
               {login.isPending ? (
-                <ActivityIndicator color="#ffffff" size="small" />
+                <ActivityIndicator color={colors.white} size="small" />
               ) : (
                 <Text className="text-lg font-semibold text-white">{authText("login")}</Text>
               )}
@@ -208,7 +209,7 @@ export default function LoginScreen() {
               onPress={() => router.push("/(auth)/register")}
               className="mt-6 items-center"
             >
-              <Text className="text-lg font-medium text-[#2D7FBE]">{authText("createAccount")}</Text>
+              <Text className="text-lg font-medium text-link">{authText("createAccount")}</Text>
             </Pressable>
           </View>
         </View>

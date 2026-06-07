@@ -3,3 +3,14 @@
 @import "tailwindcss/utilities.css";
 
 @import "nativewind/theme";
+
+@theme {
+  --color-primary: #2588EB;
+  --color-primary-dark: #1a6bb8;
+  --color-primary-light: #e8f0fe;
+  --color-success: #24A86B;
+  --color-heading: #071426;
+  --color-body: #111827;
+  --color-surface: #F7FAFD;
+  --color-link: #2D7FBE;
+}

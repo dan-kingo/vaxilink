@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
 import { AreaSelector } from "@/components/AreaSelector"
 import { useRegister } from "@/hooks/useAuth"
+import { colors } from "@/constants/theme"
 import { useLocationStore } from "@/store/locationStore"
 import { defaultLanguage, resources, supportedLanguages, type SupportedLanguage } from "@/locales"
 import { registerSchema, type RegisterForm } from "@/schemas/auth"
@@ -136,7 +137,7 @@ export default function RegisterScreen() {
   return (
     <ScreenWrapper withSafeArea={false}>
       <KeyboardAwareScrollView
-        className="flex-1 bg-[#F7FAFD]"
+        className="flex-1 bg-surface"
         contentContainerStyle={{ flexGrow: 1 }}
         extraScrollHeight={32}
         keyboardShouldPersistTaps="handled"
@@ -147,7 +148,7 @@ export default function RegisterScreen() {
         <View className="px-6 pt-12">
           <Image source={logo} style={{ width: 100, height: 34 }} resizeMode="contain" />
           <Text
-            className="mt-6 text-center font-bold text-[#071426]"
+            className="mt-6 text-center font-bold text-heading"
             style={{ fontSize: 28, lineHeight: 34 }}
           >
             {authText("createAccount")}
@@ -160,15 +161,15 @@ export default function RegisterScreen() {
             <View key={i} className="flex-row items-center">
               <View
                 className={`h-8 w-8 items-center justify-center rounded-full ${
-                  i < step
-                    ? "bg-[#24A86B]"
+                    i < step
+                    ? "bg-success"
                     : i === step
-                      ? "bg-[#2588EB]"
+                      ? "bg-primary"
                       : "border-2 border-gray-300 bg-white"
                 }`}
               >
                 {i < step ? (
-                  <Check size={16} color="#ffffff" strokeWidth={3} />
+                  <Check size={16} color={colors.white} strokeWidth={3} />
                 ) : (
                   <Text
                     className={`text-sm font-semibold ${
@@ -182,7 +183,7 @@ export default function RegisterScreen() {
               {i < STEPS.length - 1 && (
                 <View
                   className={`mx-1 h-0.5 w-10 rounded-full sm:w-14 ${
-                    i < step ? "bg-[#24A86B]" : "bg-gray-300"
+                    i < step ? "bg-success" : "bg-gray-300"
                   }`}
                 />
               )}
@@ -196,7 +197,7 @@ export default function RegisterScreen() {
             <Text
               key={i}
               className={`text-[10px] leading-3 ${
-                i === step ? "font-semibold text-[#2588EB]" : "text-gray-400"
+                i === step ? "font-semibold text-primary" : "text-gray-400"
               }`}
               style={{ width: 56, textAlign: "center" }}
               numberOfLines={2}
@@ -228,12 +229,12 @@ export default function RegisterScreen() {
                         autoCapitalize="none"
                         autoComplete="email"
                         autoCorrect={false}
-                        className="text-base text-[#071426]"
+                        className="text-base text-heading"
                         keyboardType="email-address"
                         onBlur={onBlur}
                         onChangeText={onChange}
                         placeholder={authText("emailPlaceholder")}
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.placeholder}
                         returnKeyType="next"
                         textContentType="emailAddress"
                         value={value}
@@ -262,11 +263,11 @@ export default function RegisterScreen() {
                       <TextInput
                         autoCapitalize="none"
                         autoCorrect={false}
-                        className="flex-1 text-base text-[#071426]"
+                        className="flex-1 text-base text-heading"
                         onBlur={onBlur}
                         onChangeText={onChange}
                         placeholder={authText("passwordPlaceholder")}
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.placeholder}
                         returnKeyType="next"
                         secureTextEntry={!passwordVisible}
                         textContentType="newPassword"
@@ -278,9 +279,9 @@ export default function RegisterScreen() {
                         hitSlop={8}
                       >
                         {passwordVisible ? (
-                          <EyeOff size={22} color="#6b7280" />
+                          <EyeOff size={22} color={colors.icon} />
                         ) : (
-                          <Eye size={22} color="#6b7280" />
+                          <Eye size={22} color={colors.icon} />
                         )}
                       </Pressable>
                     </View>
@@ -307,11 +308,11 @@ export default function RegisterScreen() {
                       <TextInput
                         autoCapitalize="none"
                         autoCorrect={false}
-                        className="flex-1 text-base text-[#071426]"
+                        className="flex-1 text-base text-heading"
                         onBlur={onBlur}
                         onChangeText={onChange}
                         placeholder={authText("confirmPasswordPlaceholder")}
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.placeholder}
                         returnKeyType="done"
                         secureTextEntry={!confirmPasswordVisible}
                         textContentType="newPassword"
@@ -323,9 +324,9 @@ export default function RegisterScreen() {
                         hitSlop={8}
                       >
                         {confirmPasswordVisible ? (
-                          <EyeOff size={22} color="#6b7280" />
+                          <EyeOff size={22} color={colors.icon} />
                         ) : (
-                          <Eye size={22} color="#6b7280" />
+                          <Eye size={22} color={colors.icon} />
                         )}
                       </Pressable>
                     </View>
@@ -359,11 +360,11 @@ export default function RegisterScreen() {
                       <TextInput
                         autoCapitalize="words"
                         autoCorrect={false}
-                        className="text-base text-[#071426]"
+                        className="text-base text-heading"
                         onBlur={onBlur}
                         onChangeText={onChange}
                         placeholder={authText("fullNamePlaceholder")}
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.placeholder}
                         returnKeyType="next"
                         value={value}
                       />
@@ -389,12 +390,12 @@ export default function RegisterScreen() {
                       <TextInput
                         autoCapitalize="none"
                         autoCorrect={false}
-                        className="text-base text-[#071426]"
+                        className="text-base text-heading"
                         keyboardType="phone-pad"
                         onBlur={onBlur}
                         onChangeText={onChange}
                         placeholder={authText("phonePlaceholder")}
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={colors.placeholder}
                         returnKeyType="next"
                         textContentType="telephoneNumber"
                         value={value ?? ""}
@@ -416,13 +417,13 @@ export default function RegisterScreen() {
                       onPress={() => setValue("role", r.value, { shouldValidate: true })}
                       className={`flex-1 items-center rounded-2xl border-2 py-4 ${
                         selectedRole === r.value
-                          ? "border-[#2588EB] bg-blue-50"
+                          ? "border-primary bg-primary-light"
                           : "border-gray-200 bg-white"
                       }`}
                     >
                       <Text
                         className={`text-sm font-semibold ${
-                          selectedRole === r.value ? "text-[#2588EB]" : "text-gray-600"
+                          selectedRole === r.value ? "text-primary" : "text-gray-600"
                         }`}
                       >
                         {authText(r.labelKey)}
@@ -438,7 +439,7 @@ export default function RegisterScreen() {
               {/* HEW-specific fields */}
               {showHewFields && (
                 <View className="mt-2 gap-5 rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-[#2588EB]">
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-primary">
                     {authText("hewInfo")}
                   </Text>
 
@@ -459,11 +460,11 @@ export default function RegisterScreen() {
                           <TextInput
                             autoCapitalize="characters"
                             autoCorrect={false}
-                            className="text-base text-[#071426]"
+                            className="text-base text-heading"
                             onBlur={onBlur}
                             onChangeText={onChange}
                             placeholder={authText("employeeCodePlaceholder")}
-                            placeholderTextColor="#9ca3af"
+                            placeholderTextColor={colors.placeholder}
                             returnKeyType="next"
                             value={value ?? ""}
                           />
@@ -489,11 +490,11 @@ export default function RegisterScreen() {
                           <TextInput
                             autoCapitalize="words"
                             autoCorrect={false}
-                            className="text-base text-[#071426]"
+                            className="text-base text-heading"
                             onBlur={onBlur}
                             onChangeText={onChange}
                             placeholder={authText("supervisorNamePlaceholder")}
-                            placeholderTextColor="#9ca3af"
+                            placeholderTextColor={colors.placeholder}
                             returnKeyType="done"
                             value={value ?? ""}
                           />
@@ -595,7 +596,7 @@ export default function RegisterScreen() {
           {step < STEPS.length - 1 ? (
             <Pressable
               onPress={handleNext}
-              className="h-14 flex-1 items-center justify-center rounded-full bg-[#2588EB]"
+              className="h-14 flex-1 items-center justify-center rounded-full bg-primary"
             >
               <Text className="text-base font-semibold text-white">{authText("next")}</Text>
             </Pressable>
@@ -603,12 +604,12 @@ export default function RegisterScreen() {
             <Pressable
               onPress={handleSubmit(onSubmit)}
               disabled={register.isPending}
-              className={`h-14 flex-1 items-center justify-center rounded-full bg-[#2588EB] ${
+              className={`h-14 flex-1 items-center justify-center rounded-full bg-primary ${
                 register.isPending ? "opacity-60" : ""
               }`}
             >
               {register.isPending ? (
-                <ActivityIndicator color="#ffffff" size="small" />
+                <ActivityIndicator color={colors.white} size="small" />
               ) : (
                 <Text className="text-base font-semibold text-white">{authText("submit")}</Text>
               )}
