@@ -5,7 +5,8 @@ import axios from "axios";
 
 const AVATAR_BUCKET = "avatars";
 const CHILD_PHOTOS_BUCKET = "child-photos";
-const BUCKETS = [AVATAR_BUCKET, CHILD_PHOTOS_BUCKET] as const;
+const EDUCATIONAL_MEDIA_BUCKET = "educational-media";
+const BUCKETS = [AVATAR_BUCKET, CHILD_PHOTOS_BUCKET, EDUCATIONAL_MEDIA_BUCKET] as const;
 
 function getPublicUrl(bucket: string, filePath: string): string {
   const base = config.supabaseUrl;
@@ -159,6 +160,40 @@ async function deleteChildPhotoByUrl(publicUrl: string): Promise<void> {
       response.status,
     );
   }
+}
+
+export async function uploadEducationalMedia(
+  contentId: string,
+  buffer: globalThis.Buffer,
+  mimeType: string,
+): Promise<string> {
+  const ext = mimeType.split("/")[1] ?? "bin";
+  const filePath = `${contentId}/${Date.now()}.${ext}`;
+  const url = `${config.supabaseUrl}/storage/v1/object/${EDUCATIONAL_MEDIA_BUCKET}/${filePath}`;
+
+  let response;
+  try {
+    response = await axios.put(url, buffer, {
+      headers: {
+        Authorization: `Bearer ${config.supabaseServiceRoleKey}`,
+        "Content-Type": mimeType,
+        "x-upsert": "false",
+      },
+      validateStatus: () => true,
+    });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Educational media upload failed: ${message}`, 500);
+  }
+
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Educational media upload failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
+  }
+
+  return getPublicUrl(EDUCATIONAL_MEDIA_BUCKET, filePath);
 }
 
 export async function uploadChildPhoto(

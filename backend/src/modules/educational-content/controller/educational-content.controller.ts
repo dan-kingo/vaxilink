@@ -5,6 +5,7 @@ import {
   getContentById,
   listContent,
   updateContent,
+  uploadContentMedia,
   deleteContent,
   publishContent,
   unpublishContent,
@@ -14,6 +15,8 @@ import {
   updateContentSchema,
   listContentQuerySchema,
 } from "../schema/educational-content.schema.js";
+import { uploadEducationalMedia } from "../../../services/storage.js";
+import ApiError from "../../../errors/ApiError.js";
 
 export async function createContentController(
   req: Request,
@@ -52,6 +55,31 @@ export async function listContentController(
     const params = listContentQuerySchema.parse(req.query);
     const result = await listContent(params);
     return sendSuccess(res, result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function uploadContentMediaController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const id = req.params.id as string;
+    const mediaType = req.body.mediaType as string | undefined;
+
+    if (!mediaType || !["image", "audio", "video"].includes(mediaType)) {
+      throw new ApiError("mediaType must be 'image', 'audio', or 'video'", 400);
+    }
+
+    if (!req.file) {
+      throw new ApiError("Media file is required", 400);
+    }
+
+    const url = await uploadEducationalMedia(id, req.file.buffer, req.file.mimetype);
+    const content = await uploadContentMedia(id, mediaType as "image" | "audio" | "video", url);
+    return sendSuccess(res, content);
   } catch (err) {
     return next(err);
   }

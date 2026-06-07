@@ -4,7 +4,7 @@ import type { EducationalContent, EducationalContentCreate, EducationalContentUp
 
 const supabase = getSupabaseClient();
 
-const SELECT_FIELDS = "id, title, slug, body, audience, is_published, created_by_profile_id, published_at, created_at, updated_at";
+const SELECT_FIELDS = "id, title, slug, body, category, audience, is_published, media_type, media_url, created_by_profile_id, published_at, created_at, updated_at";
 
 export async function createContent(input: EducationalContentCreate, profileId: string): Promise<EducationalContent> {
   const { data, error } = await supabase
@@ -13,6 +13,7 @@ export async function createContent(input: EducationalContentCreate, profileId: 
       title: input.title,
       slug: input.slug,
       body: input.body,
+      category: input.category ?? null,
       audience: input.audience ?? "all",
       is_published: input.is_published ?? false,
       created_by_profile_id: profileId,
@@ -46,6 +47,8 @@ export async function listContent(params: {
   limit: number;
   audience?: string | undefined;
   is_published?: boolean | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
 }) {
   const page = Math.max(1, params.page);
   const limit = Math.min(100, Math.max(1, params.limit));
@@ -59,6 +62,8 @@ export async function listContent(params: {
 
   if (params.audience) query = query.eq("audience", params.audience);
   if (params.is_published !== undefined) query = query.eq("is_published", params.is_published);
+  if (params.category) query = query.eq("category", params.category);
+  if (params.search) query = query.or(`title.ilike.%${params.search}%,body.ilike.%${params.search}%`);
 
   const { data, count, error } = await query.range(from, to);
 
@@ -73,7 +78,7 @@ export async function listContent(params: {
 
 export async function updateContent(id: string, updates: EducationalContentUpdate): Promise<EducationalContent> {
   const safeFields: (keyof EducationalContentUpdate)[] = [
-    "title", "slug", "body", "audience", "is_published",
+    "title", "slug", "body", "category", "audience", "is_published",
   ];
 
   const payload: Record<string, unknown> = {};
@@ -104,6 +109,22 @@ export async function updateContent(id: string, updates: EducationalContentUpdat
     throw new ApiError(error.message, 400);
   }
 
+  return data as EducationalContent;
+}
+
+export async function uploadContentMedia(
+  id: string,
+  mediaType: "image" | "audio" | "video",
+  mediaUrl: string,
+): Promise<EducationalContent> {
+  const { data, error } = await supabase
+    .from("educational_content")
+    .update({ media_type: mediaType, media_url: mediaUrl })
+    .eq("id", id)
+    .select(SELECT_FIELDS)
+    .single();
+
+  if (error) throw new ApiError(error.message, 400);
   return data as EducationalContent;
 }
 

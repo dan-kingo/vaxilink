@@ -15,8 +15,25 @@ const CSV_MIME_TYPES = [
   "application/vnd.ms-excel",
 ];
 
+const EDU_MEDIA_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/ogg",
+  "audio/aac",
+  "video/mp4",
+  "video/mpeg",
+  "video/webm",
+  "video/quicktime",
+];
+
 const FIVE_MB = 5 * 1024 * 1024;
 const TEN_MB = 10 * 1024 * 1024;
+const FIFTY_MB = 50 * 1024 * 1024;
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
@@ -52,7 +69,25 @@ const csvUpload = multer({
   },
 });
 
+const educationalMediaUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: FIFTY_MB },
+  fileFilter: (_req, file, cb) => {
+    if (EDU_MEDIA_MIME_TYPES.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(
+        new ApiError(
+          "Invalid file type. Allowed: JPEG, PNG, WebP, MP3, WAV, OGG, AAC, MP4, WebM, MOV",
+          400,
+        ),
+      );
+    }
+  },
+});
+
 export const uploadAvatar = imageUpload.single("avatar");
 export const uploadPhoto = imageUpload.single("photo");
 export const uploadCsv = csvUpload.single("file");
+export const uploadEducationalMedia = educationalMediaUpload.single("media");
 export default imageUpload;
