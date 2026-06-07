@@ -176,6 +176,8 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
   const catKey = Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === item.category)?.[0]
   const catColor = (catKey ? CATEGORY_COLORS[catKey] : null) ?? colors.gray[500]
 
+  const showImage = item.media_type === "image" && item.media_url
+
   return (
     <Pressable
       onPress={onPress}
@@ -184,59 +186,69 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
         borderRadius: 14,
         borderWidth: 1,
         borderColor: colors.gray[200],
-        padding: 16,
+        overflow: "hidden",
         marginBottom: 10,
       })}
     >
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-        <View style={{ flex: 1, marginRight: 12 }}>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.gray[800] }} numberOfLines={1}>
-            {item.title}
-          </Text>
-          {item.category && (
+      {showImage && (
+        <Image
+          source={{ uri: item.media_url! }}
+          style={{ width: "100%", height: 160 }}
+          resizeMode="cover"
+        />
+      )}
+
+      <View style={{ padding: 16, paddingTop: showImage ? 12 : 16 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+          <View style={{ flex: 1, marginRight: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: "600", color: colors.gray[800] }} numberOfLines={1}>
+              {item.title}
+            </Text>
+            {item.category && (
+              <View
+                style={{
+                  alignSelf: "flex-start",
+                  borderRadius: 6,
+                  paddingVertical: 2,
+                  paddingHorizontal: 8,
+                  backgroundColor: catColor + "15",
+                  marginTop: 6,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: "600", color: catColor }}>
+                  {t(`education.categories.${catKey ?? ""}`, { defaultValue: item.category })}
+                </Text>
+              </View>
+            )}
+          </View>
+          {item.media_type && (
             <View
               style={{
-                alignSelf: "flex-start",
                 borderRadius: 6,
-                paddingVertical: 2,
+                paddingVertical: 3,
                 paddingHorizontal: 8,
-                backgroundColor: catColor + "15",
-                marginTop: 6,
+                backgroundColor: colors.gray[100],
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 4,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: "600", color: catColor }}>
-                {t(`education.categories.${catKey ?? ""}`, { defaultValue: item.category })}
+              {MEDIA_ICONS[item.media_type] ?? null}
+              <Text style={{ fontSize: 11, fontWeight: "600", color: colors.gray[500], textTransform: "capitalize" }}>
+                {item.media_type}
               </Text>
             </View>
           )}
         </View>
-        {item.media_type && (
-          <View
-            style={{
-              borderRadius: 6,
-              paddingVertical: 3,
-              paddingHorizontal: 8,
-              backgroundColor: colors.gray[100],
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            {MEDIA_ICONS[item.media_type] ?? null}
-            <Text style={{ fontSize: 11, fontWeight: "600", color: colors.gray[500], textTransform: "capitalize" }}>
-              {item.media_type}
-            </Text>
-          </View>
-        )}
+
+        <Text style={{ fontSize: 13, color: colors.gray[600], lineHeight: 18 }}>
+          {truncated}
+        </Text>
+
+        <Text style={{ fontSize: 11, color: colors.gray[400], marginTop: 8 }}>
+          {new Date(item.created_at).toLocaleDateString()}
+        </Text>
       </View>
-
-      <Text style={{ fontSize: 13, color: colors.gray[600], lineHeight: 18 }}>
-        {truncated}
-      </Text>
-
-      <Text style={{ fontSize: 11, color: colors.gray[400], marginTop: 8 }}>
-        {new Date(item.created_at).toLocaleDateString()}
-      </Text>
     </Pressable>
   )
 }
