@@ -5,11 +5,70 @@ import { router } from "expo-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft, CreditCard, Baby, Syringe, CalendarClock, PieChart, ChevronRight } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { Shimmer } from "@/components/Shimmer"
 import { getMyChildren } from "@/api/children"
 import { getImmunizationCard } from "@/api/immunizationCards"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
 import type { ImmunizationCardData } from "@/api/immunizationCards"
+
+function ChildCardShimmer() {
+  return (
+    <View
+      style={{
+        backgroundColor: "#ffffff",
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: colors.gray[200],
+        overflow: "hidden",
+        marginBottom: 12,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", padding: 16 }}>
+        <Shimmer width={40} height={40} borderRadius={20} style={{ marginRight: 12 }} />
+        <View style={{ flex: 1, gap: 6 }}>
+          <Shimmer width="50%" height={15} borderRadius={999} />
+          <Shimmer width="30%" height={12} borderRadius={999} />
+        </View>
+      </View>
+    </View>
+  )
+}
+
+function ExpandedCardShimmer() {
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              backgroundColor: colors.gray[50],
+              borderRadius: 10,
+              paddingVertical: 10,
+              paddingHorizontal: 12,
+            }}
+          >
+            <Shimmer width={16} height={16} borderRadius={8} />
+            <View style={{ gap: 4 }}>
+              <Shimmer width={48} height={10} borderRadius={999} />
+              <Shimmer width={32} height={14} borderRadius={999} />
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={{ gap: 6 }}>
+        <Shimmer width="40%" height={13} borderRadius={999} />
+        <Shimmer width="100%" height={13} borderRadius={999} />
+        <Shimmer width="100%" height={13} borderRadius={999} />
+        <Shimmer width="60%" height={13} borderRadius={999} />
+      </View>
+    </View>
+  )
+}
 
 function ChildCard({ child }: { child: { id: string; first_name: string; last_name: string | null; date_of_birth: string } }) {
   const { t } = useTranslation()
@@ -81,7 +140,7 @@ function ChildCard({ child }: { child: { id: string; first_name: string; last_na
       {expanded && (
         <View style={{ borderTopWidth: 1, borderTopColor: colors.gray[100], padding: 16 }}>
           {cardQuery.isLoading ? (
-            <ActivityIndicator size="small" color={colors.primary} />
+            <ExpandedCardShimmer />
           ) : cardQuery.error ? (
             <Text style={{ fontSize: 13, color: colors.danger }}>{t("common.somethingWentWrong")}</Text>
           ) : cardQuery.data ? (
@@ -235,9 +294,11 @@ export default function DigitalCardsScreen() {
       </View>
 
       {childrenQuery.isLoading ? (
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <ChildCardShimmer key={i} />
+          ))}
+        </ScrollView>
       ) : childrenQuery.error || !childrenQuery.data || childrenQuery.data.length === 0 ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 }}>
           <CreditCard size={48} color={colors.gray[300]} />
