@@ -1,6 +1,7 @@
 import { useQueries } from "@tanstack/react-query"
 import { getRegions, getZones, getWoredas, getKebeles } from "@/api/locations"
 import { useAuthStore } from "@/store/authStore"
+import type { PaginatedData } from "@/types/api"
 
 type LocationNames = {
   regionName: string
@@ -39,7 +40,10 @@ export function useLocationNames(): {
         queryKey: ["woredas", profile?.zone_id],
         queryFn: async () => {
           const res = await getWoredas(profile!.zone_id)
-          if (res.data.success) return res.data.data
+          if (res.data.success) {
+            const paginated = res.data.data as unknown as PaginatedData<{ id: string; name: string }>
+            return paginated.data ?? []
+          }
           throw new Error("Failed to load woredas")
         },
         enabled: !!profile?.zone_id && !!profile?.woreda_id,
@@ -48,7 +52,10 @@ export function useLocationNames(): {
         queryKey: ["kebeles", profile?.woreda_id],
         queryFn: async () => {
           const res = await getKebeles(profile!.woreda_id)
-          if (res.data.success) return res.data.data
+          if (res.data.success) {
+            const paginated = res.data.data as unknown as PaginatedData<{ id: string; name: string }>
+            return paginated.data ?? []
+          }
           throw new Error("Failed to load kebeles")
         },
         enabled: !!profile?.woreda_id && !!profile?.kebele_id,
