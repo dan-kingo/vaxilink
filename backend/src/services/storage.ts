@@ -1,6 +1,7 @@
 import { getSupabaseClient } from "../database/index.js";
 import config from "../config/index.js";
 import ApiError from "../errors/ApiError.js";
+import axios from "axios";
 
 const AVATAR_BUCKET = "avatars";
 const CHILD_PHOTOS_BUCKET = "child-photos";
@@ -67,36 +68,57 @@ export async function uploadAvatar(
 ): Promise<string> {
   const ext = mimeType.split("/")[1] ?? "jpg";
   const filePath = `${profileId}/${Date.now()}.${ext}`;
+  const url = `${config.supabaseUrl}/storage/v1/object/${AVATAR_BUCKET}/${filePath}`;
 
-  const supabase = getSupabaseClient();
-
-  const { error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .upload(filePath, buffer, {
-      contentType: mimeType,
-      upsert: false,
+  let response;
+  try {
+    response = await axios.put(url, buffer, {
+      headers: {
+        Authorization: `Bearer ${config.supabaseServiceRoleKey}`,
+        "Content-Type": mimeType,
+        "x-upsert": "false",
+      },
+      validateStatus: () => true,
     });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Avatar upload failed: ${message}`, 500);
+  }
 
-  if (error) {
-    throw new ApiError(`Avatar upload failed: ${error.message}`, 500);
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Avatar upload failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
   }
 
   return getPublicUrl(AVATAR_BUCKET, filePath);
 }
 
 export async function deleteAvatar(publicUrl: string): Promise<void> {
-  const supabase = getSupabaseClient();
   const base = config.supabaseUrl;
   const prefix = `${base}/storage/v1/object/public/${AVATAR_BUCKET}/`;
   if (!publicUrl.startsWith(prefix)) return;
 
   const filePath = publicUrl.slice(prefix.length);
-  const { error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .remove([filePath]);
+  const url = `${config.supabaseUrl}/storage/v1/object/${AVATAR_BUCKET}/${filePath}`;
 
-  if (error) {
-    throw new ApiError(`Avatar deletion failed: ${error.message}`, 500);
+  let response;
+  try {
+    response = await axios.delete(url, {
+      headers: { Authorization: `Bearer ${config.supabaseServiceRoleKey}` },
+      validateStatus: () => true,
+    });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Avatar deletion failed: ${message}`, 500);
+  }
+
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Avatar deletion failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
   }
 }
 
@@ -113,18 +135,29 @@ export async function updateAvatar(
 }
 
 async function deleteChildPhotoByUrl(publicUrl: string): Promise<void> {
-  const supabase = getSupabaseClient();
   const base = config.supabaseUrl;
   const prefix = `${base}/storage/v1/object/public/${CHILD_PHOTOS_BUCKET}/`;
   if (!publicUrl.startsWith(prefix)) return;
 
   const filePath = publicUrl.slice(prefix.length);
-  const { error } = await supabase.storage
-    .from(CHILD_PHOTOS_BUCKET)
-    .remove([filePath]);
+  const url = `${config.supabaseUrl}/storage/v1/object/${CHILD_PHOTOS_BUCKET}/${filePath}`;
 
-  if (error) {
-    throw new ApiError(`Child photo deletion failed: ${error.message}`, 500);
+  let response;
+  try {
+    response = await axios.delete(url, {
+      headers: { Authorization: `Bearer ${config.supabaseServiceRoleKey}` },
+      validateStatus: () => true,
+    });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Child photo deletion failed: ${message}`, 500);
+  }
+
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Child photo deletion failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
   }
 }
 
@@ -140,18 +173,28 @@ export async function uploadChildPhoto(
 
   const ext = mimeType.split("/")[1] ?? "jpg";
   const filePath = `${childId}/${Date.now()}.${ext}`;
+  const url = `${config.supabaseUrl}/storage/v1/object/${CHILD_PHOTOS_BUCKET}/${filePath}`;
 
-  const supabase = getSupabaseClient();
-
-  const { error } = await supabase.storage
-    .from(CHILD_PHOTOS_BUCKET)
-    .upload(filePath, buffer, {
-      contentType: mimeType,
-      upsert: false,
+  let response;
+  try {
+    response = await axios.put(url, buffer, {
+      headers: {
+        Authorization: `Bearer ${config.supabaseServiceRoleKey}`,
+        "Content-Type": mimeType,
+        "x-upsert": "false",
+      },
+      validateStatus: () => true,
     });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Child photo upload failed: ${message}`, 500);
+  }
 
-  if (error) {
-    throw new ApiError(`Child photo upload failed: ${error.message}`, 500);
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Child photo upload failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
   }
 
   return getPublicUrl(CHILD_PHOTOS_BUCKET, filePath);
