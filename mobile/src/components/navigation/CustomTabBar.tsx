@@ -8,7 +8,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
   const insets = useSafeAreaInsets()
 
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 24) }]}>
       <View style={styles.tabBar}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key]
@@ -76,25 +76,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "transparent",
-    paddingHorizontal: 20,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: -6,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 16,
   },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: colors.white,
-    borderRadius: 30,
     height: 70,
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    paddingBottom: 8,
   },
   tabItem: {
     flex: 1,
@@ -104,30 +104,29 @@ const styles = StyleSheet.create({
   iconContainer: {
     alignItems: "center",
     justifyContent: "center",
-    height: 50,
+    height: 36,
     width: 50,
   },
   iconContainerActive: {
-    transform: [{ translateY: -15 }],
-    marginBottom: -15, // To keep the layout balanced
+    transform: [{ translateY: -24 }],
   },
   activeBackground: {
     position: "absolute",
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: colors.primary,
     shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 6,
     borderWidth: 4,
     borderColor: colors.surface,
   },
   tabLabel: {
     fontSize: 11,
     fontWeight: "600",
-    marginTop: 2,
+    marginTop: -2,
   },
 })
