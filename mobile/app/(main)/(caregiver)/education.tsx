@@ -1,28 +1,30 @@
 import { useState, useCallback, useRef } from "react"
-import { View, Text, Pressable, FlatList, Image, TextInput, Modal, ScrollView } from "react-native"
-import { router } from "expo-router"
+import { View, Text, Pressable, FlatList, Image, TextInput, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native"
+import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft, ImageIcon, Headphones, Video, XCircle, BookOpen, Search } from "lucide-react-native"
+import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { Shimmer } from "@/components/Shimmer"
 import { listEducationalContent, getEducationalContentById } from "@/api/education"
 import type { EducationalContent } from "@/api/education"
 import { colors } from "@/constants/theme"
 
-const CATEGORIES = [
-  "Vaccines",
-  "Child Health",
-  "Nutrition",
-  "Myth Busting",
-  "Parenting",
-]
+const CATEGORY_KEYS = ["vaccines", "childHealth", "nutrition", "mythBusting", "parenting"] as const
+
+const CATEGORY_DISPLAY: Record<string, string> = {
+  vaccines: "Vaccines",
+  childHealth: "Child Health",
+  nutrition: "Nutrition",
+  mythBusting: "Myth Busting",
+  parenting: "Parenting",
+}
 
 const CATEGORY_COLORS: Record<string, string> = {
-  Vaccines: "#2563eb",
-  "Child Health": "#059669",
-  Nutrition: "#d97706",
-  "Myth Busting": "#7c3aed",
-  Parenting: "#0891b2",
+  vaccines: "#2563eb",
+  childHealth: "#059669",
+  nutrition: "#d97706",
+  mythBusting: "#7c3aed",
+  parenting: "#0891b2",
 }
 
 const MEDIA_ICONS: Record<string, React.ReactNode> = {
@@ -56,9 +58,123 @@ function ContentCardShimmer() {
   )
 }
 
+function EducationHeader({
+  selectedCategory,
+  searchQuery,
+  onSearchChange,
+  onCategoryToggle,
+  onClearSearch,
+}: {
+  selectedCategory: string | null
+  searchQuery: string
+  onSearchChange: (text: string) => void
+  onCategoryToggle: (key: string) => void
+  onClearSearch: () => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <View>
+      <View
+        style={{
+          backgroundColor: colors.primary,
+          borderRadius: 16,
+          padding: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 14,
+        }}
+      >
+        <Image
+          source={require("../../../assets/svgs/health education child.png")}
+          style={{ width: 80, height: 80, borderRadius: 12 }}
+          resizeMode="contain"
+        />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 22, fontWeight: "700", color: "#ffffff" }}>
+            {t("education.title")}
+          </Text>
+          <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
+            {t("education.subtitle")}
+          </Text>
+        </View>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: "#ffffff",
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: colors.gray[200],
+          paddingHorizontal: 14,
+          marginTop: 16,
+          marginBottom: 12,
+        }}
+      >
+        <Search size={18} color={colors.gray[400]} />
+        <TextInput
+          value={searchQuery}
+          onChangeText={onSearchChange}
+          placeholder={t("education.searchPlaceholder")}
+          placeholderTextColor={colors.gray[400]}
+          style={{
+            flex: 1,
+            fontSize: 15,
+            color: colors.gray[800],
+            paddingVertical: 12,
+            paddingHorizontal: 10,
+          }}
+        />
+        {searchQuery.length > 0 && (
+          <Pressable onPress={onClearSearch}>
+            <XCircle size={18} color={colors.gray[400]} />
+          </Pressable>
+        )}
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {CATEGORY_KEYS.map((key) => {
+            const isActive = selectedCategory === key
+            const catColor = CATEGORY_COLORS[key] ?? colors.gray[500]
+            return (
+              <Pressable
+                key={key}
+                onPress={() => onCategoryToggle(key)}
+                style={{
+                  paddingVertical: 7,
+                  paddingHorizontal: 14,
+                  borderRadius: 20,
+                  backgroundColor: isActive ? catColor : "#ffffff",
+                  borderWidth: 1,
+                  borderColor: isActive ? catColor : colors.gray[200],
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: "600",
+                    color: isActive ? "#ffffff" : catColor,
+                  }}
+                >
+                  {t(`education.categories.${key}`)}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+      </ScrollView>
+    </View>
+  )
+}
+
 function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () => void }) {
+  const { t } = useTranslation()
   const truncated = item.body.length > 120 ? item.body.slice(0, 120) + "..." : item.body
-  const catColor = CATEGORY_COLORS[item.category ?? ""] ?? colors.gray[500]
+  const catKey = Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === item.category)?.[0]
+  const catColor = (catKey ? CATEGORY_COLORS[catKey] : null) ?? colors.gray[500]
 
   return (
     <Pressable
@@ -89,7 +205,7 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
               }}
             >
               <Text style={{ fontSize: 11, fontWeight: "600", color: catColor }}>
-                {item.category}
+                {t(`education.categories.${catKey ?? ""}`, { defaultValue: item.category })}
               </Text>
             </View>
           )}
@@ -126,12 +242,14 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
 }
 
 export default function EducationScreen() {
+  const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [headerHeight, setHeaderHeight] = useState(0)
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchQuery(text)
@@ -146,7 +264,7 @@ export default function EducationScreen() {
     queryKey: ["educational-content", page, selectedCategory, debouncedSearch],
     queryFn: async () => {
       const params: Record<string, string | number> = { page, limit: 20, audience: "caregiver" }
-      if (selectedCategory) params.category = selectedCategory
+      if (selectedCategory) params.category = CATEGORY_DISPLAY[selectedCategory]
       if (debouncedSearch) params.search = debouncedSearch
       const res = await listEducationalContent(params)
       return res.data.data
@@ -172,204 +290,110 @@ export default function EducationScreen() {
     if (page > 1) setPage((p) => p - 1)
   }, [page])
 
-  const toggleCategory = useCallback((cat: string) => {
-    setSelectedCategory((prev) => (prev === cat ? null : cat))
+  const toggleCategory = useCallback((key: string) => {
+    setSelectedCategory((prev) => (prev === key ? null : key))
     setPage(1)
   }, [])
 
-  const renderHeader = () => (
-    <View>
-      {/* Blue Banner */}
-      <View
-        style={{
-          backgroundColor: colors.primary,
-          borderRadius: 16,
-          padding: 16,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 14,
-        }}
-      >
-        <Image
-          source={require("../../../assets/svgs/health education child.png")}
-          style={{ width: 80, height: 80, borderRadius: 12 }}
-          resizeMode="contain"
-        />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 22, fontWeight: "700", color: "#ffffff" }}>
-            Health Education
-          </Text>
-          <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
-            Learn about vaccines, child care, nutrition and more
-          </Text>
-        </View>
-      </View>
-
-      {/* Search Bar */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          backgroundColor: "#ffffff",
-          borderRadius: 12,
-          borderWidth: 1,
-          borderColor: colors.gray[200],
-          paddingHorizontal: 14,
-          marginTop: 16,
-          marginBottom: 12,
-        }}
-      >
-        <Search size={18} color={colors.gray[400]} />
-        <TextInput
-          value={searchQuery}
-          onChangeText={handleSearchChange}
-          placeholder="Search educational content..."
-          placeholderTextColor={colors.gray[400]}
-          style={{
-            flex: 1,
-            fontSize: 15,
-            color: colors.gray[800],
-            paddingVertical: 12,
-            paddingHorizontal: 10,
-          }}
-        />
-        {searchQuery.length > 0 && (
-          <Pressable onPress={() => { setSearchQuery(""); setDebouncedSearch(""); setPage(1) }}>
-            <XCircle size={18} color={colors.gray[400]} />
-          </Pressable>
-        )}
-      </View>
-
-      {/* Category Chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat
-            const catColor = CATEGORY_COLORS[cat] ?? colors.gray[500]
-            return (
-              <Pressable
-                key={cat}
-                onPress={() => toggleCategory(cat)}
-                style={{
-                  paddingVertical: 7,
-                  paddingHorizontal: 14,
-                  borderRadius: 20,
-                  backgroundColor: isActive ? catColor : "#ffffff",
-                  borderWidth: 1,
-                  borderColor: isActive ? catColor : colors.gray[200],
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: "600",
-                    color: isActive ? "#ffffff" : catColor,
-                  }}
-                >
-                  {cat}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </View>
-      </ScrollView>
-    </View>
-  )
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery("")
+    setDebouncedSearch("")
+    setPage(1)
+  }, [])
 
   return (
     <ScreenWrapper>
-      {/* Header */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.gray[100],
-        }}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: pressed ? colors.gray[100] : "transparent",
-          })}
-        >
-          <ArrowLeft size={22} color={colors.gray[700]} />
-        </Pressable>
-        <Text
-          style={{
-            flex: 1,
-            fontSize: 17,
-            fontWeight: "700",
-            color: colors.heading,
-            marginLeft: 8,
-          }}
-        >
-          Education
-        </Text>
-      </View>
-
-      {isLoading ? (
-        <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
-          {renderHeader()}
-          {Array.from({ length: 5 }).map((_, i) => (
-            <ContentCardShimmer key={i} />
-          ))}
-        </View>
-      ) : error || !data?.data || data.data.length === 0 ? (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, flexGrow: 1 }}>
-          {renderHeader()}
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 40 }}>
-            <BookOpen size={48} color={colors.gray[300]} />
-            <Text style={{ fontSize: 15, color: colors.gray[500], marginTop: 12, textAlign: "center" }}>
-              No educational content available yet.
-            </Text>
-          </View>
-        </ScrollView>
-      ) : (
-        <FlatList
-          data={data.data}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}
-          renderItem={({ item }) => (
-            <ContentCard
-              item={item}
-              onPress={() => setDetailId(item.id)}
+        {isLoading ? (
+          <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
+            <EducationHeader
+              selectedCategory={selectedCategory}
+              searchQuery={searchQuery}
+              onSearchChange={handleSearchChange}
+              onCategoryToggle={toggleCategory}
+              onClearSearch={handleClearSearch}
             />
-          )}
-          ListHeaderComponent={renderHeader}
-          refreshing={isFetching}
-          onRefresh={() => refetch()}
-          ListFooterComponent={
-            data.total > data.limit ? (
-              <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 16, paddingVertical: 16 }}>
-                <Pressable
-                  onPress={handlePrevPage}
-                  disabled={page <= 1}
-                  style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page <= 1 ? colors.gray[200] : colors.primary }}
-                >
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: page <= 1 ? colors.gray[500] : "#ffffff" }}>Previous</Text>
-                </Pressable>
-                <Text style={{ fontSize: 14, color: colors.gray[600] }}>{page} / {Math.ceil(data.total / data.limit)}</Text>
-                <Pressable
-                  onPress={handleNextPage}
-                  disabled={page >= Math.ceil(data.total / data.limit)}
-                  style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page >= Math.ceil(data.total / data.limit) ? colors.gray[200] : colors.primary }}
-                >
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: page >= Math.ceil(data.total / data.limit) ? colors.gray[500] : "#ffffff" }}>Next</Text>
-                </Pressable>
-              </View>
-            ) : null
-          }
-        />
-      )}
+            {Array.from({ length: 5 }).map((_, i) => (
+              <ContentCardShimmer key={i} />
+            ))}
+          </View>
+        ) : error || !data?.data || data.data.length === 0 ? (
+          <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 24 }}>
+            <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
+              <EducationHeader
+                selectedCategory={selectedCategory}
+                searchQuery={searchQuery}
+                onSearchChange={handleSearchChange}
+                onCategoryToggle={toggleCategory}
+                onClearSearch={handleClearSearch}
+              />
+            </View>
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 20,
+                paddingBottom: headerHeight,
+              }}
+            >
+              <BookOpen size={48} color={colors.gray[300]} />
+              <Text style={{ fontSize: 15, color: colors.gray[500], marginTop: 12, textAlign: "center" }}>
+                {t("education.empty")}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <FlatList
+            data={data.data}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <ContentCard
+                item={item}
+                onPress={() => setDetailId(item.id)}
+              />
+            )}
+            ListHeaderComponent={
+              <EducationHeader
+                selectedCategory={selectedCategory}
+                searchQuery={searchQuery}
+                onSearchChange={handleSearchChange}
+                onCategoryToggle={toggleCategory}
+                onClearSearch={handleClearSearch}
+              />
+            }
+            refreshing={isFetching}
+            onRefresh={() => refetch()}
+            ListFooterComponent={
+              data.total > data.limit ? (
+                <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 16, paddingVertical: 16 }}>
+                  <Pressable
+                    onPress={handlePrevPage}
+                    disabled={page <= 1}
+                    style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page <= 1 ? colors.gray[200] : colors.primary }}
+                  >
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: page <= 1 ? colors.gray[500] : "#ffffff" }}>{t("education.previous")}</Text>
+                  </Pressable>
+                  <Text style={{ fontSize: 14, color: colors.gray[600] }}>{page} / {Math.ceil(data.total / data.limit)}</Text>
+                  <Pressable
+                    onPress={handleNextPage}
+                    disabled={page >= Math.ceil(data.total / data.limit)}
+                    style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page >= Math.ceil(data.total / data.limit) ? colors.gray[200] : colors.primary }}
+                  >
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: page >= Math.ceil(data.total / data.limit) ? colors.gray[500] : "#ffffff" }}>{t("education.next")}</Text>
+                  </Pressable>
+                </View>
+              ) : null
+            }
+          />
+        )}
+      </KeyboardAvoidingView>
 
       {/* Detail Modal */}
       <Modal visible={!!detailId} transparent animationType="slide" onRequestClose={() => setDetailId(null)}>
@@ -404,12 +428,12 @@ export default function EducationScreen() {
                           borderRadius: 6,
                           paddingVertical: 3,
                           paddingHorizontal: 10,
-                          backgroundColor: (CATEGORY_COLORS[detailItem.category] ?? colors.gray[500]) + "15",
+                          backgroundColor: (CATEGORY_COLORS[Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === detailItem.category)?.[0] ?? ""] ?? colors.gray[500]) + "15",
                           marginTop: 8,
                         }}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: "600", color: CATEGORY_COLORS[detailItem.category] ?? colors.gray[500] }}>
-                          {detailItem.category}
+                        <Text style={{ fontSize: 12, fontWeight: "600", color: CATEGORY_COLORS[Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === detailItem.category)?.[0] ?? ""] ?? colors.gray[500] }}>
+                          {t(`education.categories.${Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === detailItem.category)?.[0] ?? ""}`, { defaultValue: detailItem.category })}
                         </Text>
                       </View>
                     )}
@@ -446,7 +470,7 @@ export default function EducationScreen() {
                             <Video size={40} color="#ffffff" />
                           )}
                           <Text style={{ fontSize: 13, color: "#9CA3AF", textTransform: "capitalize" }}>
-                            {detailItem.media_type} — tap to open
+                            {detailItem.media_type} — {t("education.tapToOpen")}
                           </Text>
                         </View>
                       )}
@@ -468,7 +492,7 @@ export default function EducationScreen() {
                   </View>
 
                   <Text style={{ fontSize: 12, color: colors.gray[400], marginTop: 16 }}>
-                    Published: {detailItem.published_at ? new Date(detailItem.published_at).toLocaleDateString() : "Draft"}
+                    {t("education.published")}: {detailItem.published_at ? new Date(detailItem.published_at).toLocaleDateString() : t("education.draft")}
                   </Text>
                 </ScrollView>
               </>
