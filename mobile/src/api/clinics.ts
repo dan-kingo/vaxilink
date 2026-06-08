@@ -24,6 +24,10 @@ export function getNearbyClinics(params: {
   return client.get<ApiResponse<any[]>>("/clinics/nearby", { params: query });
 }
 
+export function getClinic(id: string, params?: { lat?: number; lon?: number }) {
+  return client.get<ApiResponse<any>>(`/clinics/${id}`, { params });
+}
+
 export function listClinics(params: {
   page?: number;
   limit?: number;

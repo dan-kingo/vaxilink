@@ -1,9 +1,10 @@
-import { Stack } from "expo-router"
+import { Stack } from "expo-router";
 
 export default function SharedLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="find-clinics" />
+      <Stack.Screen name="clinic-details" />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="digital-cards" />
       <Stack.Screen name="feedback-history" />
@@ -16,5 +17,5 @@ export default function SharedLayout() {
       <Stack.Screen name="help-center" />
       <Stack.Screen name="change-password" />
     </Stack>
-  )
+  );
 }
