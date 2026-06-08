@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
-import { NotificationBell } from "@/components/NotificationBell"
+import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { listEducationalContent, getEducationalContentById } from "@/api/education"
 import type { EducationalContent } from "@/api/education"
@@ -324,8 +324,8 @@ export default function EducationScreen() {
   )
 
   return (
-    <ScreenWrapper>
-      <NotificationBell />
+    <ScreenWrapper withSafeArea={false}>
+      <CaregiverHeader />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}

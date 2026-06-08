@@ -21,6 +21,7 @@ import {
   KeyRound,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
@@ -115,7 +116,8 @@ export default function ProfileScreen() {
   ]
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper withSafeArea={false}>
+      <CaregiverHeader />
       {/* ── Fixed Profile Card ── */}
       <View
         style={{
