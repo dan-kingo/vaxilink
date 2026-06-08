@@ -1,0 +1,1469 @@
+[
+  {
+    "name": "Adawa higher clinic",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Clinic",
+    "latitude": 9.038733,
+    "longitude": 38.755367
+  },
+  {
+    "name": "Addis ketema",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Addis Ketema",
+    "facility_type": "Health Center",
+    "latitude": 9.035833,
+    "longitude": 38.720883
+  },
+  {
+    "name": "Akaki HC",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "Akaki Kality",
+    "facility_type": "Health Center",
+    "latitude": 8.873683,
+    "longitude": 38.787117
+  },
+  {
+    "name": "Alet specialized hospital",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": "kolfe keraniyo",
+    "facility_type": "Hospital",
+    "latitude": 8.985217,
+    "longitude": 38.70675
+  },
+  {
+    "name": "Amanuel specialized hospital",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Addis Ketema",
+    "facility_type": "Hospital",
+    "latitude": 9.024217,
+    "longitude": 38.720667
+  },
+  {
+    "name": "Arada HC",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Health Center",
+    "latitude": 9.035267,
+    "longitude": 38.75175
+  },
+  {
+    "name": "Asegedech mch  hospital",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Hospital",
+    "latitude": 9.019417,
+    "longitude": 38.792717
+  },
+  {
+    "name": "Awolia HC",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": "kolfe keraniyo",
+    "facility_type": "Health Center",
+    "latitude": 9.055067,
+    "longitude": 38.7058
+  },
+  {
+    "name": "Balcha hospital",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Hospital",
+    "latitude": 9.007183,
+    "longitude": 38.736
+  },
+  {
+    "name": "Beletshachew HC",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Health Center",
+    "latitude": 9.008967,
+    "longitude": 38.7365
+  },
+  {
+    "name": "Bethzatha hospital",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Hospital",
+    "latitude": 9.00755,
+    "longitude": 38.753067
+  },
+  {
+    "name": "Betsegaw hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 9.002683,
+    "longitude": 38.773033
+  },
+  {
+    "name": "Bgm mch hospital",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Hospital",
+    "latitude": 9.007833,
+    "longitude": 38.770833
+  },
+  {
+    "name": "Black lion specialized hospital",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Addis Ketema",
+    "facility_type": "Hospital",
+    "latitude": 9.019217,
+    "longitude": 38.742533
+  },
+  {
+    "name": "Bole 17/20 HC",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Health Center",
+    "latitude": 8.985683,
+    "longitude": 38.775183
+  },
+  {
+    "name": "Bole HC",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Health Center",
+    "latitude": 9.003017,
+    "longitude": 38.7869
+  },
+  {
+    "name": "Brass mateinity & chiled health hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 8.987433,
+    "longitude": 38.789433
+  },
+  {
+    "name": "Dagmawi menilik referal hospital",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Hospital",
+    "latitude": 9.036217,
+    "longitude": 38.7717
+  },
+  {
+    "name": "Din berwa mch",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Hospital",
+    "latitude": 9.01875,
+    "longitude": 38.787767
+  },
+  {
+    "name": "Dr nigatu speciale clinic",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Clinic",
+    "latitude": 9.0355,
+    "longitude": 38.743233
+  },
+  {
+    "name": "Entoto no 1 HC",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Health Center",
+    "latitude": 9.040767,
+    "longitude": 38.793333
+  },
+  {
+    "name": "Ethio-korea hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 8.992983,
+    "longitude": 38.804633
+  },
+  {
+    "name": "Firimetodist HC",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "Gulele",
+    "facility_type": "Health Center",
+    "latitude": 9.054533,
+    "longitude": 38.756667
+  },
+  {
+    "name": "Gandhi memorial hospital",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Hospital",
+    "latitude": 9.0092,
+    "longitude": 38.7533
+  },
+  {
+    "name": "Gulele HC",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Health Center",
+    "latitude": 9.066,
+    "longitude": 38.73845
+  },
+  {
+    "name": "Harer higer clinic",
+    "region": "Addis Ababa",
+    "zone": "Nifas silk Lafto",
+    "woreda": "Nifas silk Lafto",
+    "facility_type": "Health Center",
+    "latitude": 8.996833,
+    "longitude": 38.7362
+  },
+  {
+    "name": "Hayat privat hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 8.990133,
+    "longitude": 38.790483
+  },
+  {
+    "name": "Kality HC",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "Akaki Kality",
+    "facility_type": "Health Center",
+    "latitude": 8.911,
+    "longitude": 38.772
+  },
+  {
+    "name": "Katederal HC",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Health Center",
+    "latitude": 9.024817,
+    "longitude": 38.743317
+  },
+  {
+    "name": "Kazanchis HC",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 9.00805,
+    "longitude": 38.770083
+  },
+  {
+    "name": "Kebele 18 HC",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Health Center",
+    "latitude": 9.023267,
+    "longitude": 38.735883
+  },
+  {
+    "name": "Kebena HC",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Health Center",
+    "latitude": 9.025733,
+    "longitude": 38.772567
+  },
+  {
+    "name": "Kibre higher clinic",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Clinic",
+    "latitude": 9.021667,
+    "longitude": 38.754283
+  },
+  {
+    "name": "Kirkos HC",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 9.016333,
+    "longitude": 38.742217
+  },
+  {
+    "name": "Kolfe HC",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": "kolfe keraniyo",
+    "facility_type": "Health Center",
+    "latitude": 9.0402,
+    "longitude": 38.70675
+  },
+  {
+    "name": "Kolfe higher clinic",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": "kolfe keraniyo",
+    "facility_type": "Clinic",
+    "latitude": 9.0365,
+    "longitude": 38.709267
+  },
+  {
+    "name": "Kotebe HC",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Yeka",
+    "facility_type": "Health Center",
+    "latitude": 9.025133,
+    "longitude": 38.824433
+  },
+  {
+    "name": "Kt gebrel HC",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 9.003417,
+    "longitude": 38.75555
+  },
+  {
+    "name": "Ledeta HC",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Health Center",
+    "latitude": 9.0032,
+    "longitude": 38.742167
+  },
+  {
+    "name": "Magenagna higher clinic",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Clinic",
+    "latitude": 9.008833,
+    "longitude": 38.7897
+  },
+  {
+    "name": "Marie stopes clinic meshalokia branch",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 8.990767,
+    "longitude": 38.75515
+  },
+  {
+    "name": "Megbare senay HC",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Health Center",
+    "latitude": 9.021233,
+    "longitude": 38.774833
+  },
+  {
+    "name": "Merih hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 8.99065,
+    "longitude": 38.808383
+  },
+  {
+    "name": "Mery stopes arada  worada",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Health Center",
+    "latitude": 9.024883,
+    "longitude": 38.763333
+  },
+  {
+    "name": "Meshualekia HC",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 9.008333,
+    "longitude": 38.75735
+  },
+  {
+    "name": "Nifas silk laffto no 01 HC",
+    "region": "Addis Ababa",
+    "zone": "Nifas silk Lafto",
+    "woreda": "Nifas silk Lafto",
+    "facility_type": "Health Center",
+    "latitude": 8.957967,
+    "longitude": 38.758683
+  },
+  {
+    "name": "Nifas silk lafto no 02 HC",
+    "region": "Addis Ababa",
+    "zone": "Nefas silk lafto",
+    "woreda": "Nifas silk Lafto",
+    "facility_type": "Health Center",
+    "latitude": 8.986267,
+    "longitude": 38.7207
+  },
+  {
+    "name": "Police referal hospital",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Hospital",
+    "latitude": 9.0075,
+    "longitude": 38.73735
+  },
+  {
+    "name": "Ras desta hospital",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Hospital",
+    "latitude": 9.040033,
+    "longitude": 38.739817
+  },
+  {
+    "name": "Selam HC",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "Gulele",
+    "facility_type": "Health Center",
+    "latitude": 9.05255,
+    "longitude": 38.724333
+  },
+  {
+    "name": "Sheromeda HC",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "Gulele",
+    "facility_type": "Health Center",
+    "latitude": 9.053283,
+    "longitude": 38.755167
+  },
+  {
+    "name": "St. gebrel hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 9.00575,
+    "longitude": 38.78685
+  },
+  {
+    "name": "St.geberel hospital",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "Bole",
+    "facility_type": "Hospital",
+    "latitude": 9.008683,
+    "longitude": 38.7433
+  },
+  {
+    "name": "St.paul specialized referal hospital",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "Gulele",
+    "facility_type": "Hospital",
+    "latitude": 9.041983,
+    "longitude": 38.723967
+  },
+  {
+    "name": "St.peter's tb specialized hospital",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Addis Ketema",
+    "facility_type": "Hospital",
+    "latitude": 9.036433,
+    "longitude": 38.7205
+  },
+  {
+    "name": "Tekele hamanot HC",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Health Center",
+    "latitude": 9.023233,
+    "longitude": 38.741467
+  },
+  {
+    "name": "Tesfa higher clinic",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Clinic",
+    "latitude": 9.025383,
+    "longitude": 38.765
+  },
+  {
+    "name": "Universal higher clinic",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Health Center",
+    "latitude": 9.009283,
+    "longitude": 38.753817
+  },
+  {
+    "name": "Woreda 07 HC",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "Addis Ketema",
+    "facility_type": "Health Center",
+    "latitude": 9.035267,
+    "longitude": 38.7203
+  },
+  {
+    "name": "Woreda 24 HC",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "Lideta",
+    "facility_type": "Health Center",
+    "latitude": 8.992383,
+    "longitude": 38.719833
+  },
+  {
+    "name": "Yeka HC",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "Yeka",
+    "facility_type": "Health Center",
+    "latitude": 9.021833,
+    "longitude": 38.789833
+  },
+  {
+    "name": "Yekatit 12 hospital",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "Arada",
+    "facility_type": "Hospital",
+    "latitude": 9.039467,
+    "longitude": 38.756533
+  },
+  {
+    "name": "Zewditu memorial hospital",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "Kirkos",
+    "facility_type": "Hospital",
+    "latitude": 9.0155,
+    "longitude": 38.803167
+  },
+  {
+    "name": "Gelan hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 981378,
+    "longitude": 474268
+  },
+  {
+    "name": "Akaki hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 980383,
+    "longitude": 476687
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 979726,
+    "longitude": 475988
+  },
+  {
+    "name": "Woreda 2hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 978311,
+    "longitude": 478615
+  },
+  {
+    "name": "Kilinto hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "9",
+    "facility_type": "Health Center",
+    "latitude": 982842,
+    "longitude": 480325
+  },
+  {
+    "name": "Woreda 8 hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 982235,
+    "longitude": 476020
+  },
+  {
+    "name": "Saris hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 989806,
+    "longitude": 474022
+  },
+  {
+    "name": "Gulele hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "9",
+    "facility_type": "Health Center",
+    "latitude": 996492,
+    "longitude": 472075
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 998786,
+    "longitude": 471286
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 999648,
+    "longitude": 472548
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 999211,
+    "longitude": 474237
+  },
+  {
+    "name": "Woreda 7 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "7",
+    "facility_type": "Health Center",
+    "latitude": 1001813,
+    "longitude": 472083
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 1001215,
+    "longitude": 472707
+  },
+  {
+    "name": "Woreda1 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 1001966,
+    "longitude": 473621
+  },
+  {
+    "name": "Woreda 6 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 1002215,
+    "longitude": 473099
+  },
+  {
+    "name": "Woreda 8 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 1001674,
+    "longitude": 470998
+  },
+  {
+    "name": "Woreda 10 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 1001674,
+    "longitude": 469086
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 999777,
+    "longitude": 471394
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 999793,
+    "longitude": 474065
+  },
+  {
+    "name": "Woreda 4 hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 1000095,
+    "longitude": 472475
+  },
+  {
+    "name": "Woreda 6 hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 994330,
+    "longitude": 471700
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 993799,
+    "longitude": 472537
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 993291,
+    "longitude": 473759
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 993985,
+    "longitude": 474737
+  },
+  {
+    "name": "Woreda 4 hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 996467,
+    "longitude": 472069
+  },
+  {
+    "name": "Teklehaymanot hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "7",
+    "facility_type": "Health Center",
+    "latitude": 997285,
+    "longitude": 472307
+  },
+  {
+    "name": "Selam hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 996954,
+    "longitude": 471667
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 997007,
+    "longitude": 470516
+  },
+  {
+    "name": "Woreda 1 hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 995525,
+    "longitude": 470451
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 997513,
+    "longitude": 468762
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 991024,
+    "longitude": 469260
+  },
+  {
+    "name": "Woreda 1 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 988870,
+    "longitude": 469747
+  },
+  {
+    "name": "Woreda 7 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "7",
+    "facility_type": "Health Center",
+    "latitude": 990167,
+    "longitude": 472529
+  },
+  {
+    "name": "Woreda 6 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 991507,
+    "longitude": 472426
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 991629,
+    "longitude": 471538
+  },
+  {
+    "name": "Woreda 4 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 992357,
+    "longitude": 471000
+  },
+  {
+    "name": "Woreda 11 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "11",
+    "facility_type": "Health Center",
+    "latitude": 986824,
+    "longitude": 471543
+  },
+  {
+    "name": "Woreda 12 hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas Silk Lafto",
+    "woreda": "12",
+    "facility_type": "Health Center",
+    "latitude": 988933,
+    "longitude": 471977
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 997466,
+    "longitude": 477382
+  },
+  {
+    "name": "Woreda 8 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 997175,
+    "longitude": 476898
+  },
+  {
+    "name": "Woreda 4 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 999334,
+    "longitude": 475215
+  },
+  {
+    "name": "Woreda 7 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "7",
+    "facility_type": "Health Center",
+    "latitude": 997703,
+    "longitude": 476220
+  },
+  {
+    "name": "Woreda 13 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "13",
+    "facility_type": "Health Center",
+    "latitude": 998870,
+    "longitude": 486430
+  },
+  {
+    "name": "Woreda 12(1) hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "12",
+    "facility_type": "Health Center",
+    "latitude": 1000958,
+    "longitude": 485972
+  },
+  {
+    "name": "Woreda 11 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "11",
+    "facility_type": "Health Center",
+    "latitude": 997837,
+    "longitude": 482750
+  },
+  {
+    "name": "Woreda 12(2) hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "12",
+    "facility_type": "Health Center",
+    "latitude": 999127,
+    "longitude": 482819
+  },
+  {
+    "name": "Woreda 10 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 999307,
+    "longitude": 480370
+  },
+  {
+    "name": "Woreda 9 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "9",
+    "facility_type": "Health Center",
+    "latitude": 998056,
+    "longitude": 481163
+  },
+  {
+    "name": "Woreda 1 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 1001417,
+    "longitude": 474922
+  },
+  {
+    "name": "Woreda 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 1001314,
+    "longitude": 475991
+  },
+  {
+    "name": "Woreda 6 hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 997707,
+    "longitude": 475490
+  },
+  {
+    "name": "Woreda 14",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "14",
+    "facility_type": "Health Center",
+    "latitude": 995072,
+    "longitude": 479067
+  },
+  {
+    "name": "Woreda 13",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "13",
+    "facility_type": "Health Center",
+    "latitude": 993541,
+    "longitude": 480381
+  },
+  {
+    "name": "Woreda 9",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "9",
+    "facility_type": "Health Center",
+    "latitude": 994295,
+    "longitude": 481453
+  },
+  {
+    "name": "Woreda 10(1)",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 993853,
+    "longitude": 484623
+  },
+  {
+    "name": "Woreda 10(2)",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 996158,
+    "longitude": 486967
+  },
+  {
+    "name": "Woreda 10(3)",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 993997,
+    "longitude": 488122
+  },
+  {
+    "name": "Woreda 8",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 995987,
+    "longitude": 481948
+  },
+  {
+    "name": "Woreda 12",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": "12",
+    "facility_type": "Health Center",
+    "latitude": 989500,
+    "longitude": 475991
+  },
+  {
+    "name": "Woreda 10",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "10",
+    "facility_type": "Health Center",
+    "latitude": 1000065,
+    "longitude": 468808
+  },
+  {
+    "name": "Woreda 5",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 999812,
+    "longitude": 469292
+  },
+  {
+    "name": "Woreda 6",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 999604,
+    "longitude": 470601
+  },
+  {
+    "name": "Woreda 7",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "7",
+    "facility_type": "Health Center",
+    "latitude": 998751,
+    "longitude": 470977
+  },
+  {
+    "name": "Woreda 1",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 998079,
+    "longitude": 471623
+  },
+  {
+    "name": "Woreda 3",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 997106,
+    "longitude": 469485
+  },
+  {
+    "name": "Woreda 2",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "2",
+    "facility_type": "Health Center",
+    "latitude": 997486,
+    "longitude": 470007
+  },
+  {
+    "name": "Woreda 8",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 998070,
+    "longitude": 470066
+  },
+  {
+    "name": "Alem bank hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "4",
+    "facility_type": "Health Center",
+    "latitude": 998055,
+    "longitude": 469938
+  },
+  {
+    "name": "Woreda 3 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "3",
+    "facility_type": "Health Center",
+    "latitude": 993317,
+    "longitude": 464472
+  },
+  {
+    "name": "Woreda 1 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "1",
+    "facility_type": "Health Center",
+    "latitude": 992468,
+    "longitude": 468097
+  },
+  {
+    "name": "Woreda 5 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "5",
+    "facility_type": "Health Center",
+    "latitude": 993981,
+    "longitude": 467459
+  },
+  {
+    "name": "Woreda 13 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "13",
+    "facility_type": "Health Center",
+    "latitude": 1000394,
+    "longitude": 466625
+  },
+  {
+    "name": "Woreda 13 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "13",
+    "facility_type": "Health Center",
+    "latitude": 999541,
+    "longitude": 466873
+  },
+  {
+    "name": "Woreda 11 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "11",
+    "facility_type": "Health Center",
+    "latitude": 999290,
+    "longitude": 467514
+  },
+  {
+    "name": "Woreda 6 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "6",
+    "facility_type": "Health Center",
+    "latitude": 994980,
+    "longitude": 466770
+  },
+  {
+    "name": "Woreda 8 hc",
+    "region": "Addis Ababa",
+    "zone": "Kolfe Keraneyo",
+    "woreda": "8",
+    "facility_type": "Health Center",
+    "latitude": 996816,
+    "longitude": 466055
+  },
+  {
+    "name": "Addis ketema",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 998734.721987,
+    "longitude": 469323.502501
+  },
+  {
+    "name": "Kotebe hc",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 997544.764842,
+    "longitude": 480703.707359
+  },
+  {
+    "name": "Woreda 7 hc",
+    "region": "Addis Ababa",
+    "zone": "Addis Ketema",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 998672.126696,
+    "longitude": 469259.34236
+  },
+  {
+    "name": "Kality hc",
+    "region": "Addis Ababa",
+    "zone": "Akaki Kality",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 984930.725724,
+    "longitude": 474932.978788
+  },
+  {
+    "name": "Arada hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 998669.62575,
+    "longitude": 472715.902391
+  },
+  {
+    "name": "Gulele hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 1002068.18211,
+    "longitude": 471256.586467
+  },
+  {
+    "name": "Kebena hc",
+    "region": "Addis Ababa",
+    "zone": "Arada",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 997614.238829,
+    "longitude": 475003.128746
+  },
+  {
+    "name": "Bole 17/20 hc",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 993186.601255,
+    "longitude": 475288.004876
+  },
+  {
+    "name": "Bole 17 hc",
+    "region": "Addis Ababa",
+    "zone": "Bole",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 995102.00047,
+    "longitude": 476577.028575
+  },
+  {
+    "name": "Selam hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 1000582.44357,
+    "longitude": 469704.077489
+  },
+  {
+    "name": "Sheromeda hc",
+    "region": "Addis Ababa",
+    "zone": "Gulele",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 1000661.09087,
+    "longitude": 473092.753743
+  },
+  {
+    "name": "Kazanchis hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 995659.545379,
+    "longitude": 474728.95831
+  },
+  {
+    "name": "Kirkos hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 996577.297352,
+    "longitude": 471666.650441
+  },
+  {
+    "name": "Meshualekia hc",
+    "region": "Addis Ababa",
+    "zone": "Kirkos",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 995691.771148,
+    "longitude": 473329.40072
+  },
+  {
+    "name": "Kolfe hc",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 999218.671462,
+    "longitude": 467770.544829
+  },
+  {
+    "name": "Beletshachew hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 995763.37025,
+    "longitude": 471037.732202
+  },
+  {
+    "name": "Kebele 18hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 997344.265178,
+    "longitude": 470971.093616
+  },
+  {
+    "name": "Ledeta hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 995125.429824,
+    "longitude": 471660.131663
+  },
+  {
+    "name": "Tekele hamanot hc",
+    "region": "Addis Ababa",
+    "zone": "Lideta",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 997340.14125,
+    "longitude": 471584.755898
+  },
+  {
+    "name": "Woreda 24 hc",
+    "region": "Addis Ababa",
+    "zone": "kolfe keraniyo",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 993931.464907,
+    "longitude": 469204.42069
+  },
+  {
+    "name": "Nifas silk lafto no 2 hc",
+    "region": "Addis Ababa",
+    "zone": "Nefas silk lafto",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 993255.202992,
+    "longitude": 469299.16932
+  },
+  {
+    "name": "Nifas silk laffto no 1hc",
+    "region": "Addis Ababa",
+    "zone": "Nifas silk Lafto",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 990123.725386,
+    "longitude": 473472.29163
+  },
+  {
+    "name": "Entoto no 1hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 999274.792489,
+    "longitude": 477286.514419
+  },
+  {
+    "name": "Yeka hc",
+    "region": "Addis Ababa",
+    "zone": "Yeka",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 997181.963499,
+    "longitude": 476900.643737
+  }
+]

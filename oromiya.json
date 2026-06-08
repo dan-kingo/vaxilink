@@ -1,4106 +1,2054 @@
- [
-{
-"attributes": {
-"OBJECTID": 1,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Omo- Nada",
-"HF_Name": "Abendabo HC",
-"HF_Type": "Health Center",
-"Y": 7.757433,
-"X": 37.226383,
-"X1": 1838,
-"N": 304404.792671,
-"E": 857890.617355,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 2,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Merti",
-"HF_Name": "Abomsa HC",
-"HF_Type": "Health Center",
-"Y": 8.487667,
-"X": 39.82655,
-"X1": 1571,
-"N": 590976.658664,
-"E": 938307.663617,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 3,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Adaba",
-"HF_Name": "Adaba HC",
-"HF_Type": "Health Center",
-"Y": 7.006,
-"X": 39.392783,
-"X1": 2397,
-"N": 543383.100203,
-"E": 774430.28311,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 4,
-"Region": "Oromiya",
-"Zone": "Adama City Special Zone",
-"Woreda": "Adama Town",
-"HF_Name": "Adama HC",
-"HF_Type": "Health Center",
-"Y": 8.541317,
-"X": 39.272667,
-"X1": 1626,
-"N": 530006.786725,
-"E": 944152.650602,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 5,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Jeju",
-"HF_Name": "Addis hiwot HC",
-"HF_Type": "Health Center",
-"Y": 8.5203,
-"X": 39.587017,
-"X1": 1258,
-"N": 564605.181298,
-"E": 941867.594575,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 6,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Amigna",
-"HF_Name": "Adele HC",
-"HF_Type": "Health Center",
-"Y": 7.789917,
-"X": 39.891783,
-"X1": 2461,
-"N": 598327.301387,
-"E": 861176.65433,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 7,
-"Region": "Oromiya",
-"Zone": "Adama City Special Zone",
-"Woreda": "Adama Town",
-"HF_Name": "Adma hospital",
-"HF_Type": "Hospital",
-"Y": 8.542583,
-"X": 39.272283,
-"X1": 1625,
-"N": 529964.501991,
-"E": 944292.658075,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 8,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Adola",
-"HF_Name": "Adola woyu HC",
-"HF_Type": "Health Center",
-"Y": 5.873967,
-"X": 38.98745,
-"X1": 1700,
-"N": 498610.78294,
-"E": 649272.616053,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 9,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Liben Ziguala",
-"HF_Name": "Adulala HC",
-"HF_Type": "Health Center",
-"Y": 8.537333,
-"X": 38.9035,
-"X1": 1732,
-"N": 489380.162293,
-"E": 943702.998152,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 10,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Agaro",
-"HF_Name": "Agaro HC",
-"HF_Type": "Health Center",
-"Y": 7.855,
-"X": 36.585633,
-"X1": 1665,
-"N": 233769.225582,
-"E": 869034.878165,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 11,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Aira Guliso",
-"HF_Name": "Aira guliso HC",
-"HF_Type": "Health Center",
-"Y": 9.156433,
-"X": 35.471083,
-"X1": 1638,
-"N": 112056.284443,
-"E": 1014050.01277,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 12,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Aira",
-"HF_Name": "Aira hospital",
-"HF_Type": "Hospital",
-"Y": 9.10305,
-"X": 35.39255,
-"X1": 1605,
-"N": 103352.943917,
-"E": 1008222.6352,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 13,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Shala",
-"HF_Name": "Aje HC",
-"HF_Type": "Health Center",
-"Y": 7.2901,
-"X": 38.358283,
-"X1": 1849,
-"N": 429164.967808,
-"E": 805868.952169,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 14,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Tiro- Afeta",
-"HF_Name": "Ako HC",
-"HF_Type": "Health Center",
-"Y": 8.024683,
-"X": 37.202267,
-"X1": 1975,
-"N": 301871.727055,
-"E": 887460.654504,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 15,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Alge Sachi",
-"HF_Name": "Algie HC",
-"HF_Type": "Health Center",
-"Y": 8.613333,
-"X": 35.735683,
-"X1": 1814,
-"N": 140646.081645,
-"E": 953638.186561,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 16,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Degem",
-"HF_Name": "Ambesso HC",
-"HF_Type": "Health Center",
-"Y": 9.807667,
-"X": 38.638517,
-"X1": 3038,
-"N": 460359.72576,
-"E": 1084168.86326,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 17,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Ambo",
-"HF_Name": "Ambo HC",
-"HF_Type": "Health Center",
-"Y": 8.975717,
-"X": 37.8374,
-"X1": 2083,
-"N": 372197.088398,
-"E": 992369.79813,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 18,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Ambo",
-"HF_Name": "Ambo hospital",
-"HF_Type": "Hospital",
-"Y": 8.9765,
-"X": 37.843117,
-"X1": 2095,
-"N": 372825.868096,
-"E": 992454.433,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 19,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Harena Buluk",
-"HF_Name": "Angetu HC",
-"HF_Type": "Health Center",
-"Y": 6.405067,
-"X": 39.589,
-"X1": 1463,
-"N": 565135.689884,
-"E": 708019.205096,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 20,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Arero",
-"HF_Name": "Arero HC",
-"HF_Type": "Health Center",
-"Y": 4.73925,
-"X": 38.807733,
-"X1": 1665,
-"N": 478678.154078,
-"E": 523844.457015,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 21,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Robe",
-"HF_Name": "Ari robe HC",
-"HF_Type": "Health Center",
-"Y": 7.869783,
-"X": 39.622583,
-"X1": 2457,
-"N": 568631.080179,
-"E": 869953.298897,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 22,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Jima Arjo",
-"HF_Name": "Arjo HC",
-"HF_Type": "Health Center",
-"Y": 8.7518,
-"X": 36.491667,
-"X1": 2509,
-"N": 224029.079361,
-"E": 968331.638086,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 23,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Arsi negele",
-"HF_Name": "Arsi negelle HC",
-"HF_Type": "Health Center",
-"Y": 7.343133,
-"X": 38.675717,
-"X1": 1968,
-"N": 464209.188754,
-"E": 811694.291743,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 24,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Mieso",
-"HF_Name": "Asebot HC",
-"HF_Type": "Health Center",
-"Y": 9.17005,
-"X": 40.65895,
-"X1": 1487,
-"N": 682280.196168,
-"E": 1014073.15246,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 25,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Aseko",
-"HF_Name": "Aseko HC",
-"HF_Type": "Health Center",
-"Y": 8.502733,
-"X": 40.02195,
-"X1": 2134,
-"N": 612481.53106,
-"E": 940024.819354,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 26,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Assela Twon",
-"HF_Name": "Assela HC",
-"HF_Type": "Health Center",
-"Y": 7.8555,
-"X": 39.121767,
-"X1": 2376,
-"N": 513423.280008,
-"E": 868325.157549,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 27,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Assela Town",
-"HF_Name": "Assela hospital",
-"HF_Type": "Hospital",
-"Y": 7.973,
-"X": 39.126567,
-"X1": 2342,
-"N": 513948.470918,
-"E": 881315.098294,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 28,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Limu Seka",
-"HF_Name": "Atnago HC",
-"HF_Type": "Health Center",
-"Y": 8.303217,
-"X": 36.94175,
-"X1": 1844,
-"N": 273306.225514,
-"E": 918407.375404,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 29,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Babile",
-"HF_Name": "Babile HC",
-"HF_Type": "Health Center",
-"Y": 9.22175,
-"X": 42.3367,
-"X1": 1665,
-"N": 866721.939771,
-"E": 1021081.09499,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 30,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Bako",
-"HF_Name": "Bako HC",
-"HF_Type": "Health Center",
-"Y": 9.119467,
-"X": 37.08,
-"X1": 1634,
-"N": 288997.076101,
-"E": 1008620.61512,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 31,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Dawe  Serer",
-"HF_Name": "Bared HC",
-"HF_Type": "Health Center",
-"Y": 6.107783,
-"X": 41.67325,
-"X1": 649,
-"N": 795894.087378,
-"E": 675854.046639,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 32,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Ziway Town",
-"HF_Name": "Batu HC",
-"HF_Type": "Health Center",
-"Y": 7.936283,
-"X": 38.732333,
-"X1": 1633,
-"N": 470498.685272,
-"E": 877263.400515,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 33,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Bedele",
-"HF_Name": "Bedele HC",
-"HF_Type": "Health Center",
-"Y": 8.452433,
-"X": 36.354533,
-"X1": 2021,
-"N": 208702.447161,
-"E": 935304.623575,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 34,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Bedeno",
-"HF_Name": "Bedeno HC",
-"HF_Type": "Health Center",
-"Y": 9.108817,
-"X": 41.640733,
-"X1": 2243,
-"N": 790264.557192,
-"E": 1007942.18925,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 35,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Bedena",
-"HF_Name": "Bedessa HC",
-"HF_Type": "Health Center",
-"Y": 8.904117,
-"X": 40.768717,
-"X1": 1710,
-"N": 694487.231706,
-"E": 984716.360009,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 36,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Begi",
-"HF_Name": "Begi HC",
-"HF_Type": "Health Center",
-"Y": 9.339417,
-"X": 34.523317,
-"X1": 1735,
-"N": 7939.43787433,
-"E": 1035501.81401,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 37,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Bekoji",
-"HF_Name": "Bekoji HC",
-"HF_Type": "Health Center",
-"Y": 7.536467,
-"X": 39.254767,
-"X1": 2827,
-"N": 528105.968073,
-"E": 833062.282598,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 38,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Bojo Dermaji",
-"HF_Name": "Bila HC",
-"HF_Type": "Health Center",
-"Y": 9.383167,
-"X": 35.592967,
-"X1": 1966,
-"N": 125711.449098,
-"E": 1039030.38376,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 39,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Bilo Boshue",
-"HF_Name": "Bilo HC",
-"HF_Type": "Health Center",
-"Y": 8.8933,
-"X": 36.992767,
-"X1": 1665,
-"N": 279269.426928,
-"E": 983653.666801,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 40,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Bishoftu Town",
-"HF_Name": "Bishoftu HC",
-"HF_Type": "Health Center",
-"Y": 8.742067,
-"X": 38.9523,
-"X1": 1925,
-"N": 494753.441212,
-"E": 966336.316171,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 41,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Bishoftu Town",
-"HF_Name": "Bishoftu hospital",
-"HF_Type": "Hospital",
-"Y": 8.7525,
-"X": 38.9761,
-"X1": 1923,
-"N": 497371.294458,
-"E": 967489.532347,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 42,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Babile",
-"HF_Name": "Bisidimo hospital",
-"HF_Type": "Hospital",
-"Y": 9.206167,
-"X": 42.218717,
-"X1": 1377,
-"N": 853757.172079,
-"E": 1019236.49271,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 43,
-"Region": "Oromiya",
-"Zone": "East  Shewa",
-"Woreda": "Bora",
-"HF_Name": "Bofe HC",
-"HF_Type": "Health Center",
-"Y": 8.289683,
-"X": 38.94055,
-"X1": 1665,
-"N": 493453.36496,
-"E": 916323.508356,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 44,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Boke",
-"HF_Name": "Boke HC",
-"HF_Type": "Health Center",
-"Y": 8.725733,
-"X": 40.640067,
-"X1": 1907,
-"N": 680423.656454,
-"E": 964922.065642,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 45,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Bore",
-"HF_Name": "Bore HC",
-"HF_Type": "Health Center",
-"Y": 6.35755,
-"X": 38.6084,
-"X1": 2728,
-"N": 456690.593611,
-"E": 702745.573312,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 46,
-"Region": "Oromiya",
-"Zone": "East  Shewa",
-"Woreda": "Adometulu Judo Kombolcha",
-"HF_Name": "Bulbula HC",
-"HF_Type": "Health Center",
-"Y": 7.72125,
-"X": 38.638667,
-"X1": 1607,
-"N": 460154.525332,
-"E": 853498.693159,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 47,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Bule Hora",
-"HF_Name": "Bule hora HC",
-"HF_Type": "Health Center",
-"Y": 5.64135,
-"X": 38.235467,
-"X1": 1875,
-"N": 415333.39732,
-"E": 623614.401416,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 48,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Bule Hora",
-"HF_Name": "Bule hora hosptal",
-"HF_Type": "Hospital",
-"Y": 5.620583,
-"X": 38.238733,
-"X1": 1951,
-"N": 415692.185222,
-"E": 621318.165231,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 49,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Bure",
-"HF_Name": "Bure HC",
-"HF_Type": "Health Center",
-"Y": 8.276217,
-"X": 35.091567,
-"X1": 1694,
-"N": 69266.2170071,
-"E": 916951.444187,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 50,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Goloo Oda",
-"HF_Name": "Burka HC",
-"HF_Type": "Health Center",
-"Y": 8.819083,
-"X": 41.557983,
-"X1": 1484,
-"N": 781386.141736,
-"E": 975814.125616,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 51,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Dawo",
-"HF_Name": "Bussa HC",
-"HF_Type": "Health Center",
-"Y": 8.773233,
-"X": 38.138717,
-"X1": 2187,
-"N": 405271.272067,
-"E": 969890.241508,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 52,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Gololcha",
-"HF_Name": "Chancho HC",
-"HF_Type": "Health Center",
-"Y": 8.254217,
-"X": 40.124383,
-"X1": 1349,
-"N": 623835.833505,
-"E": 912576.533053,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 53,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Sululta",
-"HF_Name": "Chancho HC",
-"HF_Type": "Health Center",
-"Y": 9.303783,
-"X": 38.757167,
-"X1": 2641,
-"N": 473331.784117,
-"E": 1028447.03169,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 54,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Gimbicha",
-"HF_Name": "Chefe donsa HC",
-"HF_Type": "Health Center",
-"Y": 8.972833,
-"X": 39.10915,
-"X1": 2415,
-"N": 511998.012377,
-"E": 991850.490971,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 55,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Chewaka",
-"HF_Name": "Chewaka HC",
-"HF_Type": "Health Center",
-"Y": 8.90785,
-"X": 36.1527,
-"X1": 1278,
-"N": 186839.543378,
-"E": 985869.987592,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 56,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Chinaksen",
-"HF_Name": "Chinaksen HC",
-"HF_Type": "Health Center",
-"Y": 9.5115,
-"X": 42.61865,
-"X1": 1995,
-"N": 897417.320922,
-"E": 1053478.87099,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 57,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Chiro",
-"HF_Name": "Chiro hospital",
-"HF_Type": "Hospital",
-"Y": 9.068717,
-"X": 40.858833,
-"X1": 1813,
-"N": 704307.371872,
-"E": 1002971.82426,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 58,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Wonchi",
-"HF_Name": "Chitu HC",
-"HF_Type": "Health Center",
-"Y": 8.60345,
-"X": 37.91915,
-"X1": 2113,
-"N": 381066.134216,
-"E": 951179.010316,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 59,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Cholea",
-"HF_Name": "Cholea HC",
-"HF_Type": "Health Center",
-"Y": 8.142583,
-"X": 39.9085,
-"X1": 2781,
-"N": 600084.921648,
-"E": 900173.108415,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 60,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Chora",
-"HF_Name": "Chora HC",
-"HF_Type": "Health Center",
-"Y": 8.35635,
-"X": 36.120933,
-"X1": 2044,
-"N": 182882.091342,
-"E": 924851.876922,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 61,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Dambi Dolo Town",
-"HF_Name": "Dambi dolo HC",
-"HF_Type": "Health Center",
-"Y": 8.524783,
-"X": 34.806667,
-"X1": 1840,
-"N": 38111.2270216,
-"E": 944823.114798,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 62,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Dalo  Town   (Sayo)",
-"HF_Name": "Dambi dolo hospital",
-"HF_Type": "Hospital",
-"Y": 8.519767,
-"X": 34.804783,
-"X1": 1817,
-"N": 37897.3790354,
-"E": 944269.32523,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 63,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Didessa",
-"HF_Name": "Dambi HC",
-"HF_Type": "Health Center",
-"Y": 8.071483,
-"X": 36.457167,
-"X1": 1938,
-"N": 219741.877769,
-"E": 893074.095276,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 64,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Darimu",
-"HF_Name": "Darimu HC",
-"HF_Type": "Health Center",
-"Y": 8.585233,
-"X": 35.493317,
-"X1": 1676,
-"N": 113905.548697,
-"E": 950762.656789,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 65,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Debrelibanos",
-"HF_Name": "Debretsige HC",
-"HF_Type": "Health Center",
-"Y": 9.626117,
-"X": 38.83515,
-"X1": 2639,
-"N": 481912.886201,
-"E": 1064079.44192,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 66,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Deder",
-"HF_Name": "Deder hospital",
-"HF_Type": "Hospital",
-"Y": 9.324283,
-"X": 41.441117,
-"X1": 2365,
-"N": 768147.03768,
-"E": 1031630.29063,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 67,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Dega",
-"HF_Name": "Dega HC",
-"HF_Type": "Health Center",
-"Y": 8.596833,
-"X": 36.109367,
-"X1": 2283,
-"N": 181805.158031,
-"E": 951480.265283,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 68,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": " ",
-"HF_Name": "Dello sabro HC",
-"HF_Type": "Health Center",
-"Y": 7.255967,
-"X": 40.459067,
-"X1": 2189,
-"N": 661082.967221,
-"E": 802304.340619,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 69,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Delomana",
-"HF_Name": "Delomana HC",
-"HF_Type": "Health Center",
-"Y": 6.4214,
-"X": 39.853683,
-"X1": 1216,
-"N": 594404.993138,
-"E": 709866.066764,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 70,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Dodota",
-"HF_Name": "Dera HC",
-"HF_Type": "Health Center",
-"Y": 8.325133,
-"X": 39.331667,
-"X1": 1674,
-"N": 536520.051702,
-"E": 920257.434975,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 71,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Diksis",
-"HF_Name": "Diksis HC",
-"HF_Type": "Health Center",
-"Y": 8.0566,
-"X": 39.553783,
-"X1": 2736,
-"N": 561018.945695,
-"E": 890596.406756,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 72,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Woliso",
-"HF_Name": "Dilala HC",
-"HF_Type": "Health Center",
-"Y": 8.637967,
-"X": 38.043117,
-"X1": 2437,
-"N": 394717.950843,
-"E": 954959.216879,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 73,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Adea",
-"HF_Name": "Dire HC",
-"HF_Type": "Health Center",
-"Y": 8.68925,
-"X": 38.890583,
-"X1": 1950,
-"N": 487963.483331,
-"E": 960498.545648,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 74,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Doba",
-"HF_Name": "Doba HC",
-"HF_Type": "Health Center",
-"Y": 9.285767,
-"X": 41.091017,
-"X1": 1944,
-"N": 729697.431816,
-"E": 1027122.53688,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 75,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Dodla Town",
-"HF_Name": "Dodola HC",
-"HF_Type": "Health Center",
-"Y": 6.974333,
-"X": 39.186683,
-"X1": 2417,
-"N": 520620.526192,
-"E": 770915.585379,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 76,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Dukam Town",
-"HF_Name": "Dukem HC",
-"HF_Type": "Health Center",
-"Y": 8.790967,
-"X": 38.891683,
-"X1": 1951,
-"N": 488087.720735,
-"E": 971743.885298,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 77,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Ejere",
-"HF_Name": "Ejere HC",
-"HF_Type": "Health Center",
-"Y": 9.207433,
-"X": 38.386767,
-"X1": 2370,
-"N": 432634.68708,
-"E": 1017843.24378,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 78,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Edebu Abote",
-"HF_Name": "Ejere HC",
-"HF_Type": "Health Center",
-"Y": 9.902033,
-"X": 38.519483,
-"X1": 2382,
-"N": 447321.249107,
-"E": 1094618.97045,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 79,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Enkelo Wabe",
-"HF_Name": "Enkelo wabe HC",
-"HF_Type": "Health Center",
-"Y": 7.4125,
-"X": 39.39005,
-"X1": 2971,
-"N": 543042.805424,
-"E": 819368.618696,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 80,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Fedis",
-"HF_Name": "Fechatu HC",
-"HF_Type": "Health Center",
-"Y": 9.008517,
-"X": 42.1242,
-"X1": 1705,
-"N": 843548.264149,
-"E": 997261.453366,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 81,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Grargarso",
-"HF_Name": "Fiche HC",
-"HF_Type": "Health Center",
-"Y": 9.78625,
-"X": 38.745,
-"X1": 2811,
-"N": 472034.986761,
-"E": 1081790.26641,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 82,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Grargarso",
-"HF_Name": "Fiche hospital",
-"HF_Type": "Hospital",
-"Y": 9.7748,
-"X": 38.725317,
-"X1": 2842,
-"N": 469875.334061,
-"E": 1080526.01275,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 83,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Abay Chomen",
-"HF_Name": "Fincha HC",
-"HF_Type": "Health Center",
-"Y": 9.571933,
-"X": 37.359367,
-"X1": 2348,
-"N": 319940.210342,
-"E": 1058513.29701,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 84,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Yaya Ture",
-"HF_Name": "Fital HC",
-"HF_Type": "Health Center",
-"Y": 9.621817,
-"X": 38.63935,
-"X1": 2603,
-"N": 460429.284476,
-"E": 1063620.49456,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 85,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Setema",
-"HF_Name": "Gaitera HC",
-"HF_Type": "Health Center",
-"Y": 7.976,
-"X": 36.207417,
-"X1": 2338,
-"N": 192123.601467,
-"E": 882686.327202,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 86,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Limu",
-"HF_Name": "Galila HC",
-"HF_Type": "Health Center",
-"Y": 9.840083,
-"X": 36.4694,
-"X1": 2178,
-"N": 222437.519702,
-"E": 1088779.67489,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 87,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Sasiga",
-"HF_Name": "Galo HC",
-"HF_Type": "Health Center",
-"Y": 9.170317,
-"X": 36.4695,
-"X1": 1757,
-"N": 221907.565939,
-"E": 1014661.1755,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 88,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Kore",
-"HF_Name": "Gambo rural hospital",
-"HF_Type": "Hospital",
-"Y": 7.303433,
-"X": 38.809,
-"X1": 2216,
-"N": 478917.737084,
-"E": 807297.054569,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 89,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Ginir",
-"HF_Name": "Gasara HC",
-"HF_Type": "Health Center",
-"Y": 7.3706,
-"X": 40.192367,
-"X1": 2401,
-"N": 631600.730972,
-"E": 814893.427125,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 90,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Gechi",
-"HF_Name": "Gechi HC",
-"HF_Type": "Health Center",
-"Y": 8.3235,
-"X": 36.4237,
-"X1": 2065,
-"N": 216229.887243,
-"E": 920985.587711,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 91,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Habro",
-"HF_Name": "Gelemso hospital",
-"HF_Type": "Hospital",
-"Y": 8.80845,
-"X": 40.51895,
-"X1": 1766,
-"N": 667059.526793,
-"E": 974014.211126,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 92,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Gera",
-"HF_Name": "Gera HC",
-"HF_Type": "Health Center",
-"Y": 7.74015,
-"X": 36.255533,
-"X1": 2027,
-"N": 197261.251791,
-"E": 856548.286052,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 93,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Kuyyu",
-"HF_Name": "Geraguracha HC",
-"HF_Type": "Health Center",
-"Y": 9.810667,
-"X": 38.4199,
-"X1": 2566,
-"N": 436386.1566,
-"E": 1084534.12297,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 94,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Kiramu",
-"HF_Name": "Gida ayena HC",
-"HF_Type": "Health Center",
-"Y": 9.8747,
-"X": 36.619983,
-"X1": 2081,
-"N": 238990.423326,
-"E": 1092489.01209,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 95,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Gidami",
-"HF_Name": "Gidami HC",
-"HF_Type": "Health Center",
-"Y": 8.9748,
-"X": 34.606183,
-"X1": 1882,
-"N": 16570.7212296,
-"E": 994962.050505,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 96,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Gimbi Town",
-"HF_Name": "Gimbi adventist hospital",
-"HF_Type": "Hospital",
-"Y": 9.176017,
-"X": 35.826033,
-"X1": 1951,
-"N": 151136.409421,
-"E": 1015854.27936,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 97,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Gimbi Town",
-"HF_Name": "Gimbi HC",
-"HF_Type": "Health Center",
-"Y": 9.171917,
-"X": 35.845833,
-"X1": 1954,
-"N": 153310.828899,
-"E": 1015381.12963,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 98,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Dendi",
-"HF_Name": "Ginchi HC",
-"HF_Type": "Health Center",
-"Y": 9.024733,
-"X": 38.137467,
-"X1": 2219,
-"N": 405198.54309,
-"E": 997698.565453,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 99,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Gindeberet",
-"HF_Name": "Gindeberet hospital",
-"HF_Type": "Hospital",
-"Y": 9.6125,
-"X": 37.842483,
-"X1": 2533,
-"N": 372985.744597,
-"E": 1062783.8803,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 100,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Amaya",
-"HF_Name": "Gindo HC",
-"HF_Type": "Health Center",
-"Y": 8.589217,
-"X": 37.753583,
-"X1": 1993,
-"N": 362839.918366,
-"E": 949660.454546,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 101,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Ginir",
-"HF_Name": "Ginir hospital",
-"HF_Type": "Hospital",
-"Y": 7.12525,
-"X": 40.70975,
-"X1": 1927,
-"N": 688820.188129,
-"E": 787944.384844,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 102,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Girawa",
-"HF_Name": "Girawa HC",
-"HF_Type": "Health Center",
-"Y": 9.1379,
-"X": 41.825433,
-"X1": 2453,
-"N": 810556.483848,
-"E": 1011314.87026,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 103,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Goba",
-"HF_Name": "Goba hospital",
-"HF_Type": "Hospital",
-"Y": 7.021667,
-"X": 39.973917,
-"X1": 2679,
-"N": 607570.186245,
-"E": 776255.811051,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 104,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Shirka",
-"HF_Name": "Gobesa HC",
-"HF_Type": "Health Center",
-"Y": 7.61855,
-"X": 39.48615,
-"X1": 2409,
-"N": 553622.576921,
-"E": 842158.506792,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 105,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Worajarso",
-"HF_Name": "Gohatsion HC",
-"HF_Type": "Health Center",
-"Y": 10.00275,
-"X": 38.241,
-"X1": 2506,
-"N": 416815.407114,
-"E": 1105812.24707,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 106,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Jeldu",
-"HF_Name": "Gojo HC",
-"HF_Type": "Health Center",
-"Y": 9.2567,
-"X": 38.07575,
-"X1": 2922,
-"N": 398480.423702,
-"E": 1023364.13465,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 107,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Algie Sachi",
-"HF_Name": "Gore HC",
-"HF_Type": "Health Center",
-"Y": 8.15325,
-"X": 35.536083,
-"X1": 2028,
-"N": 118198.313002,
-"E": 902878.233242,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 108,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Goro",
-"HF_Name": "Goro HC",
-"HF_Type": "Health Center",
-"Y": 6.99125,
-"X": 40.471533,
-"X1": 1814,
-"N": 662552.852862,
-"E": 773035.703327,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 109,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Gawo Kebe",
-"HF_Name": "Gudetu kebe HC",
-"HF_Type": "Health Center",
-"Y": 8.9855,
-"X": 34.977667,
-"X1": 1789,
-"N": 57523.5393904,
-"E": 995677.880422,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 110,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Gideya Bilaa",
-"HF_Name": "Gudeya bila HC",
-"HF_Type": "Health Center",
-"Y": 9.275533,
-"X": 37.022717,
-"X1": 2019,
-"N": 282794.702362,
-"E": 1025918.8774,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 111,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Derra",
-"HF_Name": "Gundomeskel HC",
-"HF_Type": "Health Center",
-"Y": 10.221333,
-"X": 38.703067,
-"X1": 2497,
-"N": 467479.56683,
-"E": 1129899.00124,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 112,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Gursum",
-"HF_Name": "Gursum HC",
-"HF_Type": "Health Center",
-"Y": 9.366,
-"X": 42.393217,
-"X1": 1976,
-"N": 872787.349484,
-"E": 1037114.54887,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 113,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Sadan Sodo",
-"HF_Name": "Habru chullule HC",
-"HF_Type": "Health Center",
-"Y": 8.469033,
-"X": 38.263667,
-"X1": 2434,
-"N": 418949.959238,
-"E": 936227.515267,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 114,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Adola Wayu",
-"HF_Name": "Harakalo HC",
-"HF_Type": "Health Center",
-"Y": 5.561833,
-"X": 39.388217,
-"X1": 1613,
-"N": 542997.100079,
-"E": 614783.167007,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 115,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Haramaya",
-"HF_Name": "Haramaya HC",
-"HF_Type": "Health Center",
-"Y": 9.386133,
-"X": 42.019333,
-"X1": 2013,
-"N": 831653.899596,
-"E": 1038968.60181,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 116,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Jimma Genate",
-"HF_Name": "Harato HC",
-"HF_Type": "Health Center",
-"Y": 9.371667,
-"X": 37.118667,
-"X1": 2327,
-"N": 293395.143444,
-"E": 1036495.51962,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 117,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Jaja",
-"HF_Name": "Harawacha HC",
-"HF_Type": "Health Center",
-"Y": 9.1753,
-"X": 41.335967,
-"X1": 2712,
-"N": 756698.569831,
-"E": 1015067.7013,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 118,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Dale  Sadi",
-"HF_Name": "Haro sabu HC",
-"HF_Type": "Health Center",
-"Y": 8.90875,
-"X": 35.221433,
-"X1": 1530,
-"N": 84290.2136383,
-"E": 986888.958125,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 119,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Harodumal",
-"HF_Name": "Harodumal HC",
-"HF_Type": "Health Center",
-"Y": 6.762,
-"X": 40.171417,
-"X1": 1164,
-"N": 629457.447949,
-"E": 747594.761041,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 120,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Haru",
-"HF_Name": "Haru HC",
-"HF_Type": "Health Center",
-"Y": 8.991417,
-"X": 35.822633,
-"X1": 1941,
-"N": 150583.201171,
-"E": 995418.58054,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 121,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Gadaba  Hasasa",
-"HF_Name": "Hasasa HC",
-"HF_Type": "Health Center",
-"Y": 7.106567,
-"X": 39.203667,
-"X1": 2372,
-"N": 522490.096731,
-"E": 785534.413188,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 122,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Tulo",
-"HF_Name": "Hirna HC",
-"HF_Type": "Health Center",
-"Y": 9.222717,
-"X": 41.141617,
-"X1": 1836,
-"N": 735300.214862,
-"E": 1020180.31429,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 123,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Wolmera",
-"HF_Name": "Holeta HC",
-"HF_Type": "Health Center",
-"Y": 9.056617,
-"X": 38.4928,
-"X1": 2382,
-"N": 444259.624206,
-"E": 1001150.40411,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 124,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Homa",
-"HF_Name": "Homa HC",
-"HF_Type": "Health Center",
-"Y": 9.072267,
-"X": 35.69285,
-"X1": 1642,
-"N": 136377.17577,
-"E": 1004497.91009,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 125,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Huka",
-"HF_Name": "Huka HC",
-"HF_Type": "Health Center",
-"Y": 8.171683,
-"X": 35.35185,
-"X1": 1645,
-"N": 97884.2538287,
-"E": 905099.283648,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 126,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Hurumu",
-"HF_Name": "Hurumu HC",
-"HF_Type": "Health Center",
-"Y": 8.345,
-"X": 35.689433,
-"X1": 1819,
-"N": 135295.77774,
-"E": 923968.913145,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 127,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Lode  Hetosa",
-"HF_Name": "Huruta HC",
-"HF_Type": "Health Center",
-"Y": 8.140717,
-"X": 39.3419,
-"X1": 2048,
-"N": 537664.285872,
-"E": 899870.262827,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 128,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Adaberga",
-"HF_Name": "Ijajji HC",
-"HF_Type": "Health Center",
-"Y": 8.990133,
-"X": 37.3246,
-"X1": 1739,
-"N": 315819.983572,
-"E": 994182.229146,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 129,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Ilu-Gelan",
-"HF_Name": "Inchini HC",
-"HF_Type": "Health Center",
-"Y": 9.308567,
-"X": 38.372617,
-"X1": 2676,
-"N": 431099.912233,
-"E": 1029027.75458,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 130,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Hetesa",
-"HF_Name": "Itaya HC",
-"HF_Type": "Health Center",
-"Y": 8.125967,
-"X": 39.2375,
-"X1": 2196,
-"N": 526164.282848,
-"E": 898231.368789,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 131,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "melkabelo",
-"HF_Name": "Jaja HC",
-"HF_Type": "Health Center",
-"Y": 9.074117,
-"X": 41.359817,
-"X1": 1607,
-"N": 759394.014901,
-"E": 1003889.14472,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 132,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Gogolcha",
-"HF_Name": "Jara HC",
-"HF_Type": "Health Center",
-"Y": 7.369833,
-"X": 40.511833,
-"X1": 2033,
-"N": 666867.472269,
-"E": 814915.430645,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 133,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Jarso",
-"HF_Name": "Jarso HC",
-"HF_Type": "Health Center",
-"Y": 9.487217,
-"X": 42.225933,
-"X1": 2513,
-"N": 854266.261586,
-"E": 1050363.36782,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 134,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Jarso",
-"HF_Name": "Jarso HC",
-"HF_Type": "Health Center",
-"Y": 9.441933,
-"X": 35.319017,
-"X1": 1745,
-"N": 95646.4059256,
-"E": 1045844.68748,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 135,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Jerdega Jarte",
-"HF_Name": "Jarte HC",
-"HF_Type": "Health Center",
-"Y": 9.875617,
-"X": 37.077333,
-"X1": 2502,
-"N": 289167.232665,
-"E": 1092267.15938,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 136,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Jimma Town",
-"HF_Name": "Jimma HC",
-"HF_Type": "Health Center",
-"Y": 7.672633,
-"X": 36.824467,
-"X1": 1735,
-"N": 260014.645153,
-"E": 848715.766442,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 137,
-"Region": "Oromiya",
-"Zone": "Jimma Town",
-"Woreda": "Jima Higher K  4",
-"HF_Name": "Jimma higher 2 HC",
-"HF_Type": "Health Center",
-"Y": 7.673333,
-"X": 36.82665,
-"X1": 1708,
-"N": 260255.99558,
-"E": 848791.983882,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 138,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Jimma Town",
-"HF_Name": "Jimma university specilaized hospital",
-"HF_Type": "Hospital",
-"Y": 7.67655,
-"X": 36.85335,
-"X1": 1781,
-"N": 263204.422511,
-"E": 849132.988409,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 139,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Gumay",
-"HF_Name": "Joba HC",
-"HF_Type": "Health Center",
-"Y": 8.011667,
-"X": 36.489767,
-"X1": 1686,
-"N": 223296.528807,
-"E": 886432.838303,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 140,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Goro Gutu",
-"HF_Name": "Karamelee HC",
-"HF_Type": "Health Center",
-"Y": 9.37135,
-"X": 41.3584,
-"X1": 2277,
-"N": 759021.115947,
-"E": 1036776.42689,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 141,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Guba Qoricha",
-"HF_Name": "Kemona HC",
-"HF_Type": "Health Center",
-"Y": 8.93995,
-"X": 40.554817,
-"X1": 1993,
-"N": 670944.291857,
-"E": 988573.731242,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 142,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Kercha",
-"HF_Name": "Kercha HC",
-"HF_Type": "Health Center",
-"Y": 5.791667,
-"X": 38.409717,
-"X1": 2016,
-"N": 434648.165791,
-"E": 640209.005984,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 143,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Munesa",
-"HF_Name": "Kersa HC",
-"HF_Type": "Health Center",
-"Y": 7.538483,
-"X": 38.9759,
-"X1": 2699,
-"N": 497341.298392,
-"E": 833277.101096,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 144,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Dale Wabera",
-"HF_Name": "Keto HC",
-"HF_Type": "Health Center",
-"Y": 8.855917,
-"X": 35.0693,
-"X1": 1523,
-"N": 67466.004176,
-"E": 981209.59129,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 145,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Gida Ayena",
-"HF_Name": "Kirmu HC",
-"HF_Type": "Health Center",
-"Y": 9.953833,
-"X": 36.85285,
-"X1": 2083,
-"N": 264596.703533,
-"E": 1101070.85128,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 146,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Kofele",
-"HF_Name": "Kofele HC",
-"HF_Type": "Health Center",
-"Y": 7.0702,
-"X": 39.774667,
-"X1": 2734,
-"N": 585552.42295,
-"E": 781580.43424,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 147,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Kokosa",
-"HF_Name": "Kokosa HC",
-"HF_Type": "Health Center",
-"Y": 6.735967,
-"X": 38.7985,
-"X1": 2622,
-"N": 477731.798117,
-"E": 744565.650571,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 148,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Kombolcha",
-"HF_Name": "Kombolcha HC",
-"HF_Type": "Health Center",
-"Y": 9.4384,
-"X": 42.119417,
-"X1": 2118,
-"N": 842606.016565,
-"E": 1044851.59059,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 149,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Guduru",
-"HF_Name": "Kombolcha HC",
-"HF_Type": "Health Center",
-"Y": 9.5095,
-"X": 37.470583,
-"X1": 2334,
-"N": 332118.558907,
-"E": 1051552.11629,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 150,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Jema Sardo",
-"HF_Name": "Kore HC",
-"HF_Type": "Health Center",
-"Y": 7.209933,
-"X": 38.92195,
-"X1": 2773,
-"N": 491383.204971,
-"E": 796957.108721,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 151,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Sudee",
-"HF_Name": "Kulla HC",
-"HF_Type": "Health Center",
-"Y": 7.97495,
-"X": 39.695,
-"X1": 2472,
-"N": 576594.921277,
-"E": 881592.99067,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 152,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Gemechis",
-"HF_Name": "Kuni HC",
-"HF_Type": "Health Center",
-"Y": 9.005617,
-"X": 40.886917,
-"X1": 2410,
-"N": 707431.235766,
-"E": 996007.942402,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 153,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Kurfachele",
-"HF_Name": "Kurfachele HC",
-"HF_Type": "Health Center",
-"Y": 9.236583,
-"X": 41.823517,
-"X1": 2286,
-"N": 810259.637661,
-"E": 1022236.15323,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 154,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Tolle",
-"HF_Name": "Kussaye HC",
-"HF_Type": "Health Center",
-"Y": 8.709683,
-"X": 38.435067,
-"X1": 2101,
-"N": 437856.243187,
-"E": 962802.219187,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 155,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Lalo Qilee",
-"HF_Name": "Lalo HC",
-"HF_Type": "Health Center",
-"Y": 8.907683,
-"X": 35.35275,
-"X1": 1667,
-"N": 98755.2886178,
-"E": 986625.419606,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 156,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Kersa marima",
-"HF_Name": "Lemen HC",
-"HF_Type": "Health Center",
-"Y": 8.605383,
-"X": 38.605317,
-"X1": 2097,
-"N": 456572.460584,
-"E": 951247.29922,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 157,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Limu Kossa",
-"HF_Name": "Limu genet HC",
-"HF_Type": "Health Center",
-"Y": 8.090417,
-"X": 36.9408,
-"X1": 1716,
-"N": 273080.874697,
-"E": 894867.641273,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 158,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Limu Kossa",
-"HF_Name": "Limu genet hospital",
-"HF_Type": "Hospital",
-"Y": 8.090267,
-"X": 36.94255,
-"X1": 1711,
-"N": 273273.717006,
-"E": 894850.072289,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 159,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Mana Sibu Health center",
-"HF_Name": "Manasibu HC",
-"HF_Type": "Health Center",
-"Y": 9.791667,
-"X": 35.1066,
-"X1": 1655,
-"N": 72719.8555092,
-"E": 1084850.32935,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 160,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Adema Town",
-"HF_Name": "Medhanielm private hospital",
-"HF_Type": "Hospital",
-"Y": 8.552783,
-"X": 39.270467,
-"X1": 1638,
-"N": 529763.787045,
-"E": 945420.186119,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 161,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Dire",
-"HF_Name": "Mega HC",
-"HF_Type": "Health Center",
-"Y": 4.05715,
-"X": 38.309817,
-"X1": 1727,
-"N": 423389.20793,
-"E": 448477.14322,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 162,
-"Region": "Oromiya",
-"Zone": "East  Shewa",
-"Woreda": "Dugda",
-"HF_Name": "Meki HC",
-"HF_Type": "Health Center",
-"Y": 8.140733,
-"X": 38.803917,
-"X1": 1667,
-"N": 478399.21032,
-"E": 899861.426199,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 163,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Sewena",
-"HF_Name": "Melka mecha HC",
-"HF_Type": "Health Center",
-"Y": 7.457167,
-"X": 40.975533,
-"X1": 1326,
-"N": 718022.453405,
-"E": 824775.51893,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 164,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Wolmera",
-"HF_Name": "Menagesha HC",
-"HF_Type": "Health Center",
-"Y": 9.052683,
-"X": 38.5597,
-"X1": 2538,
-"N": 451611.438007,
-"E": 1000705.96252,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 165,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Abichu Gnea",
-"HF_Name": "Mendida HC",
-"HF_Type": "Health Center",
-"Y": 9.652717,
-"X": 39.318367,
-"X1": 2782,
-"N": 534928.138602,
-"E": 1067032.2895,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 166,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Mesela",
-"HF_Name": "Mesela HC",
-"HF_Type": "Health Center",
-"Y": 9.075667,
-"X": 41.168983,
-"X1": 2424,
-"N": 738406.338321,
-"E": 1003929.7477,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 167,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Meta",
-"HF_Name": "Meta HC",
-"HF_Type": "Health Center",
-"Y": 9.38785,
-"X": 41.557367,
-"X1": 2216,
-"N": 780873.472573,
-"E": 1038755.22493,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 168,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Metu",
-"HF_Name": "Metu HC",
-"HF_Type": "Health Center",
-"Y": 8.305367,
-"X": 35.573717,
-"X1": 1682,
-"N": 122495.531988,
-"E": 919688.769964,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 169,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Metu",
-"HF_Name": "Metu karl hospital",
-"HF_Type": "Hospital",
-"Y": 8.291433,
-"X": 35.5739,
-"X1": 1729,
-"N": 122502.421548,
-"E": 918145.560217,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 170,
-"Region": "Oromiya",
-"Zone": "West Hararge",
-"Woreda": "Daro Lebu",
-"HF_Name": "Micheta HC",
-"HF_Type": "Health Center",
-"Y": 8.55925,
-"X": 40.3221,
-"X1": 1824,
-"N": 645501.326017,
-"E": 946374.53911,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 171,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Midakegn",
-"HF_Name": "Midakegn HC",
-"HF_Type": "Health Center",
-"Y": 9.14,
-"X": 37.519,
-"X1": 2650,
-"N": 337263.130315,
-"E": 1010664.39557,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 172,
-"Region": "Oromiya",
-"Zone": "East  Shewa",
-"Woreda": "Lome",
-"HF_Name": "Mojo HC",
-"HF_Type": "Health Center",
-"Y": 8.5892,
-"X": 39.122117,
-"X1": 1780,
-"N": 513437.139147,
-"E": 949437.910754,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 173,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Moyale",
-"HF_Name": "Moyale HC",
-"HF_Type": "Health Center",
-"Y": 3.539983,
-"X": 39.040767,
-"X1": 1119,
-"N": 504527.711995,
-"E": 391279.616217,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 174,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Adaberga",
-"HF_Name": "Mugher enterprise HC",
-"HF_Type": "Health Center",
-"Y": 9.479,
-"X": 38.339017,
-"X1": 2531,
-"N": 427445.246811,
-"E": 1047878.70571,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 175,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Anflo",
-"HF_Name": "Mugi HC",
-"HF_Type": "Health Center",
-"Y": 8.557333,
-"X": 34.589133,
-"X1": 1534,
-"N": 14147.1178027,
-"E": 948699.656922,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 176,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Wuchale",
-"HF_Name": "Muketuri HC",
-"HF_Type": "Health Center",
-"Y": 9.55225,
-"X": 38.87165,
-"X1": 2657,
-"N": 485914.575371,
-"E": 1055910.94734,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 177,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Gorodola",
-"HF_Name": "Negele borena hospital",
-"HF_Type": "Hospital",
-"Y": 5.325533,
-"X": 39.571617,
-"X1": 1486,
-"N": 563334.927052,
-"E": 588677.761898,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 178,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Nejo Town",
-"HF_Name": "Nejo HC",
-"HF_Type": "Health Center",
-"Y": 9.502,
-"X": 35.506117,
-"X1": 1909,
-"N": 116291.008232,
-"E": 1052285.79287,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 179,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Nejo Town",
-"HF_Name": "Nejo hospital",
-"HF_Type": "Hospital",
-"Y": 9.489283,
-"X": 35.5085,
-"X1": 1910,
-"N": 116538.884876,
-"E": 1050874.70591,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 180,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Nekemet Twon",
-"HF_Name": "Nekemte HC",
-"HF_Type": "Health Center",
-"Y": 9.08615,
-"X": 36.536017,
-"X1": 2113,
-"N": 229158.283248,
-"E": 1005296.80692,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 181,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Nekemet Twon",
-"HF_Name": "Nekemte hospital",
-"HF_Type": "Hospital",
-"Y": 9.076117,
-"X": 36.565167,
-"X1": 2108,
-"N": 232356.865079,
-"E": 1004164.9282,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 182,
-"Region": "Oromiya",
-"Zone": "West wollega",
-"Woreda": "Nole Kaba worda",
-"HF_Name": "Nole kaba HC",
-"HF_Type": "Health Center",
-"Y": 8.8385,
-"X": 35.792,
-"X1": 1995,
-"N": 147064.013113,
-"E": 978516.588243,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 183,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "Nopha",
-"HF_Name": "Nopha HC",
-"HF_Type": "Health Center",
-"Y": 8.407867,
-"X": 35.623333,
-"X1": 1722,
-"N": 128065.739,
-"E": 930992.514399,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 184,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Jemma Horo",
-"HF_Name": "Nunu HC",
-"HF_Type": "Health Center",
-"Y": 8.95435,
-"X": 34.73865,
-"X1": 1595,
-"N": 31145.2151875,
-"E": 992522.784976,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 185,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Nunu Kumba",
-"HF_Name": "Nunu kumba HC",
-"HF_Type": "Health Center",
-"Y": 8.759283,
-"X": 36.63745,
-"X1": 2341,
-"N": 240082.601301,
-"E": 969055.782272,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 186,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Odoshakiso",
-"HF_Name": "Odoshakiso HC",
-"HF_Type": "Health Center",
-"Y": 5.770967,
-"X": 38.9067,
-"X1": 1724,
-"N": 489670.309793,
-"E": 637887.674784,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 187,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Robe Town",
-"HF_Name": "Robe HC",
-"HF_Type": "Health Center",
-"Y": 7.103517,
-"X": 40.008667,
-"X1": 2502,
-"N": 611389.152905,
-"E": 785313.557274,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 188,
-"Region": "Oromiya",
-"Zone": "Kellem Wollega",
-"Woreda": "Hawa Galan",
-"HF_Name": "Robi gebiya HC",
-"HF_Type": "Health Center",
-"Y": 8.686467,
-"X": 34.8691,
-"X1": 1910,
-"N": 45193.3923208,
-"E": 962668.455294,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 189,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Dano",
-"HF_Name": "Sayo HC",
-"HF_Type": "Health Center",
-"Y": 8.768633,
-"X": 37.254883,
-"X1": 1754,
-"N": 308038.453343,
-"E": 969718.840722,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 190,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Sebeta",
-"HF_Name": "Sebeta HC",
-"HF_Type": "Health Center",
-"Y": 8.905667,
-"X": 38.621817,
-"X1": 2195,
-"N": 458421.359855,
-"E": 984444.216564,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 191,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Sokoru",
-"HF_Name": "Sekuro HC",
-"HF_Type": "Health Center",
-"Y": 7.923167,
-"X": 37.422883,
-"X1": 1912,
-"N": 326149.377738,
-"E": 876133.70687,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 192,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Kerek",
-"HF_Name": "Sendafa HC",
-"HF_Type": "Health Center",
-"Y": 9.153717,
-"X": 39.024833,
-"X1": 2559,
-"N": 502728.368734,
-"E": 1011846.82871,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 193,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Degelu (Tijo)",
-"HF_Name": "Sequre HC",
-"HF_Type": "Health Center",
-"Y": 7.753783,
-"X": 39.154283,
-"X1": 2515,
-"N": 517011.962656,
-"E": 857081.468195,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 194,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Kersa",
-"HF_Name": "Serbo HC",
-"HF_Type": "Health Center",
-"Y": 7.7089,
-"X": 36.9935,
-"X1": 1793,
-"N": 278687.412873,
-"E": 852636.497379,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 195,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Seru",
-"HF_Name": "Seru HC",
-"HF_Type": "Health Center",
-"Y": 7.674883,
-"X": 40.188733,
-"X1": 2488,
-"N": 631108.264581,
-"E": 848537.638802,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 196,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Shambu",
-"HF_Name": "Shambu hospital",
-"HF_Type": "Hospital",
-"Y": 9.5723,
-"X": 37.106283,
-"X1": 2499,
-"N": 292155.514836,
-"E": 1058696.40557,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 197,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Shashemene",
-"HF_Name": "Shashemen HC",
-"HF_Type": "Health Center",
-"Y": 7.190167,
-"X": 38.589283,
-"X1": 2011,
-"N": 454654.156901,
-"E": 794791.559574,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 198,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Shashemene",
-"HF_Name": "Shashemene general hospital",
-"HF_Type": "Hospital",
-"Y": 7.254133,
-"X": 38.653433,
-"X1": 1964,
-"N": 461742.211669,
-"E": 801857.18805,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 199,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Shebe",
-"HF_Name": "Shebe HC",
-"HF_Type": "Health Center",
-"Y": 7.503233,
-"X": 36.50635,
-"X1": 1771,
-"N": 224794.919619,
-"E": 830162.574721,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 200,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Dedo",
-"HF_Name": "Sheki HC",
-"HF_Type": "Health Center",
-"Y": 7.503667,
-"X": 36.897833,
-"X1": 2242,
-"N": 268020.787619,
-"E": 829984.006501,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 201,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Jibat",
-"HF_Name": "Shenen HC",
-"HF_Type": "Health Center",
-"Y": 8.722317,
-"X": 37.476583,
-"X1": 2541,
-"N": 332410.496481,
-"E": 964490.435335,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 202,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Kembibit",
-"HF_Name": "Sheno HC",
-"HF_Type": "Health Center",
-"Y": 9.3199,
-"X": 39.274933,
-"X1": 2872,
-"N": 530192.112948,
-"E": 1030231.47077,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 203,
-"Region": "Oromiya",
-"Zone": "West Shoa",
-"Woreda": "Meta Robi",
-"HF_Name": "Shino HC",
-"HF_Type": "Health Center",
-"Y": 9.308283,
-"X": 38.274167,
-"X1": 2726,
-"N": 420287.421231,
-"E": 1029017.08122,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 204,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Sigmo",
-"HF_Name": "Sigmo HC",
-"HF_Type": "Health Center",
-"Y": 7.902917,
-"X": 36.092667,
-"X1": 2247,
-"N": 179405.597786,
-"E": 874684.254483,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 205,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Sire",
-"HF_Name": "Sire HC",
-"HF_Type": "Health Center",
-"Y": 8.27285,
-"X": 39.492183,
-"X1": 2022,
-"N": 554202.173753,
-"E": 914495.5401,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 206,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Sibu Sire",
-"HF_Name": "Sire HC",
-"HF_Type": "Health Center",
-"Y": 9.025217,
-"X": 36.868333,
-"X1": 1816,
-"N": 265664.514108,
-"E": 998324.120708,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 207,
-"Region": "Oromiya",
-"Zone": "North shoa",
-"Woreda": "Jida",
-"HF_Name": "Sirxi HC",
-"HF_Type": "Health Center",
-"Y": 9.353617,
-"X": 39.001667,
-"X1": 2681,
-"N": 500183.008611,
-"E": 1033947.42992,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 208,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Deder",
-"HF_Name": "Soka HC",
-"HF_Type": "Health Center",
-"Y": 9.169067,
-"X": 41.439967,
-"X1": 1463,
-"N": 768138.243181,
-"E": 1014453.99656,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 209,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Uraga",
-"HF_Name": "Sollamo HC",
-"HF_Type": "Health Center",
-"Y": 6.074267,
-"X": 38.592283,
-"X1": 2381,
-"N": 454883.996444,
-"E": 671431.163671,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 210,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Woliso",
-"HF_Name": "St lukas catholic hospital college of nu",
-"HF_Type": "Hospital",
-"Y": 8.5407,
-"X": 37.9732,
-"X1": 2043,
-"N": 386995.745507,
-"E": 944224.262543,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 211,
-"Region": "Oromiya",
-"Zone": "Bale",
-"Woreda": "Rayitu",
-"HF_Name": "Tedecha bela HC",
-"HF_Type": "Health Center",
-"Y": 6.8906,
-"X": 41.125367,
-"X1": 1151,
-"N": 734855.847257,
-"E": 762177.884182,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 212,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Ilu",
-"HF_Name": "Teji HC",
-"HF_Type": "Health Center",
-"Y": 8.848333,
-"X": 38.371683,
-"X1": 2075,
-"N": 430909.357263,
-"E": 978142.675128,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 213,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Talitele",
-"HF_Name": "Teltele HC",
-"HF_Type": "Health Center",
-"Y": 5.059733,
-"X": 37.387483,
-"X1": 1403,
-"N": 321238.421252,
-"E": 559489.032454,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 214,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Tena",
-"HF_Name": "Ticho HC",
-"HF_Type": "Health Center",
-"Y": 7.811,
-"X": 39.519533,
-"X1": 2484,
-"N": 557278.970306,
-"E": 863438.997577,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 215,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Tore",
-"HF_Name": "Tore HC",
-"HF_Type": "Health Center",
-"Y": 5.941167,
-"X": 38.154117,
-"X1": 1697,
-"N": 406373.231751,
-"E": 656772.550314,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 216,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Bacho",
-"HF_Name": "Tulu bolo HC",
-"HF_Type": "Health Center",
-"Y": 8.65515,
-"X": 38.20605,
-"X1": 2189,
-"N": 412650.028874,
-"E": 956817.954169,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 217,
-"Region": "Oromiya",
-"Zone": "Horo Gudru Wellega",
-"Woreda": "Abe Dongoro",
-"HF_Name": "Tulu wayu HC",
-"HF_Type": "Health Center",
-"Y": 9.605683,
-"X": 36.926633,
-"X1": 2324,
-"N": 272452.504544,
-"E": 1062503.19767,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 218,
-"Region": "Oromiya",
-"Zone": "East Wollega",
-"Woreda": "Guto Gida  woreda",
-"HF_Name": "Uke HC",
-"HF_Type": "Health Center",
-"Y": 9.3703,
-"X": 36.52035,
-"X1": 1385,
-"N": 227653.541121,
-"E": 1036751.89454,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 219,
-"Region": "Oromiya",
-"Zone": "Guji",
-"Woreda": "Wadera",
-"HF_Name": "Wadera HC",
-"HF_Type": "Health Center",
-"Y": 5.789833,
-"X": 39.315167,
-"X1": 1848,
-"N": 534892.615249,
-"E": 639982.056249,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 220,
-"Region": "Oromiya",
-"Zone": "East Shewa",
-"Woreda": "Boset",
-"HF_Name": "Walanchiti HC",
-"HF_Type": "Health Center",
-"Y": 8.654433,
-"X": 39.425417,
-"X1": 1454,
-"N": 546803.18529,
-"E": 956673.789011,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 221,
-"Region": "Oromiya",
-"Zone": "West Arsi",
-"Woreda": "Nensabo",
-"HF_Name": "Warka HC",
-"HF_Type": "Health Center",
-"Y": 6.5885,
-"X": 39.116617,
-"X1": 1837,
-"N": 512891.392755,
-"E": 728260.862169,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 222,
-"Region": "Oromiya",
-"Zone": "East Hararge",
-"Woreda": "Qersa",
-"HF_Name": "Water HC",
-"HF_Type": "Health Center",
-"Y": 9.357333,
-"X": 41.7695,
-"X1": 1941,
-"N": 804215.155639,
-"E": 1035554.47595,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 223,
-"Region": "Oromiya",
-"Zone": "Horo guduru Wollega",
-"Woreda": "Jimma Raree",
-"HF_Name": "Wayu HC",
-"HF_Type": "Health Center",
-"Y": 9.248333,
-"X": 37.355867,
-"X1": 2340,
-"N": 319388.015146,
-"E": 1022723.96086,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 224,
-"Region": "Oromiya",
-"Zone": "South West Shewa",
-"Woreda": "Woliso",
-"HF_Name": "Woliso HC",
-"HF_Type": "Health Center",
-"Y": 8.536867,
-"X": 37.9695,
-"X1": 2037,
-"N": 386587.368585,
-"E": 943801.490196,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 225,
-"Region": "Oromiya",
-"Zone": "Borena",
-"Woreda": "Yabello",
-"HF_Name": "Yabello HC",
-"HF_Type": "Health Center",
-"Y": 4.890683,
-"X": 38.08835,
-"X1": 1731,
-"N": 398918.828823,
-"E": 540649.182427,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 226,
-"Region": "Oromiya",
-"Zone": "Jimma",
-"Woreda": "Mana",
-"HF_Name": "Yebu HC",
-"HF_Type": "Health Center",
-"Y": 7.772333,
-"X": 36.722633,
-"X1": 1926,
-"N": 248834.631513,
-"E": 859804.403881,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 227,
-"Region": "Oromiya",
-"Zone": "ILLu-Ababor",
-"Woreda": "YoYo",
-"HF_Name": "Yoyo HC",
-"HF_Type": "Health Center",
-"Y": 8.338983,
-"X": 35.809833,
-"X1": 1564,
-"N": 148567.578495,
-"E": 923193.319014,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-},
-{
-"attributes": {
-"OBJECTID": 228,
-"Region": "Oromiya",
-"Zone": "Arsi",
-"Woreda": "Ziway Dugda",
-"HF_Name": "Ziway dugda HC",
-"HF_Type": "Health Center",
-"Y": 8.03575,
-"X": 39.007283,
-"X1": 1683,
-"N": 500802.547341,
-"E": 888250.079562,
-"Z": 0,
-"owner": " ",
-"Status": " "
-}
-}
+[
+  {
+    "name": "Abendabo HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Omo- Nada",
+    "facility_type": "Health Center",
+    "latitude": 7.757433,
+    "longitude": 37.226383
+  },
+  {
+    "name": "Abomsa HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Merti",
+    "facility_type": "Health Center",
+    "latitude": 8.487667,
+    "longitude": 39.82655
+  },
+  {
+    "name": "Adaba HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Adaba",
+    "facility_type": "Health Center",
+    "latitude": 7.006,
+    "longitude": 39.392783
+  },
+  {
+    "name": "Adama HC",
+    "region": "Oromiya",
+    "zone": "Adama City Special Zone",
+    "woreda": "Adama Town",
+    "facility_type": "Health Center",
+    "latitude": 8.541317,
+    "longitude": 39.272667
+  },
+  {
+    "name": "Addis hiwot HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Jeju",
+    "facility_type": "Health Center",
+    "latitude": 8.5203,
+    "longitude": 39.587017
+  },
+  {
+    "name": "Adele HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Amigna",
+    "facility_type": "Health Center",
+    "latitude": 7.789917,
+    "longitude": 39.891783
+  },
+  {
+    "name": "Adma hospital",
+    "region": "Oromiya",
+    "zone": "Adama City Special Zone",
+    "woreda": "Adama Town",
+    "facility_type": "Hospital",
+    "latitude": 8.542583,
+    "longitude": 39.272283
+  },
+  {
+    "name": "Adola woyu HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Adola",
+    "facility_type": "Health Center",
+    "latitude": 5.873967,
+    "longitude": 38.98745
+  },
+  {
+    "name": "Adulala HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Liben Ziguala",
+    "facility_type": "Health Center",
+    "latitude": 8.537333,
+    "longitude": 38.9035
+  },
+  {
+    "name": "Agaro HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Agaro",
+    "facility_type": "Health Center",
+    "latitude": 7.855,
+    "longitude": 36.585633
+  },
+  {
+    "name": "Aira guliso HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Aira Guliso",
+    "facility_type": "Health Center",
+    "latitude": 9.156433,
+    "longitude": 35.471083
+  },
+  {
+    "name": "Aira hospital",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Aira",
+    "facility_type": "Hospital",
+    "latitude": 9.10305,
+    "longitude": 35.39255
+  },
+  {
+    "name": "Aje HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Shala",
+    "facility_type": "Health Center",
+    "latitude": 7.2901,
+    "longitude": 38.358283
+  },
+  {
+    "name": "Ako HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Tiro- Afeta",
+    "facility_type": "Health Center",
+    "latitude": 8.024683,
+    "longitude": 37.202267
+  },
+  {
+    "name": "Algie HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Alge Sachi",
+    "facility_type": "Health Center",
+    "latitude": 8.613333,
+    "longitude": 35.735683
+  },
+  {
+    "name": "Ambesso HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Degem",
+    "facility_type": "Health Center",
+    "latitude": 9.807667,
+    "longitude": 38.638517
+  },
+  {
+    "name": "Ambo HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Ambo",
+    "facility_type": "Health Center",
+    "latitude": 8.975717,
+    "longitude": 37.8374
+  },
+  {
+    "name": "Ambo hospital",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Ambo",
+    "facility_type": "Hospital",
+    "latitude": 8.9765,
+    "longitude": 37.843117
+  },
+  {
+    "name": "Angetu HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Harena Buluk",
+    "facility_type": "Health Center",
+    "latitude": 6.405067,
+    "longitude": 39.589
+  },
+  {
+    "name": "Arero HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Arero",
+    "facility_type": "Health Center",
+    "latitude": 4.73925,
+    "longitude": 38.807733
+  },
+  {
+    "name": "Ari robe HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Robe",
+    "facility_type": "Health Center",
+    "latitude": 7.869783,
+    "longitude": 39.622583
+  },
+  {
+    "name": "Arjo HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Jima Arjo",
+    "facility_type": "Health Center",
+    "latitude": 8.7518,
+    "longitude": 36.491667
+  },
+  {
+    "name": "Arsi negelle HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Arsi negele",
+    "facility_type": "Health Center",
+    "latitude": 7.343133,
+    "longitude": 38.675717
+  },
+  {
+    "name": "Asebot HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Mieso",
+    "facility_type": "Health Center",
+    "latitude": 9.17005,
+    "longitude": 40.65895
+  },
+  {
+    "name": "Aseko HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Aseko",
+    "facility_type": "Health Center",
+    "latitude": 8.502733,
+    "longitude": 40.02195
+  },
+  {
+    "name": "Assela HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Assela Twon",
+    "facility_type": "Health Center",
+    "latitude": 7.8555,
+    "longitude": 39.121767
+  },
+  {
+    "name": "Assela hospital",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Assela Town",
+    "facility_type": "Hospital",
+    "latitude": 7.973,
+    "longitude": 39.126567
+  },
+  {
+    "name": "Atnago HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Limu Seka",
+    "facility_type": "Health Center",
+    "latitude": 8.303217,
+    "longitude": 36.94175
+  },
+  {
+    "name": "Babile HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Babile",
+    "facility_type": "Health Center",
+    "latitude": 9.22175,
+    "longitude": 42.3367
+  },
+  {
+    "name": "Bako HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Bako",
+    "facility_type": "Health Center",
+    "latitude": 9.119467,
+    "longitude": 37.08
+  },
+  {
+    "name": "Bared HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Dawe  Serer",
+    "facility_type": "Health Center",
+    "latitude": 6.107783,
+    "longitude": 41.67325
+  },
+  {
+    "name": "Batu HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Ziway Town",
+    "facility_type": "Health Center",
+    "latitude": 7.936283,
+    "longitude": 38.732333
+  },
+  {
+    "name": "Bedele HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Bedele",
+    "facility_type": "Health Center",
+    "latitude": 8.452433,
+    "longitude": 36.354533
+  },
+  {
+    "name": "Bedeno HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Bedeno",
+    "facility_type": "Health Center",
+    "latitude": 9.108817,
+    "longitude": 41.640733
+  },
+  {
+    "name": "Bedessa HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Bedena",
+    "facility_type": "Health Center",
+    "latitude": 8.904117,
+    "longitude": 40.768717
+  },
+  {
+    "name": "Begi HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Begi",
+    "facility_type": "Health Center",
+    "latitude": 9.339417,
+    "longitude": 34.523317
+  },
+  {
+    "name": "Bekoji HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Bekoji",
+    "facility_type": "Health Center",
+    "latitude": 7.536467,
+    "longitude": 39.254767
+  },
+  {
+    "name": "Bila HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Bojo Dermaji",
+    "facility_type": "Health Center",
+    "latitude": 9.383167,
+    "longitude": 35.592967
+  },
+  {
+    "name": "Bilo HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Bilo Boshue",
+    "facility_type": "Health Center",
+    "latitude": 8.8933,
+    "longitude": 36.992767
+  },
+  {
+    "name": "Bishoftu HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Bishoftu Town",
+    "facility_type": "Health Center",
+    "latitude": 8.742067,
+    "longitude": 38.9523
+  },
+  {
+    "name": "Bishoftu hospital",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Bishoftu Town",
+    "facility_type": "Hospital",
+    "latitude": 8.7525,
+    "longitude": 38.9761
+  },
+  {
+    "name": "Bisidimo hospital",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Babile",
+    "facility_type": "Hospital",
+    "latitude": 9.206167,
+    "longitude": 42.218717
+  },
+  {
+    "name": "Bofe HC",
+    "region": "Oromiya",
+    "zone": "East  Shewa",
+    "woreda": "Bora",
+    "facility_type": "Health Center",
+    "latitude": 8.289683,
+    "longitude": 38.94055
+  },
+  {
+    "name": "Boke HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Boke",
+    "facility_type": "Health Center",
+    "latitude": 8.725733,
+    "longitude": 40.640067
+  },
+  {
+    "name": "Bore HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Bore",
+    "facility_type": "Health Center",
+    "latitude": 6.35755,
+    "longitude": 38.6084
+  },
+  {
+    "name": "Bulbula HC",
+    "region": "Oromiya",
+    "zone": "East  Shewa",
+    "woreda": "Adometulu Judo Kombolcha",
+    "facility_type": "Health Center",
+    "latitude": 7.72125,
+    "longitude": 38.638667
+  },
+  {
+    "name": "Bule hora HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Bule Hora",
+    "facility_type": "Health Center",
+    "latitude": 5.64135,
+    "longitude": 38.235467
+  },
+  {
+    "name": "Bule hora hosptal",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Bule Hora",
+    "facility_type": "Hospital",
+    "latitude": 5.620583,
+    "longitude": 38.238733
+  },
+  {
+    "name": "Bure HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Bure",
+    "facility_type": "Health Center",
+    "latitude": 8.276217,
+    "longitude": 35.091567
+  },
+  {
+    "name": "Burka HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Goloo Oda",
+    "facility_type": "Health Center",
+    "latitude": 8.819083,
+    "longitude": 41.557983
+  },
+  {
+    "name": "Bussa HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Dawo",
+    "facility_type": "Health Center",
+    "latitude": 8.773233,
+    "longitude": 38.138717
+  },
+  {
+    "name": "Chancho HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Gololcha",
+    "facility_type": "Health Center",
+    "latitude": 8.254217,
+    "longitude": 40.124383
+  },
+  {
+    "name": "Chancho HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Sululta",
+    "facility_type": "Health Center",
+    "latitude": 9.303783,
+    "longitude": 38.757167
+  },
+  {
+    "name": "Chefe donsa HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Gimbicha",
+    "facility_type": "Health Center",
+    "latitude": 8.972833,
+    "longitude": 39.10915
+  },
+  {
+    "name": "Chewaka HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Chewaka",
+    "facility_type": "Health Center",
+    "latitude": 8.90785,
+    "longitude": 36.1527
+  },
+  {
+    "name": "Chinaksen HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Chinaksen",
+    "facility_type": "Health Center",
+    "latitude": 9.5115,
+    "longitude": 42.61865
+  },
+  {
+    "name": "Chiro hospital",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Chiro",
+    "facility_type": "Hospital",
+    "latitude": 9.068717,
+    "longitude": 40.858833
+  },
+  {
+    "name": "Chitu HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Wonchi",
+    "facility_type": "Health Center",
+    "latitude": 8.60345,
+    "longitude": 37.91915
+  },
+  {
+    "name": "Cholea HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Cholea",
+    "facility_type": "Health Center",
+    "latitude": 8.142583,
+    "longitude": 39.9085
+  },
+  {
+    "name": "Chora HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Chora",
+    "facility_type": "Health Center",
+    "latitude": 8.35635,
+    "longitude": 36.120933
+  },
+  {
+    "name": "Dambi dolo HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Dambi Dolo Town",
+    "facility_type": "Health Center",
+    "latitude": 8.524783,
+    "longitude": 34.806667
+  },
+  {
+    "name": "Dambi dolo hospital",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Dalo  Town   (Sayo)",
+    "facility_type": "Hospital",
+    "latitude": 8.519767,
+    "longitude": 34.804783
+  },
+  {
+    "name": "Dambi HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Didessa",
+    "facility_type": "Health Center",
+    "latitude": 8.071483,
+    "longitude": 36.457167
+  },
+  {
+    "name": "Darimu HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Darimu",
+    "facility_type": "Health Center",
+    "latitude": 8.585233,
+    "longitude": 35.493317
+  },
+  {
+    "name": "Debretsige HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Debrelibanos",
+    "facility_type": "Health Center",
+    "latitude": 9.626117,
+    "longitude": 38.83515
+  },
+  {
+    "name": "Deder hospital",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Deder",
+    "facility_type": "Hospital",
+    "latitude": 9.324283,
+    "longitude": 41.441117
+  },
+  {
+    "name": "Dega HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Dega",
+    "facility_type": "Health Center",
+    "latitude": 8.596833,
+    "longitude": 36.109367
+  },
+  {
+    "name": "Dello sabro HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": " ",
+    "facility_type": "Health Center",
+    "latitude": 7.255967,
+    "longitude": 40.459067
+  },
+  {
+    "name": "Delomana HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Delomana",
+    "facility_type": "Health Center",
+    "latitude": 6.4214,
+    "longitude": 39.853683
+  },
+  {
+    "name": "Dera HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Dodota",
+    "facility_type": "Health Center",
+    "latitude": 8.325133,
+    "longitude": 39.331667
+  },
+  {
+    "name": "Diksis HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Diksis",
+    "facility_type": "Health Center",
+    "latitude": 8.0566,
+    "longitude": 39.553783
+  },
+  {
+    "name": "Dilala HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Woliso",
+    "facility_type": "Health Center",
+    "latitude": 8.637967,
+    "longitude": 38.043117
+  },
+  {
+    "name": "Dire HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Adea",
+    "facility_type": "Health Center",
+    "latitude": 8.68925,
+    "longitude": 38.890583
+  },
+  {
+    "name": "Doba HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Doba",
+    "facility_type": "Health Center",
+    "latitude": 9.285767,
+    "longitude": 41.091017
+  },
+  {
+    "name": "Dodola HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Dodla Town",
+    "facility_type": "Health Center",
+    "latitude": 6.974333,
+    "longitude": 39.186683
+  },
+  {
+    "name": "Dukem HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Dukam Town",
+    "facility_type": "Health Center",
+    "latitude": 8.790967,
+    "longitude": 38.891683
+  },
+  {
+    "name": "Ejere HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Ejere",
+    "facility_type": "Health Center",
+    "latitude": 9.207433,
+    "longitude": 38.386767
+  },
+  {
+    "name": "Ejere HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Edebu Abote",
+    "facility_type": "Health Center",
+    "latitude": 9.902033,
+    "longitude": 38.519483
+  },
+  {
+    "name": "Enkelo wabe HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Enkelo Wabe",
+    "facility_type": "Health Center",
+    "latitude": 7.4125,
+    "longitude": 39.39005
+  },
+  {
+    "name": "Fechatu HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Fedis",
+    "facility_type": "Health Center",
+    "latitude": 9.008517,
+    "longitude": 42.1242
+  },
+  {
+    "name": "Fiche HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Grargarso",
+    "facility_type": "Health Center",
+    "latitude": 9.78625,
+    "longitude": 38.745
+  },
+  {
+    "name": "Fiche hospital",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Grargarso",
+    "facility_type": "Hospital",
+    "latitude": 9.7748,
+    "longitude": 38.725317
+  },
+  {
+    "name": "Fincha HC",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Abay Chomen",
+    "facility_type": "Health Center",
+    "latitude": 9.571933,
+    "longitude": 37.359367
+  },
+  {
+    "name": "Fital HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Yaya Ture",
+    "facility_type": "Health Center",
+    "latitude": 9.621817,
+    "longitude": 38.63935
+  },
+  {
+    "name": "Gaitera HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Setema",
+    "facility_type": "Health Center",
+    "latitude": 7.976,
+    "longitude": 36.207417
+  },
+  {
+    "name": "Galila HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Limu",
+    "facility_type": "Health Center",
+    "latitude": 9.840083,
+    "longitude": 36.4694
+  },
+  {
+    "name": "Galo HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Sasiga",
+    "facility_type": "Health Center",
+    "latitude": 9.170317,
+    "longitude": 36.4695
+  },
+  {
+    "name": "Gambo rural hospital",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Kore",
+    "facility_type": "Hospital",
+    "latitude": 7.303433,
+    "longitude": 38.809
+  },
+  {
+    "name": "Gasara HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Ginir",
+    "facility_type": "Health Center",
+    "latitude": 7.3706,
+    "longitude": 40.192367
+  },
+  {
+    "name": "Gechi HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Gechi",
+    "facility_type": "Health Center",
+    "latitude": 8.3235,
+    "longitude": 36.4237
+  },
+  {
+    "name": "Gelemso hospital",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Habro",
+    "facility_type": "Hospital",
+    "latitude": 8.80845,
+    "longitude": 40.51895
+  },
+  {
+    "name": "Gera HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Gera",
+    "facility_type": "Health Center",
+    "latitude": 7.74015,
+    "longitude": 36.255533
+  },
+  {
+    "name": "Geraguracha HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Kuyyu",
+    "facility_type": "Health Center",
+    "latitude": 9.810667,
+    "longitude": 38.4199
+  },
+  {
+    "name": "Gida ayena HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Kiramu",
+    "facility_type": "Health Center",
+    "latitude": 9.8747,
+    "longitude": 36.619983
+  },
+  {
+    "name": "Gidami HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Gidami",
+    "facility_type": "Health Center",
+    "latitude": 8.9748,
+    "longitude": 34.606183
+  },
+  {
+    "name": "Gimbi adventist hospital",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Gimbi Town",
+    "facility_type": "Hospital",
+    "latitude": 9.176017,
+    "longitude": 35.826033
+  },
+  {
+    "name": "Gimbi HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Gimbi Town",
+    "facility_type": "Health Center",
+    "latitude": 9.171917,
+    "longitude": 35.845833
+  },
+  {
+    "name": "Ginchi HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Dendi",
+    "facility_type": "Health Center",
+    "latitude": 9.024733,
+    "longitude": 38.137467
+  },
+  {
+    "name": "Gindeberet hospital",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Gindeberet",
+    "facility_type": "Hospital",
+    "latitude": 9.6125,
+    "longitude": 37.842483
+  },
+  {
+    "name": "Gindo HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Amaya",
+    "facility_type": "Health Center",
+    "latitude": 8.589217,
+    "longitude": 37.753583
+  },
+  {
+    "name": "Ginir hospital",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Ginir",
+    "facility_type": "Hospital",
+    "latitude": 7.12525,
+    "longitude": 40.70975
+  },
+  {
+    "name": "Girawa HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Girawa",
+    "facility_type": "Health Center",
+    "latitude": 9.1379,
+    "longitude": 41.825433
+  },
+  {
+    "name": "Goba hospital",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Goba",
+    "facility_type": "Hospital",
+    "latitude": 7.021667,
+    "longitude": 39.973917
+  },
+  {
+    "name": "Gobesa HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Shirka",
+    "facility_type": "Health Center",
+    "latitude": 7.61855,
+    "longitude": 39.48615
+  },
+  {
+    "name": "Gohatsion HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Worajarso",
+    "facility_type": "Health Center",
+    "latitude": 10.00275,
+    "longitude": 38.241
+  },
+  {
+    "name": "Gojo HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Jeldu",
+    "facility_type": "Health Center",
+    "latitude": 9.2567,
+    "longitude": 38.07575
+  },
+  {
+    "name": "Gore HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Algie Sachi",
+    "facility_type": "Health Center",
+    "latitude": 8.15325,
+    "longitude": 35.536083
+  },
+  {
+    "name": "Goro HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Goro",
+    "facility_type": "Health Center",
+    "latitude": 6.99125,
+    "longitude": 40.471533
+  },
+  {
+    "name": "Gudetu kebe HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Gawo Kebe",
+    "facility_type": "Health Center",
+    "latitude": 8.9855,
+    "longitude": 34.977667
+  },
+  {
+    "name": "Gudeya bila HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Gideya Bilaa",
+    "facility_type": "Health Center",
+    "latitude": 9.275533,
+    "longitude": 37.022717
+  },
+  {
+    "name": "Gundomeskel HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Derra",
+    "facility_type": "Health Center",
+    "latitude": 10.221333,
+    "longitude": 38.703067
+  },
+  {
+    "name": "Gursum HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Gursum",
+    "facility_type": "Health Center",
+    "latitude": 9.366,
+    "longitude": 42.393217
+  },
+  {
+    "name": "Habru chullule HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Sadan Sodo",
+    "facility_type": "Health Center",
+    "latitude": 8.469033,
+    "longitude": 38.263667
+  },
+  {
+    "name": "Harakalo HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Adola Wayu",
+    "facility_type": "Health Center",
+    "latitude": 5.561833,
+    "longitude": 39.388217
+  },
+  {
+    "name": "Haramaya HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Haramaya",
+    "facility_type": "Health Center",
+    "latitude": 9.386133,
+    "longitude": 42.019333
+  },
+  {
+    "name": "Harato HC",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Jimma Genate",
+    "facility_type": "Health Center",
+    "latitude": 9.371667,
+    "longitude": 37.118667
+  },
+  {
+    "name": "Harawacha HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Jaja",
+    "facility_type": "Health Center",
+    "latitude": 9.1753,
+    "longitude": 41.335967
+  },
+  {
+    "name": "Haro sabu HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Dale  Sadi",
+    "facility_type": "Health Center",
+    "latitude": 8.90875,
+    "longitude": 35.221433
+  },
+  {
+    "name": "Harodumal HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Harodumal",
+    "facility_type": "Health Center",
+    "latitude": 6.762,
+    "longitude": 40.171417
+  },
+  {
+    "name": "Haru HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Haru",
+    "facility_type": "Health Center",
+    "latitude": 8.991417,
+    "longitude": 35.822633
+  },
+  {
+    "name": "Hasasa HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Gadaba  Hasasa",
+    "facility_type": "Health Center",
+    "latitude": 7.106567,
+    "longitude": 39.203667
+  },
+  {
+    "name": "Hirna HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Tulo",
+    "facility_type": "Health Center",
+    "latitude": 9.222717,
+    "longitude": 41.141617
+  },
+  {
+    "name": "Holeta HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Wolmera",
+    "facility_type": "Health Center",
+    "latitude": 9.056617,
+    "longitude": 38.4928
+  },
+  {
+    "name": "Homa HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Homa",
+    "facility_type": "Health Center",
+    "latitude": 9.072267,
+    "longitude": 35.69285
+  },
+  {
+    "name": "Huka HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Huka",
+    "facility_type": "Health Center",
+    "latitude": 8.171683,
+    "longitude": 35.35185
+  },
+  {
+    "name": "Hurumu HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Hurumu",
+    "facility_type": "Health Center",
+    "latitude": 8.345,
+    "longitude": 35.689433
+  },
+  {
+    "name": "Huruta HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Lode  Hetosa",
+    "facility_type": "Health Center",
+    "latitude": 8.140717,
+    "longitude": 39.3419
+  },
+  {
+    "name": "Ijajji HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Adaberga",
+    "facility_type": "Health Center",
+    "latitude": 8.990133,
+    "longitude": 37.3246
+  },
+  {
+    "name": "Inchini HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Ilu-Gelan",
+    "facility_type": "Health Center",
+    "latitude": 9.308567,
+    "longitude": 38.372617
+  },
+  {
+    "name": "Itaya HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Hetesa",
+    "facility_type": "Health Center",
+    "latitude": 8.125967,
+    "longitude": 39.2375
+  },
+  {
+    "name": "Jaja HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "melkabelo",
+    "facility_type": "Health Center",
+    "latitude": 9.074117,
+    "longitude": 41.359817
+  },
+  {
+    "name": "Jara HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Gogolcha",
+    "facility_type": "Health Center",
+    "latitude": 7.369833,
+    "longitude": 40.511833
+  },
+  {
+    "name": "Jarso HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Jarso",
+    "facility_type": "Health Center",
+    "latitude": 9.487217,
+    "longitude": 42.225933
+  },
+  {
+    "name": "Jarso HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Jarso",
+    "facility_type": "Health Center",
+    "latitude": 9.441933,
+    "longitude": 35.319017
+  },
+  {
+    "name": "Jarte HC",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Jerdega Jarte",
+    "facility_type": "Health Center",
+    "latitude": 9.875617,
+    "longitude": 37.077333
+  },
+  {
+    "name": "Jimma HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Jimma Town",
+    "facility_type": "Health Center",
+    "latitude": 7.672633,
+    "longitude": 36.824467
+  },
+  {
+    "name": "Jimma higher 2 HC",
+    "region": "Oromiya",
+    "zone": "Jimma Town",
+    "woreda": "Jima Higher K  4",
+    "facility_type": "Health Center",
+    "latitude": 7.673333,
+    "longitude": 36.82665
+  },
+  {
+    "name": "Jimma university specilaized hospital",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Jimma Town",
+    "facility_type": "Hospital",
+    "latitude": 7.67655,
+    "longitude": 36.85335
+  },
+  {
+    "name": "Joba HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Gumay",
+    "facility_type": "Health Center",
+    "latitude": 8.011667,
+    "longitude": 36.489767
+  },
+  {
+    "name": "Karamelee HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Goro Gutu",
+    "facility_type": "Health Center",
+    "latitude": 9.37135,
+    "longitude": 41.3584
+  },
+  {
+    "name": "Kemona HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Guba Qoricha",
+    "facility_type": "Health Center",
+    "latitude": 8.93995,
+    "longitude": 40.554817
+  },
+  {
+    "name": "Kercha HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Kercha",
+    "facility_type": "Health Center",
+    "latitude": 5.791667,
+    "longitude": 38.409717
+  },
+  {
+    "name": "Kersa HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Munesa",
+    "facility_type": "Health Center",
+    "latitude": 7.538483,
+    "longitude": 38.9759
+  },
+  {
+    "name": "Keto HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Dale Wabera",
+    "facility_type": "Health Center",
+    "latitude": 8.855917,
+    "longitude": 35.0693
+  },
+  {
+    "name": "Kirmu HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Gida Ayena",
+    "facility_type": "Health Center",
+    "latitude": 9.953833,
+    "longitude": 36.85285
+  },
+  {
+    "name": "Kofele HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Kofele",
+    "facility_type": "Health Center",
+    "latitude": 7.0702,
+    "longitude": 39.774667
+  },
+  {
+    "name": "Kokosa HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Kokosa",
+    "facility_type": "Health Center",
+    "latitude": 6.735967,
+    "longitude": 38.7985
+  },
+  {
+    "name": "Kombolcha HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Kombolcha",
+    "facility_type": "Health Center",
+    "latitude": 9.4384,
+    "longitude": 42.119417
+  },
+  {
+    "name": "Kombolcha HC",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Guduru",
+    "facility_type": "Health Center",
+    "latitude": 9.5095,
+    "longitude": 37.470583
+  },
+  {
+    "name": "Kore HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Jema Sardo",
+    "facility_type": "Health Center",
+    "latitude": 7.209933,
+    "longitude": 38.92195
+  },
+  {
+    "name": "Kulla HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Sudee",
+    "facility_type": "Health Center",
+    "latitude": 7.97495,
+    "longitude": 39.695
+  },
+  {
+    "name": "Kuni HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Gemechis",
+    "facility_type": "Health Center",
+    "latitude": 9.005617,
+    "longitude": 40.886917
+  },
+  {
+    "name": "Kurfachele HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Kurfachele",
+    "facility_type": "Health Center",
+    "latitude": 9.236583,
+    "longitude": 41.823517
+  },
+  {
+    "name": "Kussaye HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Tolle",
+    "facility_type": "Health Center",
+    "latitude": 8.709683,
+    "longitude": 38.435067
+  },
+  {
+    "name": "Lalo HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Lalo Qilee",
+    "facility_type": "Health Center",
+    "latitude": 8.907683,
+    "longitude": 35.35275
+  },
+  {
+    "name": "Lemen HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Kersa marima",
+    "facility_type": "Health Center",
+    "latitude": 8.605383,
+    "longitude": 38.605317
+  },
+  {
+    "name": "Limu genet HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Limu Kossa",
+    "facility_type": "Health Center",
+    "latitude": 8.090417,
+    "longitude": 36.9408
+  },
+  {
+    "name": "Limu genet hospital",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Limu Kossa",
+    "facility_type": "Hospital",
+    "latitude": 8.090267,
+    "longitude": 36.94255
+  },
+  {
+    "name": "Manasibu HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Mana Sibu Health center",
+    "facility_type": "Health Center",
+    "latitude": 9.791667,
+    "longitude": 35.1066
+  },
+  {
+    "name": "Medhanielm private hospital",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Adema Town",
+    "facility_type": "Hospital",
+    "latitude": 8.552783,
+    "longitude": 39.270467
+  },
+  {
+    "name": "Mega HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Dire",
+    "facility_type": "Health Center",
+    "latitude": 4.05715,
+    "longitude": 38.309817
+  },
+  {
+    "name": "Meki HC",
+    "region": "Oromiya",
+    "zone": "East  Shewa",
+    "woreda": "Dugda",
+    "facility_type": "Health Center",
+    "latitude": 8.140733,
+    "longitude": 38.803917
+  },
+  {
+    "name": "Melka mecha HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Sewena",
+    "facility_type": "Health Center",
+    "latitude": 7.457167,
+    "longitude": 40.975533
+  },
+  {
+    "name": "Menagesha HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Wolmera",
+    "facility_type": "Health Center",
+    "latitude": 9.052683,
+    "longitude": 38.5597
+  },
+  {
+    "name": "Mendida HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Abichu Gnea",
+    "facility_type": "Health Center",
+    "latitude": 9.652717,
+    "longitude": 39.318367
+  },
+  {
+    "name": "Mesela HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Mesela",
+    "facility_type": "Health Center",
+    "latitude": 9.075667,
+    "longitude": 41.168983
+  },
+  {
+    "name": "Meta HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Meta",
+    "facility_type": "Health Center",
+    "latitude": 9.38785,
+    "longitude": 41.557367
+  },
+  {
+    "name": "Metu HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Metu",
+    "facility_type": "Health Center",
+    "latitude": 8.305367,
+    "longitude": 35.573717
+  },
+  {
+    "name": "Metu karl hospital",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Metu",
+    "facility_type": "Hospital",
+    "latitude": 8.291433,
+    "longitude": 35.5739
+  },
+  {
+    "name": "Micheta HC",
+    "region": "Oromiya",
+    "zone": "West Hararge",
+    "woreda": "Daro Lebu",
+    "facility_type": "Health Center",
+    "latitude": 8.55925,
+    "longitude": 40.3221
+  },
+  {
+    "name": "Midakegn HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Midakegn",
+    "facility_type": "Health Center",
+    "latitude": 9.14,
+    "longitude": 37.519
+  },
+  {
+    "name": "Mojo HC",
+    "region": "Oromiya",
+    "zone": "East  Shewa",
+    "woreda": "Lome",
+    "facility_type": "Health Center",
+    "latitude": 8.5892,
+    "longitude": 39.122117
+  },
+  {
+    "name": "Moyale HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Moyale",
+    "facility_type": "Health Center",
+    "latitude": 3.539983,
+    "longitude": 39.040767
+  },
+  {
+    "name": "Mugher enterprise HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Adaberga",
+    "facility_type": "Health Center",
+    "latitude": 9.479,
+    "longitude": 38.339017
+  },
+  {
+    "name": "Mugi HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Anflo",
+    "facility_type": "Health Center",
+    "latitude": 8.557333,
+    "longitude": 34.589133
+  },
+  {
+    "name": "Muketuri HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Wuchale",
+    "facility_type": "Health Center",
+    "latitude": 9.55225,
+    "longitude": 38.87165
+  },
+  {
+    "name": "Negele borena hospital",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Gorodola",
+    "facility_type": "Hospital",
+    "latitude": 5.325533,
+    "longitude": 39.571617
+  },
+  {
+    "name": "Nejo HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Nejo Town",
+    "facility_type": "Health Center",
+    "latitude": 9.502,
+    "longitude": 35.506117
+  },
+  {
+    "name": "Nejo hospital",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Nejo Town",
+    "facility_type": "Hospital",
+    "latitude": 9.489283,
+    "longitude": 35.5085
+  },
+  {
+    "name": "Nekemte HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Nekemet Twon",
+    "facility_type": "Health Center",
+    "latitude": 9.08615,
+    "longitude": 36.536017
+  },
+  {
+    "name": "Nekemte hospital",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Nekemet Twon",
+    "facility_type": "Hospital",
+    "latitude": 9.076117,
+    "longitude": 36.565167
+  },
+  {
+    "name": "Nole kaba HC",
+    "region": "Oromiya",
+    "zone": "West wollega",
+    "woreda": "Nole Kaba worda",
+    "facility_type": "Health Center",
+    "latitude": 8.8385,
+    "longitude": 35.792
+  },
+  {
+    "name": "Nopha HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "Nopha",
+    "facility_type": "Health Center",
+    "latitude": 8.407867,
+    "longitude": 35.623333
+  },
+  {
+    "name": "Nunu HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Jemma Horo",
+    "facility_type": "Health Center",
+    "latitude": 8.95435,
+    "longitude": 34.73865
+  },
+  {
+    "name": "Nunu kumba HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Nunu Kumba",
+    "facility_type": "Health Center",
+    "latitude": 8.759283,
+    "longitude": 36.63745
+  },
+  {
+    "name": "Odoshakiso HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Odoshakiso",
+    "facility_type": "Health Center",
+    "latitude": 5.770967,
+    "longitude": 38.9067
+  },
+  {
+    "name": "Robe HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Robe Town",
+    "facility_type": "Health Center",
+    "latitude": 7.103517,
+    "longitude": 40.008667
+  },
+  {
+    "name": "Robi gebiya HC",
+    "region": "Oromiya",
+    "zone": "Kellem Wollega",
+    "woreda": "Hawa Galan",
+    "facility_type": "Health Center",
+    "latitude": 8.686467,
+    "longitude": 34.8691
+  },
+  {
+    "name": "Sayo HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Dano",
+    "facility_type": "Health Center",
+    "latitude": 8.768633,
+    "longitude": 37.254883
+  },
+  {
+    "name": "Sebeta HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Sebeta",
+    "facility_type": "Health Center",
+    "latitude": 8.905667,
+    "longitude": 38.621817
+  },
+  {
+    "name": "Sekuro HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Sokoru",
+    "facility_type": "Health Center",
+    "latitude": 7.923167,
+    "longitude": 37.422883
+  },
+  {
+    "name": "Sendafa HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Kerek",
+    "facility_type": "Health Center",
+    "latitude": 9.153717,
+    "longitude": 39.024833
+  },
+  {
+    "name": "Sequre HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Degelu (Tijo)",
+    "facility_type": "Health Center",
+    "latitude": 7.753783,
+    "longitude": 39.154283
+  },
+  {
+    "name": "Serbo HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Kersa",
+    "facility_type": "Health Center",
+    "latitude": 7.7089,
+    "longitude": 36.9935
+  },
+  {
+    "name": "Seru HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Seru",
+    "facility_type": "Health Center",
+    "latitude": 7.674883,
+    "longitude": 40.188733
+  },
+  {
+    "name": "Shambu hospital",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Shambu",
+    "facility_type": "Hospital",
+    "latitude": 9.5723,
+    "longitude": 37.106283
+  },
+  {
+    "name": "Shashemen HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Shashemene",
+    "facility_type": "Health Center",
+    "latitude": 7.190167,
+    "longitude": 38.589283
+  },
+  {
+    "name": "Shashemene general hospital",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Shashemene",
+    "facility_type": "Hospital",
+    "latitude": 7.254133,
+    "longitude": 38.653433
+  },
+  {
+    "name": "Shebe HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Shebe",
+    "facility_type": "Health Center",
+    "latitude": 7.503233,
+    "longitude": 36.50635
+  },
+  {
+    "name": "Sheki HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Dedo",
+    "facility_type": "Health Center",
+    "latitude": 7.503667,
+    "longitude": 36.897833
+  },
+  {
+    "name": "Shenen HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Jibat",
+    "facility_type": "Health Center",
+    "latitude": 8.722317,
+    "longitude": 37.476583
+  },
+  {
+    "name": "Sheno HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Kembibit",
+    "facility_type": "Health Center",
+    "latitude": 9.3199,
+    "longitude": 39.274933
+  },
+  {
+    "name": "Shino HC",
+    "region": "Oromiya",
+    "zone": "West Shoa",
+    "woreda": "Meta Robi",
+    "facility_type": "Health Center",
+    "latitude": 9.308283,
+    "longitude": 38.274167
+  },
+  {
+    "name": "Sigmo HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Sigmo",
+    "facility_type": "Health Center",
+    "latitude": 7.902917,
+    "longitude": 36.092667
+  },
+  {
+    "name": "Sire HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Sire",
+    "facility_type": "Health Center",
+    "latitude": 8.27285,
+    "longitude": 39.492183
+  },
+  {
+    "name": "Sire HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Sibu Sire",
+    "facility_type": "Health Center",
+    "latitude": 9.025217,
+    "longitude": 36.868333
+  },
+  {
+    "name": "Sirxi HC",
+    "region": "Oromiya",
+    "zone": "North shoa",
+    "woreda": "Jida",
+    "facility_type": "Health Center",
+    "latitude": 9.353617,
+    "longitude": 39.001667
+  },
+  {
+    "name": "Soka HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Deder",
+    "facility_type": "Health Center",
+    "latitude": 9.169067,
+    "longitude": 41.439967
+  },
+  {
+    "name": "Sollamo HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Uraga",
+    "facility_type": "Health Center",
+    "latitude": 6.074267,
+    "longitude": 38.592283
+  },
+  {
+    "name": "St lukas catholic hospital college of nu",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Woliso",
+    "facility_type": "Hospital",
+    "latitude": 8.5407,
+    "longitude": 37.9732
+  },
+  {
+    "name": "Tedecha bela HC",
+    "region": "Oromiya",
+    "zone": "Bale",
+    "woreda": "Rayitu",
+    "facility_type": "Health Center",
+    "latitude": 6.8906,
+    "longitude": 41.125367
+  },
+  {
+    "name": "Teji HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Ilu",
+    "facility_type": "Health Center",
+    "latitude": 8.848333,
+    "longitude": 38.371683
+  },
+  {
+    "name": "Teltele HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Talitele",
+    "facility_type": "Health Center",
+    "latitude": 5.059733,
+    "longitude": 37.387483
+  },
+  {
+    "name": "Ticho HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Tena",
+    "facility_type": "Health Center",
+    "latitude": 7.811,
+    "longitude": 39.519533
+  },
+  {
+    "name": "Tore HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Tore",
+    "facility_type": "Health Center",
+    "latitude": 5.941167,
+    "longitude": 38.154117
+  },
+  {
+    "name": "Tulu bolo HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Bacho",
+    "facility_type": "Health Center",
+    "latitude": 8.65515,
+    "longitude": 38.20605
+  },
+  {
+    "name": "Tulu wayu HC",
+    "region": "Oromiya",
+    "zone": "Horo Gudru Wellega",
+    "woreda": "Abe Dongoro",
+    "facility_type": "Health Center",
+    "latitude": 9.605683,
+    "longitude": 36.926633
+  },
+  {
+    "name": "Uke HC",
+    "region": "Oromiya",
+    "zone": "East Wollega",
+    "woreda": "Guto Gida  woreda",
+    "facility_type": "Health Center",
+    "latitude": 9.3703,
+    "longitude": 36.52035
+  },
+  {
+    "name": "Wadera HC",
+    "region": "Oromiya",
+    "zone": "Guji",
+    "woreda": "Wadera",
+    "facility_type": "Health Center",
+    "latitude": 5.789833,
+    "longitude": 39.315167
+  },
+  {
+    "name": "Walanchiti HC",
+    "region": "Oromiya",
+    "zone": "East Shewa",
+    "woreda": "Boset",
+    "facility_type": "Health Center",
+    "latitude": 8.654433,
+    "longitude": 39.425417
+  },
+  {
+    "name": "Warka HC",
+    "region": "Oromiya",
+    "zone": "West Arsi",
+    "woreda": "Nensabo",
+    "facility_type": "Health Center",
+    "latitude": 6.5885,
+    "longitude": 39.116617
+  },
+  {
+    "name": "Water HC",
+    "region": "Oromiya",
+    "zone": "East Hararge",
+    "woreda": "Qersa",
+    "facility_type": "Health Center",
+    "latitude": 9.357333,
+    "longitude": 41.7695
+  },
+  {
+    "name": "Wayu HC",
+    "region": "Oromiya",
+    "zone": "Horo guduru Wollega",
+    "woreda": "Jimma Raree",
+    "facility_type": "Health Center",
+    "latitude": 9.248333,
+    "longitude": 37.355867
+  },
+  {
+    "name": "Woliso HC",
+    "region": "Oromiya",
+    "zone": "South West Shewa",
+    "woreda": "Woliso",
+    "facility_type": "Health Center",
+    "latitude": 8.536867,
+    "longitude": 37.9695
+  },
+  {
+    "name": "Yabello HC",
+    "region": "Oromiya",
+    "zone": "Borena",
+    "woreda": "Yabello",
+    "facility_type": "Health Center",
+    "latitude": 4.890683,
+    "longitude": 38.08835
+  },
+  {
+    "name": "Yebu HC",
+    "region": "Oromiya",
+    "zone": "Jimma",
+    "woreda": "Mana",
+    "facility_type": "Health Center",
+    "latitude": 7.772333,
+    "longitude": 36.722633
+  },
+  {
+    "name": "Yoyo HC",
+    "region": "Oromiya",
+    "zone": "ILLu-Ababor",
+    "woreda": "YoYo",
+    "facility_type": "Health Center",
+    "latitude": 8.338983,
+    "longitude": 35.809833
+  },
+  {
+    "name": "Ziway dugda HC",
+    "region": "Oromiya",
+    "zone": "Arsi",
+    "woreda": "Ziway Dugda",
+    "facility_type": "Health Center",
+    "latitude": 8.03575,
+    "longitude": 39.007283
+  }
 ]
