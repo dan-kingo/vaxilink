@@ -126,9 +126,7 @@ export async function listProfiles(params: {
     query = query.eq("is_active", params.is_active);
   }
   if (params.q) {
-    query = query.or(
-      `full_name.ilike.%${params.q}%,phone.ilike.%${params.q}%`,
-    );
+    query = query.or(`full_name.ilike.%${params.q}%,phone.ilike.%${params.q}%`);
   }
   if (params.region_id) query = query.eq("region_id", params.region_id);
   if (params.zone_id) query = query.eq("zone_id", params.zone_id);
@@ -180,9 +178,10 @@ export async function updateOwnCaregiverProfile(
 
   const { data, error } = await supabase
     .from("caregiver_profiles")
-    .update(payload)
-    .eq("profile_id", profileId)
-    .select()
+    .upsert({ profile_id: profileId, ...payload }, { onConflict: "profile_id" })
+    .select(
+      "profile_id, household_id, emergency_contact_name, emergency_contact_phone, preferred_language, notes, created_at, updated_at",
+    )
     .single();
 
   if (error) throw new ApiError(error.message, 400);
@@ -213,13 +212,15 @@ export async function updateOwnHewProfile(
 
   const { data, error } = await supabase
     .from("hew_profiles")
-    .update(payload)
-    .eq("profile_id", profileId)
-    .select()
+    .upsert({ profile_id: profileId, ...payload }, { onConflict: "profile_id" })
+    .select(
+      "profile_id, employee_code, supervisor_name, notes, created_at, updated_at",
+    )
     .single();
 
   if (error) {
-    if (error.code === "23505") throw new ApiError("Employee code already exists", 409);
+    if (error.code === "23505")
+      throw new ApiError("Employee code already exists", 409);
     throw new ApiError(error.message, 400);
   }
   return data as Record<string, unknown>;
@@ -236,12 +237,16 @@ export async function getMyActivityLog(
   const [homeVisitsRes, followUpsRes] = await Promise.all([
     supabase
       .from("home_visits")
-      .select("id, visit_purpose, status, scheduled_for, notes, completed_at, created_at")
+      .select(
+        "id, visit_purpose, status, scheduled_for, notes, completed_at, created_at",
+      )
       .eq("hew_profile_id", profileId)
       .order("created_at", { ascending: false }),
     supabase
       .from("child_follow_up_visits")
-      .select("id, child_id, scheduled_for, status, notes, completed_at, created_at")
+      .select(
+        "id, child_id, scheduled_for, status, notes, completed_at, created_at",
+      )
       .eq("hew_profile_id", profileId)
       .order("created_at", { ascending: false }),
   ]);
@@ -270,7 +275,8 @@ export async function getMyActivityLog(
   }));
 
   const all = [...visits, ...followUps].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
 
   const total = all.length;
@@ -307,7 +313,12 @@ export async function uploadProfileAvatar(
   mimeType: string,
 ): Promise<string> {
   const current = await getProfileById(profileId);
-  const url = await updateAvatar(profileId, buffer, mimeType, current.avatar_url);
+  const url = await updateAvatar(
+    profileId,
+    buffer,
+    mimeType,
+    current.avatar_url,
+  );
 
   await supabase
     .from("profiles")
