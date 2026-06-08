@@ -1,0 +1,1730 @@
+[
+  {
+    "name": "Achamo up-grading HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Analemo",
+    "facility_type": "Health Center",
+    "latitude": 7.670833,
+    "longitude": 38.035167
+  },
+  {
+    "name": "Adado HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Bulle",
+    "facility_type": "Health Center",
+    "latitude": 6.30695,
+    "longitude": 38.369883
+  },
+  {
+    "name": "Addis berhan HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Gesha",
+    "facility_type": "Health Center",
+    "latitude": 7.541917,
+    "longitude": 35.606483
+  },
+  {
+    "name": "Ade akaka HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Adio",
+    "facility_type": "Health Center",
+    "latitude": 7.286817,
+    "longitude": 36.559867
+  },
+  {
+    "name": "Adea shanto HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Damot Pulasa",
+    "facility_type": "Health Center",
+    "latitude": 7.030667,
+    "longitude": 37.855283
+  },
+  {
+    "name": "Adilo HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Kedida Gamela",
+    "facility_type": "Health Center",
+    "latitude": 7.205367,
+    "longitude": 37.9758
+  },
+  {
+    "name": "Agena HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Ezha",
+    "facility_type": "Health Center",
+    "latitude": 8.135867,
+    "longitude": 38.00455
+  },
+  {
+    "name": "Alaba special woreda HC",
+    "region": "SNNP",
+    "zone": "Alaba",
+    "woreda": "Alaba Special Woreda",
+    "facility_type": "Health Center",
+    "latitude": 7.309933,
+    "longitude": 38.0955
+  },
+  {
+    "name": "Alata wondo HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Aleta Wondo",
+    "facility_type": "Health Center",
+    "latitude": 6.606333,
+    "longitude": 38.408733
+  },
+  {
+    "name": "Alemgebeya HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Senkura",
+    "facility_type": "Health Center",
+    "latitude": 7.57005,
+    "longitude": 38.17075
+  },
+  {
+    "name": "Ameya HC",
+    "region": "SNNP",
+    "zone": "Konta",
+    "woreda": "Konta Special Woreda",
+    "facility_type": "Health Center",
+    "latitude": 7.103983,
+    "longitude": 36.659083
+  },
+  {
+    "name": "Angacha HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Angacha wereda",
+    "facility_type": "Health Center",
+    "latitude": 7.339167,
+    "longitude": 37.855083
+  },
+  {
+    "name": "Arabaminch HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arbaminch Town",
+    "facility_type": "Health Center",
+    "latitude": 6.047667,
+    "longitude": 37.557583
+  },
+  {
+    "name": "Arabaminch hospital",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arbaminch Town",
+    "facility_type": "Hospital",
+    "latitude": 6.0237,
+    "longitude": 37.561167
+  },
+  {
+    "name": "Areka HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Areka Town",
+    "facility_type": "Health Center",
+    "latitude": 7.075333,
+    "longitude": 37.702433
+  },
+  {
+    "name": "Arekit HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Gumer",
+    "facility_type": "Health Center",
+    "latitude": 7.937067,
+    "longitude": 38.058867
+  },
+  {
+    "name": "Aroresa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Aroresa",
+    "facility_type": "Health Center",
+    "latitude": 6.37195,
+    "longitude": 38.9532
+  },
+  {
+    "name": "Arsho HC",
+    "region": "SNNP",
+    "zone": "Alaba",
+    "woreda": "Alaba Special Woreda",
+    "facility_type": "Health Center",
+    "latitude": 7.303433,
+    "longitude": 37.993067
+  },
+  {
+    "name": "Asher hospital",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Awassa Town",
+    "facility_type": "Hospital",
+    "latitude": 7.040133,
+    "longitude": 38.473417
+  },
+  {
+    "name": "Atat hospital",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Cheha",
+    "facility_type": "Hospital",
+    "latitude": 8.1717,
+    "longitude": 37.787133
+  },
+  {
+    "name": "Babochorora HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Wondogenet",
+    "facility_type": "Health Center",
+    "latitude": 7.01945,
+    "longitude": 38.658667
+  },
+  {
+    "name": "Bachuma HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Meinit goldia",
+    "facility_type": "Health Center",
+    "latitude": 6.824,
+    "longitude": 35.905167
+  },
+  {
+    "name": "Badesa HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Damot Woyida",
+    "facility_type": "Health Center",
+    "latitude": 6.875583,
+    "longitude": 37.925733
+  },
+  {
+    "name": "Bale HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Kindo koysha",
+    "facility_type": "Health Center",
+    "latitude": 6.918933,
+    "longitude": 37.523867
+  },
+  {
+    "name": "Balli HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Issera",
+    "facility_type": "Health Center",
+    "latitude": 6.89055,
+    "longitude": 37.022167
+  },
+  {
+    "name": "Basketo/laska HC",
+    "region": "SNNP",
+    "zone": "Basheto",
+    "woreda": "Basheto Special Woreda",
+    "facility_type": "Health Center",
+    "latitude": 6.292733,
+    "longitude": 36.625333
+  },
+  {
+    "name": "Bechi HC",
+    "region": "SNNP",
+    "zone": "Sheka",
+    "woreda": "Yeki",
+    "facility_type": "Health Center",
+    "latitude": 7.239283,
+    "longitude": 35.577833
+  },
+  {
+    "name": "Belessa HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Lemo",
+    "facility_type": "Health Center",
+    "latitude": 7.593833,
+    "longitude": 37.918933
+  },
+  {
+    "name": "Bensa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Bensa",
+    "facility_type": "Health Center",
+    "latitude": 6.521617,
+    "longitude": 38.825383
+  },
+  {
+    "name": "Beto HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Uba DebreTsehay",
+    "facility_type": "Health Center",
+    "latitude": 6.054367,
+    "longitude": 36.886833
+  },
+  {
+    "name": "Bir HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Semen Bench",
+    "facility_type": "Health Center",
+    "latitude": 7.076833,
+    "longitude": 35.64095
+  },
+  {
+    "name": "Birbir HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Mirab Abaya",
+    "facility_type": "Health Center",
+    "latitude": 6.2918,
+    "longitude": 37.76905
+  },
+  {
+    "name": "Bitena HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Deguna Fanigo",
+    "facility_type": "Health Center",
+    "latitude": 6.959733,
+    "longitude": 38.02585
+  },
+  {
+    "name": "Bitta neculoe HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Bitta Genet",
+    "facility_type": "Health Center",
+    "latitude": 7.271383,
+    "longitude": 35.771117
+  },
+  {
+    "name": "Boba gecha nucleus HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Decha",
+    "facility_type": "Health Center",
+    "latitude": 7.0909,
+    "longitude": 36.120633
+  },
+  {
+    "name": "Boditi HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Damote Gale",
+    "facility_type": "Health Center",
+    "latitude": 6.942583,
+    "longitude": 37.8585
+  },
+  {
+    "name": "Bokasa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Wensho",
+    "facility_type": "Health Center",
+    "latitude": 6.752817,
+    "longitude": 38.50355
+  },
+  {
+    "name": "Bona district hospital",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Bona Zuria",
+    "facility_type": "Hospital",
+    "latitude": 6.536833,
+    "longitude": 38.7068
+  },
+  {
+    "name": "Bona kewalenka HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Bona Zuria",
+    "facility_type": "Health Center",
+    "latitude": 6.5043,
+    "longitude": 38.73865
+  },
+  {
+    "name": "Bonibe HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Bonibe boloso",
+    "facility_type": "Health Center",
+    "latitude": 7.137133,
+    "longitude": 37.594
+  },
+  {
+    "name": "Bonosha HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Shashego",
+    "facility_type": "Health Center",
+    "latitude": 7.5069,
+    "longitude": 38.08925
+  },
+  {
+    "name": "Buei HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Sodo",
+    "facility_type": "Health Center",
+    "latitude": 8.324733,
+    "longitude": 38.552917
+  },
+  {
+    "name": "Bule HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Bule",
+    "facility_type": "Health Center",
+    "latitude": 6.291433,
+    "longitude": 38.40615
+  },
+  {
+    "name": "Bulki HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arabaminch Town",
+    "facility_type": "Health Center",
+    "latitude": 6.274383,
+    "longitude": 36.807033
+  },
+  {
+    "name": "Bursa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Bursa",
+    "facility_type": "Health Center",
+    "latitude": 6.590117,
+    "longitude": 38.593317
+  },
+  {
+    "name": "Bussa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Wondogenet",
+    "facility_type": "Health Center",
+    "latitude": 7.009233,
+    "longitude": 38.58565
+  },
+  {
+    "name": "Butajira HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Butajira Town",
+    "facility_type": "Health Center",
+    "latitude": 8.109167,
+    "longitude": 38.375417
+  },
+  {
+    "name": "Butajira hospital",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Butajira Town",
+    "facility_type": "Hospital",
+    "latitude": 8.12315,
+    "longitude": 38.371317
+  },
+  {
+    "name": "Chebera HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Meinit Goldia",
+    "facility_type": "Health Center",
+    "latitude": 6.765,
+    "longitude": 35.93645
+  },
+  {
+    "name": "Chelelekitu HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Kochore",
+    "facility_type": "Health Center",
+    "latitude": 6.006533,
+    "longitude": 38.153667
+  },
+  {
+    "name": "Chencha district hospital",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Chencha",
+    "facility_type": "Hospital",
+    "latitude": 6.255033,
+    "longitude": 37.570367
+  },
+  {
+    "name": "Chida HC",
+    "region": "SNNP",
+    "zone": "Konta",
+    "woreda": "Konta Special Woreda",
+    "facility_type": "Health Center",
+    "latitude": 7.168417,
+    "longitude": 36.789333
+  },
+  {
+    "name": "Chire HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Chire",
+    "facility_type": "Health Center",
+    "latitude": 6.5232,
+    "longitude": 39.0888
+  },
+  {
+    "name": "Chuko HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Chuko",
+    "facility_type": "Health Center",
+    "latitude": 6.575633,
+    "longitude": 38.335167
+  },
+  {
+    "name": "Daka HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Gesha",
+    "facility_type": "Health Center",
+    "latitude": 7.589583,
+    "longitude": 35.751833
+  },
+  {
+    "name": "Dali  up-grading HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Issera",
+    "facility_type": "Health Center",
+    "latitude": 6.990633,
+    "longitude": 36.9891
+  },
+  {
+    "name": "Dalocha HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Dalocha",
+    "facility_type": "Health Center",
+    "latitude": 7.78765,
+    "longitude": 38.241667
+  },
+  {
+    "name": "Danema HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Mirab Badawecho",
+    "facility_type": "Health Center",
+    "latitude": 7.158333,
+    "longitude": 37.842733
+  },
+  {
+    "name": "Daniboya HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Daniboya",
+    "facility_type": "Health Center",
+    "latitude": 7.3605,
+    "longitude": 37.959167
+  },
+  {
+    "name": "Darara HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Baricha",
+    "facility_type": "Health Center",
+    "latitude": 6.8426,
+    "longitude": 38.301667
+  },
+  {
+    "name": "Debre work HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Semen Bench",
+    "facility_type": "Health Center",
+    "latitude": 6.872533,
+    "longitude": 35.519
+  },
+  {
+    "name": "Delbarana HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Mirab Abaya",
+    "facility_type": "Health Center",
+    "latitude": 6.4018,
+    "longitude": 37.6422
+  },
+  {
+    "name": "Dilla hospital",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Dilla Town",
+    "facility_type": "Hospital",
+    "latitude": 6.392067,
+    "longitude": 38.30755
+  },
+  {
+    "name": "Doesha HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Shashego",
+    "facility_type": "Health Center",
+    "latitude": 7.591067,
+    "longitude": 38.075167
+  },
+  {
+    "name": "Dore bafano HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Awassa Zuriya",
+    "facility_type": "Health Center",
+    "latitude": 7.035383,
+    "longitude": 38.35525
+  },
+  {
+    "name": "Doyo gena HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Doyo Gena",
+    "facility_type": "Health Center",
+    "latitude": 7.341583,
+    "longitude": 37.78545
+  },
+  {
+    "name": "Durame HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Kedida Gamela",
+    "facility_type": "Health Center",
+    "latitude": 7.241917,
+    "longitude": 37.90295
+  },
+  {
+    "name": "Durame hospital",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Kedida Gamela",
+    "facility_type": "Hospital",
+    "latitude": 7.254633,
+    "longitude": 37.903583
+  },
+  {
+    "name": "Endibir HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Cheha",
+    "facility_type": "Health Center",
+    "latitude": 8.125333,
+    "longitude": 37.924167
+  },
+  {
+    "name": "Ener-amanuel HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Enemor Ener",
+    "facility_type": "Health Center",
+    "latitude": 7.88805,
+    "longitude": 37.725717
+  },
+  {
+    "name": "Fisiha genat HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Kochore",
+    "facility_type": "Health Center",
+    "latitude": 6.07625,
+    "longitude": 38.202133
+  },
+  {
+    "name": "Fofa HC",
+    "region": "SNNP",
+    "zone": "Yem",
+    "woreda": "Yem",
+    "facility_type": "Health Center",
+    "latitude": 7.865167,
+    "longitude": 37.519417
+  },
+  {
+    "name": "Galma HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Zala",
+    "facility_type": "Health Center",
+    "latitude": 6.242033,
+    "longitude": 37.018833
+  },
+  {
+    "name": "Gazer HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "South Ari",
+    "facility_type": "Health Center",
+    "latitude": 5.905233,
+    "longitude": 36.57375
+  },
+  {
+    "name": "Gebre tsadik shawo hospital",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Bonga",
+    "facility_type": "Hospital",
+    "latitude": 7.271533,
+    "longitude": 36.238917
+  },
+  {
+    "name": "Gecha HC",
+    "region": "SNNP",
+    "zone": "Sheka",
+    "woreda": "Andracha",
+    "facility_type": "Health Center",
+    "latitude": 7.556183,
+    "longitude": 35.40315
+  },
+  {
+    "name": "Gedeb HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Gedeb",
+    "facility_type": "Health Center",
+    "latitude": 5.907,
+    "longitude": 38.251983
+  },
+  {
+    "name": "Geja HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Misha",
+    "facility_type": "Health Center",
+    "latitude": 7.79325,
+    "longitude": 37.7916
+  },
+  {
+    "name": "Genja HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Debub Bench",
+    "facility_type": "Health Center",
+    "latitude": 7.056917,
+    "longitude": 35.702317
+  },
+  {
+    "name": "Geresie HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Geze Gofa",
+    "facility_type": "Health Center",
+    "latitude": 5.905633,
+    "longitude": 37.3069
+  },
+  {
+    "name": "Gessa HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Loma",
+    "facility_type": "Health Center",
+    "latitude": 7.008367,
+    "longitude": 37.269833
+  },
+  {
+    "name": "Gesuba HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Ofa",
+    "facility_type": "Health Center",
+    "latitude": 6.723267,
+    "longitude": 37.558167
+  },
+  {
+    "name": "Gezesso HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arabaminch Town",
+    "facility_type": "Health Center",
+    "latitude": 6.12455,
+    "longitude": 37.3358
+  },
+  {
+    "name": "Gidole district hospital",
+    "region": "SNNP",
+    "zone": "Derashe",
+    "woreda": "Derashe Special Woreda",
+    "facility_type": "Hospital",
+    "latitude": 5.642633,
+    "longitude": 37.355733
+  },
+  {
+    "name": "Gimbichu HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Soro",
+    "facility_type": "Health Center",
+    "latitude": 7.442167,
+    "longitude": 37.619917
+  },
+  {
+    "name": "Goba chara HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Decha",
+    "facility_type": "Health Center",
+    "latitude": 6.95685,
+    "longitude": 36.189617
+  },
+  {
+    "name": "Gunchire HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Enemor Ener",
+    "facility_type": "Health Center",
+    "latitude": 8.045333,
+    "longitude": 37.835667
+  },
+  {
+    "name": "Gunino HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Damot Sore",
+    "facility_type": "Health Center",
+    "latitude": 6.924133,
+    "longitude": 37.653067
+  },
+  {
+    "name": "Hadaro HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Hadaro Tunto Zuria",
+    "facility_type": "Health Center",
+    "latitude": 7.191083,
+    "longitude": 37.67165
+  },
+  {
+    "name": "Haneqzula HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Kamba",
+    "facility_type": "Health Center",
+    "latitude": 6.15935,
+    "longitude": 37.15935
+  },
+  {
+    "name": "Hawariat HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Muhir Na Aklil",
+    "facility_type": "Health Center",
+    "latitude": 8.236233,
+    "longitude": 38.079333
+  },
+  {
+    "name": "Hawassa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Awassa Town",
+    "facility_type": "Health Center",
+    "latitude": 7.0625,
+    "longitude": 38.470317
+  },
+  {
+    "name": "Hawassa referal hospital",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Awassa Town",
+    "facility_type": "Hospital",
+    "latitude": 7.023683,
+    "longitude": 38.459767
+  },
+  {
+    "name": "Hole HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Abeshege",
+    "facility_type": "Health Center",
+    "latitude": 8.273017,
+    "longitude": 37.657417
+  },
+  {
+    "name": "Homacho HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Gibe",
+    "facility_type": "Health Center",
+    "latitude": 7.68895,
+    "longitude": 37.724817
+  },
+  {
+    "name": "Hossana HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Lemo",
+    "facility_type": "Health Center",
+    "latitude": 7.552267,
+    "longitude": 37.8539
+  },
+  {
+    "name": "Hula HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Hula",
+    "facility_type": "Health Center",
+    "latitude": 6.488533,
+    "longitude": 38.507283
+  },
+  {
+    "name": "Hulbareg HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Hulbarg",
+    "facility_type": "Health Center",
+    "latitude": 7.748333,
+    "longitude": 38.1197
+  },
+  {
+    "name": "Jajura up-grading HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Soro",
+    "facility_type": "Health Center",
+    "latitude": 7.4561,
+    "longitude": 37.688517
+  },
+  {
+    "name": "Jatu HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Enemor Ener",
+    "facility_type": "Health Center",
+    "latitude": 8.072233,
+    "longitude": 37.719183
+  },
+  {
+    "name": "Jeba HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Bero",
+    "facility_type": "Health Center",
+    "latitude": 6.263,
+    "longitude": 35.2231
+  },
+  {
+    "name": "Jinka millenium HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Jinka Town",
+    "facility_type": "Health Center",
+    "latitude": 5.789383,
+    "longitude": 36.555633
+  },
+  {
+    "name": "Jinka zonal hospital",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Jinka Town",
+    "facility_type": "Hospital",
+    "latitude": 5.775933,
+    "longitude": 36.558083
+  },
+  {
+    "name": "Kabado HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Dara",
+    "facility_type": "Health Center",
+    "latitude": 6.474833,
+    "longitude": 38.338717
+  },
+  {
+    "name": "Kamba HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Kamba",
+    "facility_type": "Health Center",
+    "latitude": 6.053317,
+    "longitude": 37.168983
+  },
+  {
+    "name": "Kangaten HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Gnangatom",
+    "facility_type": "Health Center",
+    "latitude": 5.189133,
+    "longitude": 36.089067
+  },
+  {
+    "name": "Karat higher HC",
+    "region": "SNNP",
+    "zone": "Konso",
+    "woreda": "Konso Special woreda",
+    "facility_type": "Health Center",
+    "latitude": 5.338083,
+    "longitude": 37.4393
+  },
+  {
+    "name": "Kawakot HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Alicho Wiriro",
+    "facility_type": "Health Center",
+    "latitude": 8.007067,
+    "longitude": 38.209567
+  },
+  {
+    "name": "Kechi HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Tocha",
+    "facility_type": "Health Center",
+    "latitude": 7.041033,
+    "longitude": 36.9717
+  },
+  {
+    "name": "Kerawo upgrading HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Gena bossa",
+    "facility_type": "Health Center",
+    "latitude": 7.1238,
+    "longitude": 37.285817
+  },
+  {
+    "name": "Kibet HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Siltie",
+    "facility_type": "Health Center",
+    "latitude": 8.023183,
+    "longitude": 38.325283
+  },
+  {
+    "name": "Kibish HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Surma",
+    "facility_type": "Health Center",
+    "latitude": 6.0695,
+    "longitude": 35.437167
+  },
+  {
+    "name": "Kilto HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Misirak Azerinet",
+    "facility_type": "Health Center",
+    "latitude": 7.789817,
+    "longitude": 38.018767
+  },
+  {
+    "name": "Kindo halale HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Kindo didaye",
+    "facility_type": "Health Center",
+    "latitude": 6.753133,
+    "longitude": 37.340333
+  },
+  {
+    "name": "Kobech HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Gewata",
+    "facility_type": "Health Center",
+    "latitude": 7.470733,
+    "longitude": 36.119467
+  },
+  {
+    "name": "Konda HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Gewata",
+    "facility_type": "Health Center",
+    "latitude": 7.602967,
+    "longitude": 36.0145
+  },
+  {
+    "name": "Kosha HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Soro",
+    "facility_type": "Health Center",
+    "latitude": 7.407417,
+    "longitude": 37.755083
+  },
+  {
+    "name": "Koshe HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Mareko",
+    "facility_type": "Health Center",
+    "latitude": 8.008517,
+    "longitude": 38.5415
+  },
+  {
+    "name": "Koybe HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Male",
+    "facility_type": "Health Center",
+    "latitude": 5.770017,
+    "longitude": 36.7916
+  },
+  {
+    "name": "Kutare up-grading HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Alicho Wiriro",
+    "facility_type": "Health Center",
+    "latitude": 7.908917,
+    "longitude": 38.12525
+  },
+  {
+    "name": "Laha HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Melekoza",
+    "facility_type": "Health Center",
+    "latitude": 6.473333,
+    "longitude": 36.588067
+  },
+  {
+    "name": "Lante HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arbaminch Zuria",
+    "facility_type": "Health Center",
+    "latitude": 6.126533,
+    "longitude": 37.6368
+  },
+  {
+    "name": "Leku HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Shabedino",
+    "facility_type": "Health Center",
+    "latitude": 6.871367,
+    "longitude": 38.439317
+  },
+  {
+    "name": "Lera HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Mihirab Azerinet Berbere",
+    "facility_type": "Health Center",
+    "latitude": 7.741533,
+    "longitude": 37.88815
+  },
+  {
+    "name": "Lisana HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Lemo",
+    "facility_type": "Health Center",
+    "latitude": 7.518733,
+    "longitude": 37.925283
+  },
+  {
+    "name": "Maji HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Maji",
+    "facility_type": "Health Center",
+    "latitude": 6.171483,
+    "longitude": 35.586683
+  },
+  {
+    "name": "Masha HC",
+    "region": "SNNP",
+    "zone": "Sheka",
+    "woreda": "Masha Town",
+    "facility_type": "Health Center",
+    "latitude": 7.741433,
+    "longitude": 35.488633
+  },
+  {
+    "name": "Mesenkela HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Dale",
+    "facility_type": "Health Center",
+    "latitude": 6.80405,
+    "longitude": 38.375867
+  },
+  {
+    "name": "Mito HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Lanfuro",
+    "facility_type": "Health Center",
+    "latitude": 7.673067,
+    "longitude": 38.354317
+  },
+  {
+    "name": "Mizan HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Mizan Aman",
+    "facility_type": "Health Center",
+    "latitude": 6.991633,
+    "longitude": 35.5745
+  },
+  {
+    "name": "Mizan tefer hospital",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Mizan Aman",
+    "facility_type": "Hospital",
+    "latitude": 6.9655,
+    "longitude": 35.543217
+  },
+  {
+    "name": "Mojer HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Muhir Na Aklil",
+    "facility_type": "Health Center",
+    "latitude": 8.271717,
+    "longitude": 38.0524
+  },
+  {
+    "name": "Mudula HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Tembaro",
+    "facility_type": "Health Center",
+    "latitude": 7.296667,
+    "longitude": 37.539467
+  },
+  {
+    "name": "Mugo HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Mihirab Azerinet Berbere",
+    "facility_type": "Health Center",
+    "latitude": 7.836717,
+    "longitude": 37.985667
+  },
+  {
+    "name": "Mure HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Ofa",
+    "facility_type": "Health Center",
+    "latitude": 6.7625,
+    "longitude": 37.506483
+  },
+  {
+    "name": "Nadugne agam HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Dalocha",
+    "facility_type": "Health Center",
+    "latitude": 7.689767,
+    "longitude": 38.223667
+  },
+  {
+    "name": "Nigist eleni mohamed metasabya hospital",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Lemo",
+    "facility_type": "Hospital",
+    "latitude": 7.556,
+    "longitude": 37.841233
+  },
+  {
+    "name": "Oda HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Tulo",
+    "facility_type": "Health Center",
+    "latitude": 7.131667,
+    "longitude": 36.469917
+  },
+  {
+    "name": "Omochera HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Gibe",
+    "facility_type": "Health Center",
+    "latitude": 7.787833,
+    "longitude": 37.724033
+  },
+  {
+    "name": "Omorate HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Dassenech",
+    "facility_type": "Health Center",
+    "latitude": 4.7906,
+    "longitude": 36.042
+  },
+  {
+    "name": "Quante upgrading HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Geta",
+    "facility_type": "Health Center",
+    "latitude": 7.972367,
+    "longitude": 37.942683
+  },
+  {
+    "name": "Sawla HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Sawla",
+    "facility_type": "Health Center",
+    "latitude": 6.315667,
+    "longitude": 36.88985
+  },
+  {
+    "name": "Sawla hospital",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Sawla",
+    "facility_type": "Hospital",
+    "latitude": 6.315667,
+    "longitude": 36.88985
+  },
+  {
+    "name": "Selamber HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Kucha",
+    "facility_type": "Health Center",
+    "latitude": 6.474383,
+    "longitude": 37.453883
+  },
+  {
+    "name": "Shamena gerimama HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Awassa Zuriya",
+    "facility_type": "Health Center",
+    "latitude": 7.0751,
+    "longitude": 38.288733
+  },
+  {
+    "name": "Sheko HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Sheko",
+    "facility_type": "Health Center",
+    "latitude": 7.0545,
+    "longitude": 35.508367
+  },
+  {
+    "name": "Shela berkoshe HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Sodo Zuria",
+    "facility_type": "Health Center",
+    "latitude": 6.853167,
+    "longitude": 37.825417
+  },
+  {
+    "name": "Shelle HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Arabaminch Zuriya",
+    "facility_type": "Health Center",
+    "latitude": 5.8891,
+    "longitude": 37.426517
+  },
+  {
+    "name": "Shewa bench HC",
+    "region": "SNNP",
+    "zone": "Bench Maji",
+    "woreda": "Shey Bench",
+    "facility_type": "Health Center",
+    "latitude": 6.956833,
+    "longitude": 35.7706
+  },
+  {
+    "name": "Shilmat HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Alicho Wiriro",
+    "facility_type": "Health Center",
+    "latitude": 7.96895,
+    "longitude": 38.17225
+  },
+  {
+    "name": "Shinshicho HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Kacha Bira",
+    "facility_type": "Health Center",
+    "latitude": 7.204583,
+    "longitude": 37.774533
+  },
+  {
+    "name": "Shishinda HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Chena",
+    "facility_type": "Health Center",
+    "latitude": 7.252467,
+    "longitude": 35.876017
+  },
+  {
+    "name": "Shone HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Misrak Badawacho",
+    "facility_type": "Health Center",
+    "latitude": 7.139183,
+    "longitude": 37.952283
+  },
+  {
+    "name": "Shurmo up-grading HC",
+    "region": "SNNP",
+    "zone": "Hadiya",
+    "woreda": "Lemo",
+    "facility_type": "Health Center",
+    "latitude": 7.642667,
+    "longitude": 37.887033
+  },
+  {
+    "name": "Tafari kela HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Dara",
+    "facility_type": "Health Center",
+    "latitude": 6.5025,
+    "longitude": 38.38985
+  },
+  {
+    "name": "Tatesa -wesherbe HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Kebena",
+    "facility_type": "Health Center",
+    "latitude": 8.309617,
+    "longitude": 37.952833
+  },
+  {
+    "name": "Teppi HC",
+    "region": "SNNP",
+    "zone": "Sheka",
+    "woreda": "Tapi Town",
+    "facility_type": "Health Center",
+    "latitude": 7.191267,
+    "longitude": 35.422783
+  },
+  {
+    "name": "Tercha distric hospital",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Mareka",
+    "facility_type": "Hospital",
+    "latitude": 7.140983,
+    "longitude": 37.18
+  },
+  {
+    "name": "Tlta HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "South Ari",
+    "facility_type": "Health Center",
+    "latitude": 5.975883,
+    "longitude": 36.524883
+  },
+  {
+    "name": "Toba nucleus HC",
+    "region": "SNNP",
+    "zone": "Yem",
+    "woreda": "Yem",
+    "facility_type": "Health Center",
+    "latitude": 7.7397,
+    "longitude": 37.473367
+  },
+  {
+    "name": "Tocha HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Tocha",
+    "facility_type": "Health Center",
+    "latitude": 7.088567,
+    "longitude": 37.036833
+  },
+  {
+    "name": "Tome garera HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Sodo Zuria",
+    "facility_type": "Health Center",
+    "latitude": 6.77505,
+    "longitude": 37.664333
+  },
+  {
+    "name": "Tora HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "Lanfuro",
+    "facility_type": "Health Center",
+    "latitude": 7.857067,
+    "longitude": 38.421517
+  },
+  {
+    "name": "Tsebela HC",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Humbo Town",
+    "facility_type": "Health Center",
+    "latitude": 6.702533,
+    "longitude": 37.772283
+  },
+  {
+    "name": "Tula HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Dale",
+    "facility_type": "Health Center",
+    "latitude": 6.953383,
+    "longitude": 38.47135
+  },
+  {
+    "name": "Tumiticha HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Dilla Zuria",
+    "facility_type": "Health Center",
+    "latitude": 6.3358,
+    "longitude": 38.321217
+  },
+  {
+    "name": "Tunto HC",
+    "region": "SNNP",
+    "zone": "Kembata",
+    "woreda": "Hadero Tunto Zuria",
+    "facility_type": "Health Center",
+    "latitude": 7.222183,
+    "longitude": 37.635967
+  },
+  {
+    "name": "Turmi HC",
+    "region": "SNNP",
+    "zone": "South Omo",
+    "woreda": "Hamer",
+    "facility_type": "Health Center",
+    "latitude": 4.970667,
+    "longitude": 36.486617
+  },
+  {
+    "name": "Uffa HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Gimbo",
+    "facility_type": "Health Center",
+    "latitude": 7.392467,
+    "longitude": 36.21985
+  },
+  {
+    "name": "Wacha HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Dara Malo",
+    "facility_type": "Health Center",
+    "latitude": 6.325267,
+    "longitude": 37.303867
+  },
+  {
+    "name": "Wacha HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Chena",
+    "facility_type": "Health Center",
+    "latitude": 7.1406,
+    "longitude": 35.792183
+  },
+  {
+    "name": "Waka HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Mareka",
+    "facility_type": "Health Center",
+    "latitude": 7.055717,
+    "longitude": 37.1742
+  },
+  {
+    "name": "Walga HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Abeshege",
+    "facility_type": "Health Center",
+    "latitude": 8.322583,
+    "longitude": 37.586967
+  },
+  {
+    "name": "Wanago HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Wanago",
+    "facility_type": "Health Center",
+    "latitude": 6.319,
+    "longitude": 38.25215
+  },
+  {
+    "name": "Wedaka upgrading HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Geta",
+    "facility_type": "Health Center",
+    "latitude": 7.920567,
+    "longitude": 38.009333
+  },
+  {
+    "name": "Welkite HC",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Woleikite Town",
+    "facility_type": "Health Center",
+    "latitude": 8.2945,
+    "longitude": 37.786333
+  },
+  {
+    "name": "Werabe HC",
+    "region": "SNNP",
+    "zone": "Siltie",
+    "woreda": "werabe City administration",
+    "facility_type": "Health Center",
+    "latitude": 7.85205,
+    "longitude": 38.176083
+  },
+  {
+    "name": "Wetera resa HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Malga",
+    "facility_type": "Health Center",
+    "latitude": 6.907767,
+    "longitude": 38.6895
+  },
+  {
+    "name": "Wolayta sodo hospital",
+    "region": "SNNP",
+    "zone": "Wolayta",
+    "woreda": "Sodo Town",
+    "facility_type": "Hospital",
+    "latitude": 6.8543,
+    "longitude": 37.773033
+  },
+  {
+    "name": "Wondgenet HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Wendogenet",
+    "facility_type": "Health Center",
+    "latitude": 7.041383,
+    "longitude": 38.606333
+  },
+  {
+    "name": "Wujigira HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Melga",
+    "facility_type": "Health Center",
+    "latitude": 6.93725,
+    "longitude": 38.568833
+  },
+  {
+    "name": "Yadota HC",
+    "region": "SNNP",
+    "zone": "Kaffa",
+    "woreda": "Sayilem",
+    "facility_type": "Health Center",
+    "latitude": 7.823083,
+    "longitude": 35.822117
+  },
+  {
+    "name": "Yaya HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Arbegona",
+    "facility_type": "Health Center",
+    "latitude": 6.690667,
+    "longitude": 38.722167
+  },
+  {
+    "name": "Yello upgrading HC",
+    "region": "SNNP",
+    "zone": "Dawor",
+    "woreda": "Loma",
+    "facility_type": "Health Center",
+    "latitude": 6.9518,
+    "longitude": 37.339733
+  },
+  {
+    "name": "Yena HC",
+    "region": "SNNP",
+    "zone": "Sheka",
+    "woreda": "Masha",
+    "facility_type": "Health Center",
+    "latitude": 7.6253,
+    "longitude": 35.502483
+  },
+  {
+    "name": "Yetibo ( mercy) hospital",
+    "region": "SNNP",
+    "zone": "Gurage",
+    "woreda": "Meskan",
+    "facility_type": "Hospital",
+    "latitude": 8.120183,
+    "longitude": 38.292117
+  },
+  {
+    "name": "Yirba HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Baricha",
+    "facility_type": "Health Center",
+    "latitude": 6.92395,
+    "longitude": 38.3689
+  },
+  {
+    "name": "Yirgachefe HC",
+    "region": "SNNP",
+    "zone": "Gedio",
+    "woreda": "Yirgachaffe",
+    "facility_type": "Health Center",
+    "latitude": 6.155767,
+    "longitude": 38.205483
+  },
+  {
+    "name": "Yirgalem HC",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Yirgalem Town",
+    "facility_type": "Health Center",
+    "latitude": 6.756667,
+    "longitude": 38.408833
+  },
+  {
+    "name": "Yirgalem hospital",
+    "region": "SNNP",
+    "zone": "Sidama",
+    "woreda": "Yirgalem Town",
+    "facility_type": "Hospital",
+    "latitude": 6.743117,
+    "longitude": 38.38955
+  },
+  {
+    "name": "Zada HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Dita",
+    "facility_type": "Health Center",
+    "latitude": 6.307517,
+    "longitude": 37.490217
+  },
+  {
+    "name": "Zefine HC",
+    "region": "SNNP",
+    "zone": "Gamo Goffa",
+    "woreda": "Boreda",
+    "facility_type": "Health Center",
+    "latitude": 6.472467,
+    "longitude": 37.63715
+  }
+]

@@ -674,20 +674,20 @@ paths:
         - bearerAuth: []
       parameters:
         - in: query
-          name: page
-          schema:
-            type: integer
-            default: 1
-        - in: query
-          name: limit
-          schema:
-            type: integer
-            default: 20
-        - in: query
-          name: household_id
+          name: region
           schema:
             type: string
-            format: uuid
+          description: Filter by region name
+        - in: query
+          name: zone
+          schema:
+            type: string
+          description: Filter by zone name
+        - in: query
+          name: woreda
+          schema:
+            type: string
+          description: Filter by woreda name
       responses:
         "200":
           description: Paged caregiver profiles
@@ -1059,6 +1059,10 @@ paths:
   /clinics/upload-csv:
     post:
       summary: Bulk upload clinics via CSV
+      description: >
+        CSV must have headers: name,region,zone,woreda,facility_type,latitude,longitude.
+        Accepted alternative header names: HF_Name,Region,Zone,Woreda,HF_Type,Y,X.
+        clinic_code is auto-generated from name. Lat/lng values use Y (latitude) and X (longitude).
       tags: [Clinics]
       security:
         - bearerAuth: []
@@ -3405,22 +3409,16 @@ components:
           format: uuid
         clinic_code:
           type: string
-          nullable: true
+          description: Auto-generated from facility name
         name:
           type: string
-        region_id:
+        region:
           type: string
-          format: uuid
-        zone_id:
+        zone:
           type: string
-          format: uuid
-        woreda_id:
+        woreda:
           type: string
-          format: uuid
-        kebele_id:
-          type: string
-          format: uuid
-        address_line:
+        facility_type:
           type: string
           nullable: true
         latitude:
@@ -3429,15 +3427,12 @@ components:
         longitude:
           type: number
           nullable: true
-        phone:
-          type: string
-          nullable: true
         is_active:
           type: boolean
         distance_km:
           type: number
           nullable: true
-          description: Distance from user location in kilometers
+          description: Distance from user location in kilometers (computed)
         created_at:
           type: string
           format: date-time
@@ -3453,26 +3448,17 @@ components:
               $ref: "#/components/schemas/Clinic"
     CreateClinicRequest:
       type: object
-      required: [name, region_id, zone_id, woreda_id, kebele_id]
+      required: [name, region, zone, woreda]
       properties:
-        clinic_code:
-          type: string
-          nullable: true
         name:
           type: string
-        region_id:
+        region:
           type: string
-          format: uuid
-        zone_id:
+        zone:
           type: string
-          format: uuid
-        woreda_id:
+        woreda:
           type: string
-          format: uuid
-        kebele_id:
-          type: string
-          format: uuid
-        address_line:
+        facility_type:
           type: string
           nullable: true
         latitude:
@@ -3480,19 +3466,19 @@ components:
           nullable: true
         longitude:
           type: number
-          nullable: true
-        phone:
-          type: string
           nullable: true
     UpdateClinicRequest:
       type: object
       properties:
-        clinic_code:
-          type: string
-          nullable: true
         name:
           type: string
-        address_line:
+        region:
+          type: string
+        zone:
+          type: string
+        woreda:
+          type: string
+        facility_type:
           type: string
           nullable: true
         latitude:
@@ -3500,9 +3486,6 @@ components:
           nullable: true
         longitude:
           type: number
-          nullable: true
-        phone:
-          type: string
           nullable: true
         is_active:
           type: boolean
