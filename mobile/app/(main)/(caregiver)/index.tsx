@@ -1,55 +1,461 @@
-import { View, Text, Pressable, ActivityIndicator } from "react-native"
+import { useState, useEffect } from "react"
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator } from "react-native"
 import { useTranslation } from "react-i18next"
-import { LogOut } from "lucide-react-native"
-import { ScreenWrapper, Container } from "@/components/layout"
-import { NotificationBell } from "@/components/NotificationBell"
+import { router } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { Bell } from "lucide-react-native"
+import { ScreenWrapper } from "@/components/layout"
 import { useAuthStore } from "@/store/authStore"
-import { useLogout } from "@/hooks/useAuth"
 import { useProfile } from "@/hooks/useProfile"
-import { ShimmerProfileCard } from "@/components/Shimmer"
+import { useToast } from "@/components/ToastProvider"
+import { getUnreadCount } from "@/api/notifications"
 import { colors } from "@/constants/theme"
+import { LinearGradient } from "expo-linear-gradient"
 
 export default function HomeScreen() {
   const { t } = useTranslation()
+  const insets = useSafeAreaInsets()
   const profile = useAuthStore((s) => s.profile)
-  const logout = useLogout()
   const { isFetching } = useProfile()
+  const { showToast } = useToast()
+  
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  // Fetch unread count for notification badge
+  useEffect(() => {
+    const fetchCount = async () => {
+      if (!profile?.id) return
+      try {
+        const res = await getUnreadCount()
+        if (res.data?.success && res.data?.data) {
+          setUnreadCount(res.data.data.unread_count)
+        }
+      } catch {
+        // silent fallback
+      }
+    }
+    fetchCount()
+  }, [profile?.id])
+
+  // Get dynamic greeting based on system time
+  const getGreeting = () => {
+    const hour = new Date().getHours()
+    if (hour < 12) return "Good Morning"
+    if (hour < 17) return "Good Afternoon"
+    return "Good Evening"
+  }
+
+  const firstName = profile?.full_name?.split(" ")[0] || "Sarah"
 
   return (
-    <ScreenWrapper>
-      <NotificationBell />
-      <Container>
-        <View className="flex-1 items-center justify-center gap-4">
-          <Text className="text-2xl font-semibold text-gray-800">{t("main.dashboard")}</Text>
-          <Text className="text-sm text-gray-400">{t("main.welcome")}</Text>
-
-          {isFetching && !profile && <ShimmerProfileCard />}
-
-          {profile && (
-            <View className="mt-4 items-center gap-1 rounded-xl bg-gray-50 px-6 py-4">
-              <Text className="text-base font-medium text-gray-700">{profile.full_name}</Text>
-              <Text className="text-sm capitalize text-gray-500">{profile.role}</Text>
-              <Text className="text-xs text-gray-400">{profile.phone ?? t("main.noPhone")}</Text>
-            </View>
-          )}
-
+    <ScreenWrapper withSafeArea={false} style={{ backgroundColor: "#F7FAFD" }}>
+      {/* ── Header ── */}
+      <View
+        style={{
+          paddingTop: insets.top + 12,
+          paddingBottom: 12,
+          paddingHorizontal: 20,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: "#ffffff",
+          borderBottomWidth: 1,
+          borderBottomColor: "#F1F5F9",
+        }}
+      >
+        <Image
+          source={require("@assets/svgs/vaxilink logo.png")}
+          style={{ width: 110, height: 48 }}
+          resizeMode="contain"
+        />
+        
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          {/* Notification Bell */}
           <Pressable
-            onPress={() => logout.mutate()}
-            disabled={logout.isPending}
-            className="mt-6 flex-row items-center justify-center gap-2 rounded-xl bg-red-50 px-8 py-3 border border-red-100"
-            style={({ pressed }) => [{ opacity: pressed || logout.isPending ? 0.78 : 1 }]}
+            onPress={() => router.push("/(main)/shared/notifications")}
+            style={({ pressed }) => ({
+              width: 42,
+              height: 42,
+              borderRadius: 21,
+              backgroundColor: pressed ? "#F1F5F9" : "transparent",
+              alignItems: "center",
+              justifyContent: "center",
+              position: "relative",
+            })}
           >
-            {logout.isPending ? (
-              <ActivityIndicator color={colors.danger} size="small" />
-            ) : (
-              <LogOut size={20} color={colors.danger} />
+            <Bell size={24} color={colors.gray[700]} />
+            {unreadCount > 0 && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  width: 9,
+                  height: 9,
+                  borderRadius: 4.5,
+                  backgroundColor: "#EF4444",
+                  borderWidth: 1.5,
+                  borderColor: "#ffffff",
+                }}
+              />
             )}
-            <Text className="font-semibold text-red-500">
-              {logout.isPending ? t("main.loggingOut") : t("main.logout")}
-            </Text>
+          </Pressable>
+
+          {/* User Profile Avatar */}
+          <Pressable
+            onPress={() => router.push("/(main)/(caregiver)/profile")}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.85 : 1,
+            })}
+          >
+            {profile?.avatar_url ? (
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 21,
+                  borderWidth: 1.5,
+                  borderColor: colors.primaryLight,
+                }}
+              />
+            ) : (
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 21,
+                  backgroundColor: "#FEF08A", // bright yellow circle background
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 1.5,
+                  borderColor: "#FDE047",
+                }}
+              >
+                <Text style={{ fontSize: 16, fontWeight: "800", color: "#A16207" }}>
+                  {firstName.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
           </Pressable>
         </View>
-      </Container>
+      </View>
+
+      {/* ── Scrollable Dashboard Content ── */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 110, paddingTop: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Welcome & Greetings */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
+          <Text style={{ fontSize: 26, fontWeight: "800", color: colors.heading, letterSpacing: -0.5 }}>
+            {getGreeting()}, {firstName}
+          </Text>
+          <Text style={{ fontSize: 14, color: colors.gray[500], marginTop: 2, fontWeight: "500" }}>
+            Protecting your child, one vaccine at a time
+          </Text>
+        </View>
+
+        {/* ── Upcoming Vaccine Card (Fixed Blue Card) ── */}
+        <LinearGradient
+          colors={["#2588EB", "#38BDF8"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={{
+            marginHorizontal: 20,
+            marginBottom: 24,
+            borderRadius: 24,
+            padding: 20,
+            shadowColor: colors.primary,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.2,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          {/* Card Title (Full width at the top) */}
+          <Text style={{ color: "#ffffff", fontSize: 18, fontWeight: "700", marginBottom: 12 }}>
+            Upcoming Vaccine
+          </Text>
+
+          {/* Row section containing details and image side-by-side */}
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            {/* Left side details */}
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <View style={{ gap: 3 }}>
+                <Text style={{ color: "#ffffff", fontSize: 15 }}>
+                  <Text style={{ fontWeight: "700" }}>Child: </Text>
+                  <Text style={{ fontWeight: "400" }}>Samuel Bekele</Text>
+                </Text>
+                <Text style={{ color: "#ffffff", fontSize: 14 }}>
+                  <Text style={{ fontWeight: "700" }}>Vaccine: </Text>
+                  <Text style={{ fontWeight: "400" }}>Pentavalent 3</Text>
+                </Text>
+                <Text style={{ color: "#ffffff", fontSize: 14 }}>
+                  <Text style={{ fontWeight: "700" }}>Due: </Text>
+                  <Text style={{ fontWeight: "400" }}>Tomorrow</Text>
+                </Text>
+              </View>
+
+              {/* View Details Button */}
+              <Pressable
+                onPress={() => router.push("/(main)/(caregiver)/schedule")}
+                style={({ pressed }) => ({
+                  backgroundColor: pressed ? "#E8F0FE" : "#ffffff",
+                  alignSelf: "flex-start",
+                  paddingHorizontal: 18,
+                  paddingVertical: 8,
+                  borderRadius: 12,
+                  marginTop: 16,
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 4,
+                  elevation: 2,
+                })}
+              >
+                <Text style={{ color: colors.primary, fontWeight: "700", fontSize: 14 }}>
+                  View Details
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* Right side illustration image */}
+            <Image
+              source={require("@assets/svgs/injection child.png")}
+              style={{
+                width: 116,
+                height: 116,
+              }}
+              resizeMode="contain"
+            />
+          </View>
+        </LinearGradient>
+
+        {/* ── Vaccination Progress ── */}
+        <View style={{ marginBottom: 24 }}>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading, paddingHorizontal: 20, marginBottom: 12 }}>
+            Vaccination Progress
+          </Text>
+          <View
+            style={{
+              marginHorizontal: 20,
+              backgroundColor: "#ffffff",
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: "#E2E8F0",
+              padding: 16,
+              flexDirection: "row",
+              alignItems: "center",
+              shadowColor: "#0F172A",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.04,
+              shadowRadius: 10,
+              elevation: 2,
+            }}
+          >
+            {/* Custom CSS Circular Track */}
+            <View
+              style={{
+                width: 76,
+                height: 76,
+                borderRadius: 38,
+                borderWidth: 6.5,
+                borderColor: "#EBF3FF", // background track
+                borderTopColor: colors.primary, // active segment
+                borderRightColor: colors.primary, // active segment
+                borderLeftColor: colors.primary, // active segment
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontSize: 16, fontWeight: "800", color: colors.heading }}>
+                85%
+              </Text>
+            </View>
+
+            {/* Progress Texts */}
+            <View style={{ flex: 1, marginLeft: 20 }}>
+              <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading }}>
+                85% Completed
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.gray[500], marginTop: 2, fontWeight: "500" }}>
+                11 of 13 vaccines completed
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── Quick Actions ── */}
+        <View>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading, paddingHorizontal: 20, marginBottom: 12 }}>
+            Quick Actions
+          </Text>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              paddingHorizontal: 16,
+              width: "100%",
+            }}
+          >
+            {/* Add Child */}
+            <Pressable
+              onPress={() => router.push("/(main)/(caregiver)/children")}
+              style={({ pressed }) => ({
+                flex: 1,
+                marginHorizontal: 4,
+                backgroundColor: "#EBF3FF", // light blue
+                borderRadius: 18,
+                paddingVertical: 14,
+                paddingHorizontal: 8,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 116,
+                borderWidth: 1,
+                borderColor: "#DBEAFE",
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              })}
+            >
+              <Image
+                source={require("@assets/svgs/add children icon.png")}
+                style={{ width: 44, height: 44 }}
+                resizeMode="contain"
+              />
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: colors.gray[800],
+                  textAlign: "center",
+                  marginTop: 8,
+                }}
+                numberOfLines={2}
+              >
+                Add Child
+              </Text>
+            </Pressable>
+
+            {/* Digital Card */}
+            <Pressable
+              onPress={() => router.push("/(main)/shared/digital-cards")}
+              style={({ pressed }) => ({
+                flex: 1,
+                marginHorizontal: 4,
+                backgroundColor: "#E8F6EE", // light green
+                borderRadius: 18,
+                paddingVertical: 14,
+                paddingHorizontal: 8,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 116,
+                borderWidth: 1,
+                borderColor: "#D1FAE5",
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              })}
+            >
+              <Image
+                source={require("@assets/svgs/digital card.png")}
+                style={{ width: 44, height: 44 }}
+                resizeMode="contain"
+              />
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: colors.gray[800],
+                  textAlign: "center",
+                  marginTop: 8,
+                }}
+                numberOfLines={2}
+              >
+                Digital Card
+              </Text>
+            </Pressable>
+
+            {/* Find Clinic */}
+            <Pressable
+              onPress={() =>
+                showToast({
+                  title: "Coming Soon",
+                  message: "Clinic Finder feature is currently being prepared.",
+                  type: "info",
+                })
+              }
+              style={({ pressed }) => ({
+                flex: 1,
+                marginHorizontal: 4,
+                backgroundColor: "#EBF3FF", // light blue
+                borderRadius: 18,
+                paddingVertical: 14,
+                paddingHorizontal: 8,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 116,
+                borderWidth: 1,
+                borderColor: "#DBEAFE",
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              })}
+            >
+              <Image
+                source={require("@assets/svgs/find clinic.png")}
+                style={{ width: 44, height: 44 }}
+                resizeMode="contain"
+              />
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: colors.gray[800],
+                  textAlign: "center",
+                  marginTop: 8,
+                }}
+                numberOfLines={2}
+              >
+                Find Clinic
+              </Text>
+            </Pressable>
+
+            {/* Health Education */}
+            <Pressable
+              onPress={() => router.push("/(main)/(caregiver)/education")}
+              style={({ pressed }) => ({
+                flex: 1,
+                marginHorizontal: 4,
+                backgroundColor: "#E8F6EE", // light green
+                borderRadius: 18,
+                paddingVertical: 14,
+                paddingHorizontal: 8,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 116,
+                borderWidth: 1,
+                borderColor: "#D1FAE5",
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              })}
+            >
+              <Image
+                source={require("@assets/svgs/education card.png")}
+                style={{ width: 44, height: 44 }}
+                resizeMode="contain"
+              />
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: colors.gray[800],
+                  textAlign: "center",
+                  marginTop: 8,
+                }}
+                numberOfLines={2}
+              >
+                Health Education
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
     </ScreenWrapper>
   )
 }
