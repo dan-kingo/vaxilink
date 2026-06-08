@@ -713,7 +713,7 @@ export default function FindClinicsScreen() {
             <Pressable
               onPress={() =>
                 router.push(
-                  `/(main)/shared/clinic-details?id=${selectedClinic.id}`,
+                  `/(main)/shared/clinic-details?id=${selectedClinic.id}${location ? `&lat=${location.lat}&lon=${location.lon}` : ""}`,
                 )
               }
               style={{

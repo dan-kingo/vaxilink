@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Pressable,
-  Image,
   ScrollView,
   Linking,
   Platform,
@@ -11,11 +10,10 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { ScreenWrapper } from "@/components/layout";
 import { colors } from "@/constants/theme";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, MapPin } from "lucide-react-native";
 import { useClinic } from "@/hooks/useClinic";
 import { Shimmer } from "@/components/Shimmer";
-
-const clinicHeaderImage = require("@assets/svgs/clinics image.png");
+import { ClinicIllustration } from "@/components/ClinicIllustration";
 
 const WEEKDAY_ORDER = [
   "sunday",
@@ -163,7 +161,9 @@ function ClinicDetailsShimmer() {
       <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, alignSelf: "flex-start" }}>
         <Shimmer width={160} height={24} borderRadius={6} />
       </View>
-      <Shimmer width="100%" height={240} borderRadius={0} />
+      <View style={{ marginHorizontal: 20 }}>
+        <Shimmer width="100%" height={200} borderRadius={24} />
+      </View>
       <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
         <Shimmer width={140} height={18} borderRadius={6} />
         <View
@@ -259,7 +259,13 @@ export default function ClinicDetailsScreen() {
       : Array.isArray(params.id)
         ? params.id[0]
         : undefined;
-  const { data: clinic, isLoading, isError, error } = useClinic(clinicId);
+  const userLat = typeof params.lat === "string" ? parseFloat(params.lat) : undefined;
+  const userLon = typeof params.lon === "string" ? parseFloat(params.lon) : undefined;
+  const { data: clinic, isLoading, isError, error } = useClinic(
+    clinicId,
+    userLat,
+    userLon,
+  );
 
   const address = useMemo(() => (clinic ? getAddress(clinic) : ""), [clinic]);
   const todayHours = useMemo(
@@ -331,30 +337,14 @@ export default function ClinicDetailsScreen() {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 10,
+            gap: 6,
             paddingHorizontal: 20,
             paddingTop: 8,
             paddingBottom: 16,
             alignSelf: "flex-start",
           }}
         >
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 10,
-              backgroundColor: colors.white,
-              alignItems: "center",
-              justifyContent: "center",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.06,
-              shadowRadius: 10,
-              elevation: 3,
-            }}
-          >
-            <ArrowLeft size={18} color={colors.heading} />
-          </View>
+          <ArrowLeft size={22} color={colors.heading} />
           <Text
             style={{
               fontSize: 20,
@@ -367,12 +357,21 @@ export default function ClinicDetailsScreen() {
           </Text>
         </Pressable>
 
-        <Image
-          source={clinicHeaderImage}
-          style={{ width: "100%", height: 240 }}
-          resizeMode="cover"
-          fadeDuration={300}
-        />
+        <View
+          style={{
+            marginHorizontal: 20,
+            borderRadius: 24,
+            overflow: "hidden",
+            backgroundColor: colors.white,
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.08,
+            shadowRadius: 24,
+            elevation: 5,
+          }}
+        >
+          <ClinicIllustration width={391} height={200} />
+        </View>
 
         {isError && (
           <View
@@ -451,16 +450,25 @@ export default function ClinicDetailsScreen() {
                       {address}
                     </Text>
                     {distanceLabel && (
-                      <Text
+                      <View
                         style={{
-                          color: colors.primary,
-                          fontSize: 12,
-                          fontWeight: "600",
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 4,
                           marginTop: 8,
                         }}
                       >
-                        {distanceLabel}
-                      </Text>
+                        <MapPin size={13} color={colors.primary} />
+                        <Text
+                          style={{
+                            color: colors.primary,
+                            fontSize: 12,
+                            fontWeight: "600",
+                          }}
+                        >
+                          {distanceLabel}
+                        </Text>
+                      </View>
                     )}
                   </View>
 
@@ -606,7 +614,7 @@ export default function ClinicDetailsScreen() {
                       flexWrap: "wrap",
                     }}
                   >
-                    <View style={{ flex: 1, minWidth: 140 }}>
+                    <View style={{ flex: 1, minWidth: 80 }}>
                       <Text
                         style={{
                           fontSize: 13,
