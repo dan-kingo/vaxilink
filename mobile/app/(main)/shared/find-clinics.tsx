@@ -211,10 +211,10 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function formatDistance(km: number | undefined | null): string {
+function formatDistance(km: number | undefined | null, t: (key: string, opts?: Record<string, unknown>) => string): string {
   if (km === null || km === undefined) return "";
-  if (km < 1) return `${Math.round(km * 1000)} m`;
-  return `${km.toFixed(1)} km`;
+  if (km < 1) return t("findClinics.metersAway", { distance: Math.round(km * 1000) });
+  return t("findClinics.kmAway", { distance: km.toFixed(1) });
 }
 
 export default function FindClinicsScreen() {
@@ -229,6 +229,7 @@ export default function FindClinicsScreen() {
   );
   const [selectedClinic, setSelectedClinic] = useState<any | null>(null);
   const drawerAnim = useRef(new Animated.Value(0)).current;
+  const mapRef = useRef<any>(null);
 
   useEffect(() => {
     (async () => {
@@ -239,15 +240,21 @@ export default function FindClinicsScreen() {
     })();
   }, []);
 
+  const isFiltered = query.trim().length > 0 || selectedServices.length > 0;
   const nearbyQuery = useNearbyClinics(
     location?.lat,
     location?.lon,
-    10,
-    50,
+    100,
+    isFiltered ? 50 : 10,
     selectedServices,
     query,
   );
   const clinics = nearbyQuery.data ?? [];
+  const apiError = nearbyQuery.error
+    ? (nearbyQuery.error as any)?.message ??
+      (nearbyQuery.error as any)?.error ??
+      "API request failed"
+    : null;
 
   useEffect(() => {
     Animated.timing(drawerAnim, {
@@ -262,6 +269,26 @@ export default function FindClinicsScreen() {
       prev.includes(key) ? prev.filter((s) => s !== key) : [...prev, key],
     );
   };
+
+  useEffect(() => {
+    if (clinics.length > 0 && mapRef.current) {
+      const coords = clinics
+        .filter((c: any) => c.latitude && c.longitude)
+        .map((c: any) => ({
+          latitude: c.latitude,
+          longitude: c.longitude,
+        }));
+      if (location) {
+        coords.push({ latitude: location.lat, longitude: location.lon });
+      }
+      if (coords.length > 0) {
+        mapRef.current.fitToCoordinates(coords, {
+          edgePadding: { top: 80, right: 80, bottom: 80, left: 80 },
+          animated: true,
+        });
+      }
+    }
+  }, [clinics, location]);
 
   const onMarkerPress = (clinic: any) => {
     setSelectedClinic(clinic);
@@ -279,8 +306,8 @@ export default function FindClinicsScreen() {
     return {
       latitude: location.lat,
       longitude: location.lon,
-      latitudeDelta: 0.06,
-      longitudeDelta: 0.06,
+      latitudeDelta: 0.5,
+      longitudeDelta: 0.5,
     };
   }, [location]);
 
@@ -312,11 +339,12 @@ export default function FindClinicsScreen() {
                   fontSize: 14,
                 }}
               >
-                Map unavailable — native module not loaded
+                {t("findClinics.mapUnavailable")}
               </Text>
             </View>
           ) : location ? (
             <MapView
+              ref={mapRef}
               style={{ flex: 1 }}
               initialRegion={mapRegion}
               showsUserLocation
@@ -335,7 +363,7 @@ export default function FindClinicsScreen() {
                     longitude: c.longitude ?? 0,
                   }}
                   onPress={() => onMarkerPress(c)}
-                  tracksViewChanges={false}
+                  tracksViewChanges={Platform.OS === "android"}
                 >
                   <View
                     style={{
@@ -479,8 +507,8 @@ export default function FindClinicsScreen() {
           </ScrollView>
         </View>
 
-        {/* No results overlay */}
-        {clinics.length === 0 && !nearbyQuery.isLoading && location && (
+        {/* No results or error overlay */}
+        {location && !nearbyQuery.isLoading && (
           <View
             style={{
               position: "absolute",
@@ -498,18 +526,44 @@ export default function FindClinicsScreen() {
               elevation: 3,
             }}
           >
-            <MapPin size={24} color={colors.gray[300]} />
-            <Text
-              style={{
-                color: colors.gray[500],
-                fontSize: 14,
-                marginTop: 6,
-              }}
-            >
-              {query || selectedServices.length > 0
-                ? "No clinics match your filters"
-                : "No clinics found nearby"}
-            </Text>
+            {apiError ? (
+              <>
+                <Text
+                  style={{
+                    color: colors.danger,
+                    fontSize: 13,
+                    fontWeight: "600",
+                    marginBottom: 4,
+                  }}
+                >
+                  API Error
+                </Text>
+                <Text
+                  style={{
+                    color: colors.gray[600],
+                    fontSize: 13,
+                    textAlign: "center",
+                  }}
+                >
+                  {apiError}
+                </Text>
+              </>
+            ) : clinics.length === 0 ? (
+              <>
+                <MapPin size={24} color={colors.gray[300]} />
+                <Text
+                  style={{
+                    color: colors.gray[500],
+                    fontSize: 14,
+                    marginTop: 6,
+                  }}
+                >
+                  {query || selectedServices.length > 0
+                    ? t("findClinics.noResults")
+                    : t("findClinics.noClinicsNearby")}
+                </Text>
+              </>
+            ) : null}
           </View>
         )}
       </View>
@@ -591,7 +645,7 @@ export default function FindClinicsScreen() {
                       fontWeight: "600",
                     }}
                   >
-                    {formatDistance(selectedClinic.distance_km)} away
+                    {formatDistance(selectedClinic.distance_km, t)}
                   </Text>
                 )}
               <Text
@@ -634,7 +688,9 @@ export default function FindClinicsScreen() {
                     : colors.danger,
                 }}
               >
-                {selectedClinic.open_now ? "Open Now" : "Closed"}
+                {selectedClinic.open_now
+                  ? t("findClinics.openNow")
+                  : t("findClinics.closed")}
               </Text>
             </View>
 
@@ -704,7 +760,7 @@ export default function FindClinicsScreen() {
                   fontSize: 15,
                 }}
               >
-                View Details
+                {t("findClinics.viewDetails")}
               </Text>
               <ChevronRight size={18} color="#fff" />
             </Pressable>
