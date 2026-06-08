@@ -117,94 +117,92 @@ export default function ProfileScreen() {
   return (
     <ScreenWrapper withSafeArea={false}>
       <CaregiverHeader />
-      {/* ── Fixed Profile Card ── */}
-      <View
-        style={{
-          backgroundColor: "#ffffff",
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.gray[200],
-          padding: 20,
-          marginHorizontal: 20,
-          marginTop: 8,
-        }}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          {/* Tappable Avatar */}
-          <Pressable onPress={handleAvatarPress} disabled={uploadingAvatar}>
-            {profile?.avatar_url ? (
-              <Image
-                source={{ uri: profile.avatar_url }}
-                style={{
-                  width: 90,
-                  height: 90,
-                  borderRadius: 45,
-                  borderWidth: 3,
-                  borderColor: colors.primary,
-                }}
-              />
-            ) : (
-              <View
-                style={{
-                  width: 90,
-                  height: 90,
-                  borderRadius: 45,
-                  backgroundColor: colors.gray[100],
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderWidth: 3,
-                  borderColor: colors.primary,
-                }}
-              >
-                {uploadingAvatar ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : (
-                  <User size={40} color={colors.gray[400]} />
-                )}
-              </View>
-            )}
-          </Pressable>
-
-          {/* Profile info */}
-          <View style={{ flex: 1, marginLeft: 16, gap: 2 }}>
-            <Text style={{ fontSize: 18, fontWeight: "700", color: colors.heading }}>
-              {profile?.full_name ?? "User Name"}
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.gray[500], textTransform: "capitalize", marginBottom: 2 }}>
-              {role === "caregiver" ? t("auth.roleCaregiver") : role === "hew" ? t("auth.roleHew") : t("auth.roleAdmin")}
-            </Text>
-            <Text style={{ fontSize: 13, color: colors.gray[600] }}>{profile?.phone ?? t("main.noPhone")}</Text>
-            <Text style={{ fontSize: 13, color: colors.gray[600] }}>{userEmail || "user@email.com"}</Text>
-            {uploadingAvatar && (
-              <Text style={{ fontSize: 11, color: colors.primary, marginTop: 2 }}>{t("editProfile.uploadingPhoto")}</Text>
-            )}
-          </View>
-        </View>
-
-        {/* Edit Profile Button - full width */}
-        <Pressable
-          onPress={() => router.push("/(main)/shared/edit-profile")}
-          style={({ pressed }) => ({
-            backgroundColor: pressed ? colors.primaryDark : colors.primary,
-            borderRadius: 10,
-            paddingVertical: 12,
-            alignItems: "center",
-            marginTop: 16,
-          })}
-        >
-          <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 15 }}>
-            {t("profileCard.editProfile")}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* ── Scrollable Menu Sections ── */}
+      {/* ── Scrollable Content ── */}
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
       >
+        {/* ── Profile Card ── */}
+        <View
+          style={{
+            backgroundColor: "#ffffff",
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.gray[200],
+            padding: 20,
+            marginBottom: 20,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            {/* Tappable Avatar */}
+            <Pressable onPress={handleAvatarPress} disabled={uploadingAvatar}>
+              {profile?.avatar_url ? (
+                <Image
+                  source={{ uri: profile.avatar_url }}
+                  style={{
+                    width: 90,
+                    height: 90,
+                    borderRadius: 45,
+                    borderWidth: 3,
+                    borderColor: colors.primary,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 90,
+                    height: 90,
+                    borderRadius: 45,
+                    backgroundColor: colors.gray[100],
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 3,
+                    borderColor: colors.primary,
+                  }}
+                >
+                  {uploadingAvatar ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <User size={40} color={colors.gray[400]} />
+                  )}
+                </View>
+              )}
+            </Pressable>
+
+            {/* Profile info */}
+            <View style={{ flex: 1, marginLeft: 16, gap: 2 }}>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.heading }}>
+                {profile?.full_name ?? "User Name"}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.gray[500], textTransform: "capitalize", marginBottom: 2 }}>
+                {role === "caregiver" ? t("auth.roleCaregiver") : role === "hew" ? t("auth.roleHew") : t("auth.roleAdmin")}
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.gray[600] }}>{profile?.phone ?? t("main.noPhone")}</Text>
+              <Text style={{ fontSize: 13, color: colors.gray[600] }}>{userEmail || "user@email.com"}</Text>
+              {uploadingAvatar && (
+                <Text style={{ fontSize: 11, color: colors.primary, marginTop: 2 }}>{t("editProfile.uploadingPhoto")}</Text>
+              )}
+            </View>
+          </View>
+
+          {/* Edit Profile Button - full width */}
+          <Pressable
+            onPress={() => router.push("/(main)/shared/edit-profile")}
+            style={({ pressed }) => ({
+              backgroundColor: pressed ? colors.primaryDark : colors.primary,
+              borderRadius: 10,
+              paddingVertical: 12,
+              alignItems: "center",
+              marginTop: 16,
+            })}
+          >
+            <Text style={{ color: "#ffffff", fontWeight: "600", fontSize: 15 }}>
+              {t("profileCard.editProfile")}
+            </Text>
+          </Pressable>
+        </View>
         {sections.map((section) => (
           <View key={section.title} style={{ marginBottom: 20 }}>
             <Text style={{ fontSize: 15, fontWeight: "700", color: colors.heading, marginBottom: 10, paddingLeft: 2 }}>

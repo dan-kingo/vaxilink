@@ -2,7 +2,7 @@ import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { View, Text, Pressable, FlatList, Image, TextInput, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search, RefreshCw } from "lucide-react-native"
+import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search, LucideRefreshCcw } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { Shimmer } from "@/components/Shimmer"
@@ -59,48 +59,54 @@ function ContentCardShimmer() {
   )
 }
 
-function EducationHeader({
-  selectedCategory,
+function EducationBanner() {
+  const { t } = useTranslation()
+
+  return (
+    <View
+      style={{
+        backgroundColor: colors.primary,
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 14,
+      }}
+    >
+      <Image
+        source={require("../../../assets/svgs/health education child.png")}
+        style={{ width: 80, height: 80, borderRadius: 12 }}
+        resizeMode="contain"
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 22, fontWeight: "700", color: "#ffffff" }}>
+          {t("education.title")}
+        </Text>
+        <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
+          {t("education.subtitle")}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+function EducationSearchFilter({
   searchQuery,
   onSearchChange,
   onCategoryToggle,
   onClearSearch,
+  selectedCategory,
 }: {
-  selectedCategory: string | null
   searchQuery: string
   onSearchChange: (text: string) => void
   onCategoryToggle: (key: string) => void
   onClearSearch: () => void
+  selectedCategory: string | null
 }) {
   const { t } = useTranslation()
 
   return (
     <View>
-      <View
-        style={{
-          backgroundColor: colors.primary,
-          borderRadius: 16,
-          padding: 16,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 14,
-        }}
-      >
-        <Image
-          source={require("../../../assets/svgs/health education child.png")}
-          style={{ width: 80, height: 80, borderRadius: 12 }}
-          resizeMode="contain"
-        />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 22, fontWeight: "700", color: "#ffffff" }}>
-            {t("education.title")}
-          </Text>
-          <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
-            {t("education.subtitle")}
-          </Text>
-        </View>
-      </View>
-
       <View
         style={{
           flexDirection: "row",
@@ -110,8 +116,6 @@ function EducationHeader({
           borderWidth: 1,
           borderColor: colors.gray[200],
           paddingHorizontal: 14,
-          marginTop: 16,
-          marginBottom: 12,
         }}
       >
         <Search size={18} color={colors.gray[400]} />
@@ -135,7 +139,7 @@ function EducationHeader({
         )}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12, marginBottom: 8 }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           {CATEGORY_KEYS.map((key) => {
             const isActive = selectedCategory === key
@@ -341,8 +345,10 @@ export default function EducationScreen() {
     }
   }, [data, page])
 
-  const headerContent = (
-    <EducationHeader
+  const listHeader = <View style={{ paddingBottom: 8 }}><EducationBanner /></View>
+
+  const searchFilterBar = (
+    <EducationSearchFilter
       selectedCategory={selectedCategory}
       searchQuery={searchQuery}
       onSearchChange={handleSearchChange}
@@ -359,9 +365,12 @@ export default function EducationScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
+        <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+          {searchFilterBar}
+        </View>
+
         {isLoading && allItems.length === 0 ? (
           <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-            <View style={{ paddingHorizontal: 0, paddingTop: 24 }}>{headerContent}</View>
             {Array.from({ length: 5 }).map((_, i) => (
               <ContentCardShimmer key={i} />
             ))}
@@ -377,9 +386,9 @@ export default function EducationScreen() {
           <FlatList
             data={allItems}
             keyExtractor={keyExtractor}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled"
-            ListHeaderComponent={headerContent}
+            ListHeaderComponent={listHeader}
             renderItem={renderItem}
             refreshing={isFetching}
             onRefresh={() => { setPage(1); setAllItems([]); refetch() }}
@@ -393,17 +402,20 @@ export default function EducationScreen() {
                   <Pressable
                     onPress={handleLoadMore}
                     disabled={isFetching}
-                    hitSlop={12}
                     style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 22,
+                      flexDirection: "row",
                       alignItems: "center",
-                      justifyContent: "center",
+                      gap: 8,
+                      paddingHorizontal: 20,
+                      paddingVertical: 10,
+                      borderRadius: 164,
                       backgroundColor: isFetching ? colors.gray[200] : colors.primary,
                     }}
                   >
-                    <RefreshCw size={20} color={isFetching ? colors.gray[500] : "#ffffff"} />
+                    <LucideRefreshCcw size={18} color={isFetching ? colors.gray[500] : "#ffffff"} />
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: isFetching ? colors.gray[500] : "#ffffff" }}>
+                      {t("education.loadMore")}
+                    </Text>
                   </Pressable>
                 </View>
               ) : null
