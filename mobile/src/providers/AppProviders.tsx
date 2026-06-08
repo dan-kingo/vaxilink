@@ -38,13 +38,21 @@ function BootstrapGate({ children }: { children: ReactNode }) {
 
 function LocalizationGate({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false)
+  const [initError, setInitError] = useState(false)
 
   useEffect(() => {
     let mounted = true
 
-    initI18n().finally(() => {
-      if (mounted) setIsReady(true)
-    })
+    initI18n()
+      .then(() => {
+        if (mounted) setIsReady(true)
+      })
+      .catch(() => {
+        if (mounted) {
+          setInitError(true)
+          setIsReady(true)
+        }
+      })
 
     return () => {
       mounted = false

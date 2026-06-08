@@ -29,23 +29,40 @@ export async function setStoredLanguage(language: SupportedLanguage) {
 export async function initI18n() {
   if (i18n.isInitialized) return i18n
 
-  const language = await getStoredLanguage()
+  try {
+    const language = await getStoredLanguage()
 
-  await i18n.use(initReactI18next).init({
-    compatibilityJSON: "v4",
-    fallbackLng: defaultLanguage,
-    defaultNS: "translation",
-    ns: ["translation"],
-    interpolation: {
-      escapeValue: false,
-    },
-    lng: language,
-    resources,
-    supportedLngs: supportedLanguages,
-    react: {
-      useSuspense: false,
-    },
-  })
+    await i18n.use(initReactI18next).init({
+      compatibilityJSON: "v4",
+      fallbackLng: defaultLanguage,
+      defaultNS: "translation",
+      ns: ["translation"],
+      interpolation: {
+        escapeValue: false,
+      },
+      lng: language,
+      resources,
+      supportedLngs: supportedLanguages,
+      react: {
+        useSuspense: false,
+      },
+    })
+  } catch (e) {
+    console.error("i18n init failed, reinitializing with defaults:", e)
+    if (!i18n.isInitialized) {
+      await i18n.use(initReactI18next).init({
+        compatibilityJSON: "v4",
+        fallbackLng: defaultLanguage,
+        defaultNS: "translation",
+        ns: ["translation"],
+        interpolation: { escapeValue: false },
+        lng: defaultLanguage,
+        resources,
+        supportedLngs: supportedLanguages,
+        react: { useSuspense: false },
+      })
+    }
+  }
 
   return i18n
 }
