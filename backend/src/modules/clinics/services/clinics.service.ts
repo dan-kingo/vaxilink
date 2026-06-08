@@ -5,7 +5,7 @@ import type { Clinic, ClinicCreate, ClinicUpdate, ClinicCsvRow } from "../types/
 const supabase = getSupabaseClient();
 
 const SELECT_FIELDS =
-  "id, clinic_code, name, region_id, zone_id, woreda_id, kebele_id, address_line, latitude, longitude, phone, is_active, created_at, updated_at";
+  "id, clinic_code, name, region, zone, woreda, facility_type, latitude, longitude, is_active, created_at, updated_at";
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -27,60 +27,33 @@ function haversineDistance(
   return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-async function verifyAreaChain(region_id: string, zone_id: string, woreda_id: string, kebele_id: string): Promise<void> {
-  const { data: kebele, error: ke } = await supabase
-    .from("kebeles")
-    .select("woreda_id")
-    .eq("id", kebele_id)
-    .maybeSingle();
-
-  if (ke) throw new ApiError(ke.message, 500);
-  if (!kebele) throw new ApiError("kebele_id not found", 400);
-  if (kebele.woreda_id !== woreda_id) throw new ApiError("kebele_id does not belong to given woreda_id", 400);
-
-  const { data: woreda, error: we } = await supabase
-    .from("woredas")
-    .select("zone_id")
-    .eq("id", woreda_id)
-    .maybeSingle();
-
-  if (we) throw new ApiError(we.message, 500);
-  if (!woreda) throw new ApiError("woreda_id not found", 400);
-  if (woreda.zone_id !== zone_id) throw new ApiError("woreda_id does not belong to given zone_id", 400);
-
-  const { data: zone, error: ze } = await supabase
-    .from("zones")
-    .select("region_id")
-    .eq("id", zone_id)
-    .maybeSingle();
-
-  if (ze) throw new ApiError(ze.message, 500);
-  if (!zone) throw new ApiError("zone_id not found", 400);
-  if (zone.region_id !== region_id) throw new ApiError("zone_id does not belong to given region_id", 400);
+function generateClinicCode(name: string): string {
+  return name
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export async function createClinic(input: ClinicCreate): Promise<Clinic> {
-  await verifyAreaChain(input.region_id, input.zone_id, input.woreda_id, input.kebele_id);
+  const clinic_code = generateClinicCode(input.name);
 
   const { data, error } = await supabase
     .from("clinics")
     .insert({
-      clinic_code: input.clinic_code ?? null,
+      clinic_code,
       name: input.name,
-      region_id: input.region_id,
-      zone_id: input.zone_id,
-      woreda_id: input.woreda_id,
-      kebele_id: input.kebele_id,
-      address_line: input.address_line ?? null,
+      region: input.region,
+      zone: input.zone,
+      woreda: input.woreda,
+      facility_type: input.facility_type ?? null,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
-      phone: input.phone ?? null,
     })
     .select(SELECT_FIELDS)
     .single();
 
   if (error) {
-    if (error.code === "23505") throw new ApiError("A clinic with this name already exists in this area", 409);
+    if (error.code === "23505") throw new ApiError("A clinic with this name already exists", 409);
     throw new ApiError(error.message, 400);
   }
 
@@ -109,10 +82,9 @@ export async function getClinicById(id: string, userLat?: number | undefined, us
 export async function listClinics(params: {
   page: number;
   limit: number;
-  region_id?: string | undefined;
-  zone_id?: string | undefined;
-  woreda_id?: string | undefined;
-  kebele_id?: string | undefined;
+  region?: string | undefined;
+  zone?: string | undefined;
+  woreda?: string | undefined;
 }) {
   const page = Math.max(1, params.page);
   const limit = Math.min(100, Math.max(1, params.limit));
@@ -124,10 +96,9 @@ export async function listClinics(params: {
     .select(SELECT_FIELDS, { count: "exact" })
     .order("name", { ascending: true });
 
-  if (params.region_id) query = query.eq("region_id", params.region_id);
-  if (params.zone_id) query = query.eq("zone_id", params.zone_id);
-  if (params.woreda_id) query = query.eq("woreda_id", params.woreda_id);
-  if (params.kebele_id) query = query.eq("kebele_id", params.kebele_id);
+  if (params.region) query = query.eq("region", params.region);
+  if (params.zone) query = query.eq("zone", params.zone);
+  if (params.woreda) query = query.eq("woreda", params.woreda);
 
   const { data, count, error } = await query.range(from, to);
 
@@ -175,12 +146,13 @@ async function getClinicsWithCoordinates(): Promise<Clinic[]> {
 
 export async function updateClinic(id: string, updates: ClinicUpdate): Promise<Clinic> {
   const safeFields: (keyof ClinicUpdate)[] = [
-    "clinic_code",
     "name",
-    "address_line",
+    "region",
+    "zone",
+    "woreda",
+    "facility_type",
     "latitude",
     "longitude",
-    "phone",
     "is_active",
   ];
 
@@ -196,6 +168,10 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
     throw new ApiError("No valid fields to update", 400);
   }
 
+  if (payload.name) {
+    payload.clinic_code = generateClinicCode(payload.name as string);
+  }
+
   const { data, error } = await supabase
     .from("clinics")
     .update(payload)
@@ -204,7 +180,7 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
     .single();
 
   if (error) {
-    if (error.code === "23505") throw new ApiError("A clinic with this name already exists in this area", 409);
+    if (error.code === "23505") throw new ApiError("A clinic with this name already exists", 409);
     throw new ApiError(error.message, 400);
   }
 
@@ -224,17 +200,17 @@ export async function bulkCreateClinics(rows: ClinicCsvRow[]): Promise<number> {
   let inserted = 0;
 
   for (const row of rows) {
+    const clinic_code = generateClinicCode(row.name);
+
     const { error } = await supabase.from("clinics").insert({
-      clinic_code: row.clinic_code ?? null,
+      clinic_code,
       name: row.name,
-      region_id: row.region_id,
-      zone_id: row.zone_id,
-      woreda_id: row.woreda_id,
-      kebele_id: row.kebele_id,
-      address_line: row.address_line ?? null,
+      region: row.region,
+      zone: row.zone,
+      woreda: row.woreda,
+      facility_type: row.facility_type ?? null,
       latitude: row.latitude ?? null,
       longitude: row.longitude ?? null,
-      phone: row.phone ?? null,
     });
 
     if (!error) inserted++;
@@ -261,21 +237,23 @@ export function parseCsvBuffer(buffer: Buffer): ClinicCsvRow[] {
       row[headers[j]!] = values[j] ?? "";
     }
 
-    if (!row.name || !row.region_id || !row.zone_id || !row.woreda_id || !row.kebele_id) continue;
+    if (!row.name && !row.HF_Name) continue;
 
     const parsed: ClinicCsvRow = {
-      name: row.name,
-      clinic_code: row.clinic_code || undefined,
-      region_id: row.region_id,
-      zone_id: row.zone_id,
-      woreda_id: row.woreda_id,
-      kebele_id: row.kebele_id,
-      address_line: row.address_line || undefined,
-      phone: row.phone || undefined,
+      name: row.name || row.HF_Name || "",
+      region: row.region || row.Region || "",
+      zone: row.zone || row.Zone || "",
+      woreda: row.woreda || row.Woreda || "",
+      facility_type: row.facility_type || row.HF_Type || undefined,
     };
 
-    if (row.latitude) parsed.latitude = parseFloat(row.latitude);
-    if (row.longitude) parsed.longitude = parseFloat(row.longitude);
+    const latVal = row.latitude || row.Y || row.y || row.Latitude;
+    const lonVal = row.longitude || row.X || row.x || row.Longitude;
+
+    if (latVal) parsed.latitude = parseFloat(latVal);
+    if (lonVal) parsed.longitude = parseFloat(lonVal);
+
+    if (!parsed.name || !parsed.region || !parsed.zone || !parsed.woreda) continue;
 
     rows.push(parsed);
   }

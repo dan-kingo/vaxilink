@@ -1,27 +1,23 @@
 import { z } from "zod";
 
-const geoId = z.string().uuid();
-
 export const createClinicSchema = z.object({
-  clinic_code: z.string().max(50).nullish(),
   name: z.string().min(1).max(255),
-  region_id: geoId,
-  zone_id: geoId,
-  woreda_id: geoId,
-  kebele_id: geoId,
-  address_line: z.string().max(255).nullish(),
+  region: z.string().min(1).max(255),
+  zone: z.string().min(1).max(255),
+  woreda: z.string().min(1).max(255),
+  facility_type: z.string().max(100).nullish(),
   latitude: z.number().min(-90).max(90).nullish(),
   longitude: z.number().min(-180).max(180).nullish(),
-  phone: z.string().max(50).nullish(),
 });
 
 export const updateClinicSchema = z.object({
-  clinic_code: z.string().max(50).nullish(),
   name: z.string().min(1).max(255).optional(),
-  address_line: z.string().max(255).nullish(),
+  region: z.string().min(1).max(255).optional(),
+  zone: z.string().min(1).max(255).optional(),
+  woreda: z.string().min(1).max(255).optional(),
+  facility_type: z.string().max(100).nullish(),
   latitude: z.number().min(-90).max(90).nullish(),
   longitude: z.number().min(-180).max(180).nullish(),
-  phone: z.string().max(50).nullish(),
   is_active: z.boolean().optional(),
 });
 
@@ -34,10 +30,9 @@ export const listClinicsQuerySchema = z.object({
     .string()
     .optional()
     .transform((val) => (val ? parseInt(val, 10) : 20)),
-  region_id: geoId.optional(),
-  zone_id: geoId.optional(),
-  woreda_id: geoId.optional(),
-  kebele_id: geoId.optional(),
+  region: z.string().optional(),
+  zone: z.string().optional(),
+  woreda: z.string().optional(),
 });
 
 export const nearbyClinicsQuerySchema = z.object({
