@@ -244,8 +244,8 @@ export default function FindClinicsScreen() {
   const nearbyQuery = useNearbyClinics(
     location?.lat,
     location?.lon,
-    100,
-    isFiltered ? 50 : 10,
+    10,
+    isFiltered ? 50 : 5,
     selectedServices,
     query,
   );
