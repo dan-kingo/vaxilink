@@ -7,6 +7,7 @@ export function getNearbyClinics(params: {
   radius_km?: number;
   limit?: number;
   services?: string[];
+  search?: string;
 }) {
   const query: Record<string, string | number> = {
     lat: String(params.lat),
@@ -16,6 +17,9 @@ export function getNearbyClinics(params: {
   };
   if (params.services && params.services.length > 0) {
     query.services = params.services.join(",");
+  }
+  if (params.search && params.search.trim().length > 0) {
+    query.search = params.search.trim();
   }
   return client.get<ApiResponse<any[]>>("/clinics/nearby", { params: query });
 }

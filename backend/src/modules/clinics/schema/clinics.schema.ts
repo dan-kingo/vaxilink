@@ -91,4 +91,5 @@ export const nearbyClinicsQuerySchema = z.object({
             .filter(Boolean)
         : undefined,
     ),
+  search: z.string().optional(),
 });

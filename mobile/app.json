@@ -39,8 +39,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-sqlite",
-      "expo-font",
-      "react-native-maps"
+      "expo-font"
     ]
   }
 }

@@ -6,8 +6,9 @@ export function useNearbyClinics(
   lat?: number,
   lon?: number,
   radius_km = 10,
-  limit = 5,
+  limit = 50,
   services?: string[],
+  search?: string,
 ) {
   return useQuery({
     queryKey: [
@@ -17,6 +18,7 @@ export function useNearbyClinics(
       radius_km,
       limit,
       services?.join(","),
+      search,
     ],
     queryFn: async () => {
       if (lat === undefined || lon === undefined) return [] as any[];
@@ -26,6 +28,7 @@ export function useNearbyClinics(
         radius_km,
         limit,
         services: services ?? [],
+        search,
       });
       const payload = res.data;
       if (payload && (payload as any).success) {

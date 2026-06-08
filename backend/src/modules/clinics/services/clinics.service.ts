@@ -186,8 +186,12 @@ export async function findNearbyClinics(params: {
   radius_km: number;
   limit: number;
   services?: string[] | undefined;
+  search?: string | undefined;
 }): Promise<Clinic[]> {
-  const clinicsWithCoords = await getClinicsWithCoordinates(params.services);
+  const clinicsWithCoords = await getClinicsWithCoordinates(
+    params.services,
+    params.search,
+  );
 
   const nearby: (Clinic & { distance_km: number })[] = [];
 
@@ -212,6 +216,7 @@ export async function findNearbyClinics(params: {
 
 async function getClinicsWithCoordinates(
   services?: string[] | undefined,
+  search?: string | undefined,
 ): Promise<Clinic[]> {
   let query = supabase
     .from("clinics")
@@ -221,6 +226,10 @@ async function getClinicsWithCoordinates(
 
   if (services && services.length > 0) {
     query = query.overlaps("available_services", services as string[]);
+  }
+
+  if (search && search.trim().length > 0) {
+    query = query.ilike("name", `%${search.trim()}%`);
   }
 
   const { data, error } = await query;
