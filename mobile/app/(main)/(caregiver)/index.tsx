@@ -80,10 +80,7 @@ export default function HomeScreen() {
                   <Text style={{ fontWeight: "700" }}>{t('caregiver.vaccine')}</Text>
                   <Text style={{ fontWeight: "400" }}>Pentavalent 3</Text>
                 </Text>
-                <Text style={{ color: "#ffffff", fontSize: 14 }}>
-                  <Text style={{ fontWeight: "700" }}>{t('caregiver.due')}</Text>
-                  <Text style={{ fontWeight: "400" }}>Tomorrow</Text>
-                </Text>
+                
               </View>
 
               {/* View Details Button */}

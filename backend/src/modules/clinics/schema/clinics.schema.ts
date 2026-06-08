@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+const workingTimeEntrySchema = z.object({
+  day: z.string().min(1).max(20),
+  open: z.string().regex(/^\d{2}:\d{2}$/, "Must be HH:MM format"),
+  close: z.string().regex(/^\d{2}:\d{2}$/, "Must be HH:MM format"),
+});
+
+const availableServicesSchema = z.array(
+  z.enum(["vaccination", "child_immunization", "maternal_care", "health_education"]),
+);
+
 export const createClinicSchema = z.object({
   name: z.string().min(1).max(255),
   region: z.string().min(1).max(255),
@@ -8,6 +18,10 @@ export const createClinicSchema = z.object({
   facility_type: z.string().max(100).nullish(),
   latitude: z.number().min(-90).max(90).nullish(),
   longitude: z.number().min(-180).max(180).nullish(),
+  rating: z.number().min(0).max(5).nullish(),
+  address_line: z.string().max(500).nullish(),
+  working_time: z.array(workingTimeEntrySchema).nullish(),
+  available_services: availableServicesSchema.nullish(),
 });
 
 export const updateClinicSchema = z.object({
@@ -18,6 +32,10 @@ export const updateClinicSchema = z.object({
   facility_type: z.string().max(100).nullish(),
   latitude: z.number().min(-90).max(90).nullish(),
   longitude: z.number().min(-180).max(180).nullish(),
+  rating: z.number().min(0).max(5).nullish(),
+  address_line: z.string().max(500).nullish(),
+  working_time: z.array(workingTimeEntrySchema).nullish(),
+  available_services: availableServicesSchema.nullish(),
   is_active: z.boolean().optional(),
 });
 

@@ -1,13 +1,57 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
-import type { Clinic, ClinicCreate, ClinicUpdate, ClinicCsvRow } from "../types/clinics.types.js";
+import type {
+  Clinic,
+  ClinicCreate,
+  ClinicUpdate,
+  ClinicCsvRow,
+  WorkingTimeEntry,
+} from "../types/clinics.types.js";
 
 const supabase = getSupabaseClient();
 
 const SELECT_FIELDS =
-  "id, clinic_code, name, region, zone, woreda, facility_type, latitude, longitude, is_active, created_at, updated_at";
+  "id, clinic_code, name, region, zone, woreda, facility_type, latitude, longitude, rating, address_line, working_time, available_services, is_active, created_at, updated_at";
 
 const EARTH_RADIUS_KM = 6371;
+
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+function computeOpenNow(workingTime: WorkingTimeEntry[] | null | undefined): boolean {
+  if (!workingTime || workingTime.length === 0) return false;
+
+  const now = new Date();
+  const currentDay = WEEKDAYS[now.getDay()];
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const todaySchedule = workingTime.find((entry) => entry.day === currentDay);
+  if (!todaySchedule) return false;
+
+  const [openHour, openMin] = todaySchedule.open.split(":").map(Number);
+  const [closeHour, closeMin] = todaySchedule.close.split(":").map(Number);
+
+  const openMinutes = (openHour ?? 0) * 60 + (openMin ?? 0);
+  const closeMinutes = (closeHour ?? 0) * 60 + (closeMin ?? 0);
+
+  return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
+}
+
+function enrichWithOpenNow<T extends { working_time: WorkingTimeEntry[] | null }>(
+  clinic: T,
+): T & { open_now: boolean } {
+  return {
+    ...clinic,
+    open_now: computeOpenNow(clinic.working_time),
+  };
+}
 
 function toRad(deg: number): number {
   return (deg * Math.PI) / 180;
@@ -48,6 +92,10 @@ export async function createClinic(input: ClinicCreate): Promise<Clinic> {
       facility_type: input.facility_type ?? null,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
+      rating: input.rating ?? null,
+      address_line: input.address_line ?? null,
+      working_time: input.working_time ?? null,
+      available_services: input.available_services ?? null,
     })
     .select(SELECT_FIELDS)
     .single();
@@ -57,7 +105,7 @@ export async function createClinic(input: ClinicCreate): Promise<Clinic> {
     throw new ApiError(error.message, 400);
   }
 
-  return data as Clinic;
+  return enrichWithOpenNow(data as Clinic);
 }
 
 export async function getClinicById(id: string, userLat?: number | undefined, userLon?: number | undefined): Promise<Clinic> {
@@ -70,7 +118,7 @@ export async function getClinicById(id: string, userLat?: number | undefined, us
   if (error) throw new ApiError(error.message, 500);
   if (!data) throw new ApiError("Clinic not found", 404);
 
-  const clinic = data as Clinic;
+  const clinic = enrichWithOpenNow(data as Clinic);
 
   if (userLat !== undefined && userLon !== undefined && clinic.latitude && clinic.longitude) {
     clinic.distance_km = Math.round(haversineDistance(userLat, userLon, clinic.latitude, clinic.longitude) * 100) / 100;
@@ -104,7 +152,7 @@ export async function listClinics(params: {
 
   if (error) throw new ApiError(error.message, 500);
   return {
-    data: (data as Clinic[]) || [],
+    data: ((data as Clinic[]) || []).map(enrichWithOpenNow),
     total: count || 0,
     page,
     limit,
@@ -130,7 +178,7 @@ export async function findNearbyClinics(params: {
 
   nearby.sort((a, b) => a.distance_km - b.distance_km);
 
-  return nearby.slice(0, params.limit);
+  return nearby.slice(0, params.limit).map(enrichWithOpenNow);
 }
 
 async function getClinicsWithCoordinates(): Promise<Clinic[]> {
@@ -153,6 +201,10 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
     "facility_type",
     "latitude",
     "longitude",
+    "rating",
+    "address_line",
+    "working_time",
+    "available_services",
     "is_active",
   ];
 
@@ -184,7 +236,7 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
     throw new ApiError(error.message, 400);
   }
 
-  return data as Clinic;
+  return enrichWithOpenNow(data as Clinic);
 }
 
 export async function deleteClinic(id: string): Promise<void> {
