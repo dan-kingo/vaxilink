@@ -572,8 +572,8 @@
     "zone": "Akaki Kality",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 981378,
-    "longitude": 474268
+    "latitude": 8.878051,
+    "longitude": 38.765968
   },
   {
     "name": "Akaki hc",
@@ -581,8 +581,8 @@
     "zone": "Akaki Kality",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 980383,
-    "longitude": 476687
+    "latitude": 8.869064,
+    "longitude": 38.787974
   },
   {
     "name": "Woreda 3 hc",
@@ -590,8 +590,8 @@
     "zone": "Akaki Kality",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 979726,
-    "longitude": 475988
+    "latitude": 8.863118,
+    "longitude": 38.78162
   },
   {
     "name": "Woreda 2hc",
@@ -599,8 +599,8 @@
     "zone": "Akaki Kality",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 978311,
-    "longitude": 478615
+    "latitude": 8.850332,
+    "longitude": 38.805518
   },
   {
     "name": "Kilinto hc",
@@ -608,8 +608,8 @@
     "zone": "Akaki Kality",
     "woreda": "9",
     "facility_type": "Health Center",
-    "latitude": 982842,
-    "longitude": 480325
+    "latitude": 8.891324,
+    "longitude": 38.82105
   },
   {
     "name": "Woreda 8 hc",
@@ -617,8 +617,8 @@
     "zone": "Akaki Kality",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 982235,
-    "longitude": 476020
+    "latitude": 8.885812,
+    "longitude": 38.781898
   },
   {
     "name": "Saris hc",
@@ -626,8 +626,8 @@
     "zone": "Akaki Kality",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 989806,
-    "longitude": 474022
+    "latitude": 8.954281,
+    "longitude": 38.763682
   },
   {
     "name": "Gulele hc",
@@ -635,8 +635,8 @@
     "zone": "Arada",
     "woreda": "9",
     "facility_type": "Health Center",
-    "latitude": 996492,
-    "longitude": 472075
+    "latitude": 9.014745,
+    "longitude": 38.745928
   },
   {
     "name": "Woreda 2 hc",
@@ -644,8 +644,8 @@
     "zone": "Arada",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 998786,
-    "longitude": 471286
+    "latitude": 9.035489,
+    "longitude": 38.738735
   },
   {
     "name": "Woreda 5 hc",
@@ -653,8 +653,8 @@
     "zone": "Arada",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 999648,
-    "longitude": 472548
+    "latitude": 9.043294,
+    "longitude": 38.750212
   },
   {
     "name": "Woreda 3 hc",
@@ -662,8 +662,8 @@
     "zone": "Arada",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 999211,
-    "longitude": 474237
+    "latitude": 9.039351,
+    "longitude": 38.765583
   },
   {
     "name": "Woreda 7 hc",
@@ -671,8 +671,8 @@
     "zone": "Gulele",
     "woreda": "7",
     "facility_type": "Health Center",
-    "latitude": 1001813,
-    "longitude": 472083
+    "latitude": 9.062873,
+    "longitude": 38.745967
   },
   {
     "name": "Woreda 5 hc",
@@ -680,8 +680,8 @@
     "zone": "Gulele",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 1001215,
-    "longitude": 472707
+    "latitude": 9.057468,
+    "longitude": 38.751649
   },
   {
     "name": "Woreda1 hc",
@@ -689,8 +689,8 @@
     "zone": "Gulele",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 1001966,
-    "longitude": 473621
+    "latitude": 9.064266,
+    "longitude": 38.759961
   },
   {
     "name": "Woreda 6 hc",
@@ -698,8 +698,8 @@
     "zone": "Gulele",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 1002215,
-    "longitude": 473099
+    "latitude": 9.066515,
+    "longitude": 38.75521
   },
   {
     "name": "Woreda 8 hc",
@@ -707,8 +707,8 @@
     "zone": "Gulele",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 1001674,
-    "longitude": 470998
+    "latitude": 9.061609,
+    "longitude": 38.736095
   },
   {
     "name": "Woreda 10 hc",
@@ -716,8 +716,8 @@
     "zone": "Gulele",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 1001674,
-    "longitude": 469086
+    "latitude": 9.061596,
+    "longitude": 38.718697
   },
   {
     "name": "Woreda 3 hc",
@@ -725,8 +725,8 @@
     "zone": "Gulele",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 999777,
-    "longitude": 471394
+    "latitude": 9.044453,
+    "longitude": 38.739711
   },
   {
     "name": "Woreda 2 hc",
@@ -734,8 +734,8 @@
     "zone": "Gulele",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 999793,
-    "longitude": 474065
+    "latitude": 9.044614,
+    "longitude": 38.764014
   },
   {
     "name": "Woreda 4 hc",
@@ -743,8 +743,8 @@
     "zone": "Gulele",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 1000095,
-    "longitude": 472475
+    "latitude": 9.047336,
+    "longitude": 38.749545
   },
   {
     "name": "Woreda 6 hc",
@@ -752,8 +752,8 @@
     "zone": "Kirkos",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 994330,
-    "longitude": 471700
+    "latitude": 8.995187,
+    "longitude": 38.74253
   },
   {
     "name": "Woreda 5 hc",
@@ -761,8 +761,8 @@
     "zone": "Kirkos",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 993799,
-    "longitude": 472537
+    "latitude": 8.990389,
+    "longitude": 38.750148
   },
   {
     "name": "Woreda 3 hc",
@@ -770,8 +770,8 @@
     "zone": "Kirkos",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 993291,
-    "longitude": 473759
+    "latitude": 8.985802,
+    "longitude": 38.761269
   },
   {
     "name": "Woreda 2 hc",
@@ -779,8 +779,8 @@
     "zone": "Kirkos",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 993985,
-    "longitude": 474737
+    "latitude": 8.992085,
+    "longitude": 38.770162
   },
   {
     "name": "Woreda 4 hc",
@@ -788,8 +788,8 @@
     "zone": "Kirkos",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 996467,
-    "longitude": 472069
+    "latitude": 9.014518,
+    "longitude": 38.745874
   },
   {
     "name": "Teklehaymanot hc",
@@ -797,8 +797,8 @@
     "zone": "Lideta",
     "woreda": "7",
     "facility_type": "Health Center",
-    "latitude": 997285,
-    "longitude": 472307
+    "latitude": 9.021919,
+    "longitude": 38.748034
   },
   {
     "name": "Selam hc",
@@ -806,8 +806,8 @@
     "zone": "Lideta",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 996954,
-    "longitude": 471667
+    "latitude": 9.018921,
+    "longitude": 38.742213
   },
   {
     "name": "Woreda 3 hc",
@@ -815,8 +815,8 @@
     "zone": "Lideta",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 997007,
-    "longitude": 470516
+    "latitude": 9.019393,
+    "longitude": 38.731741
   },
   {
     "name": "Woreda 1 hc",
@@ -824,8 +824,8 @@
     "zone": "Lideta",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 995525,
-    "longitude": 470451
+    "latitude": 9.005988,
+    "longitude": 38.731159
   },
   {
     "name": "Woreda 2 hc",
@@ -833,8 +833,8 @@
     "zone": "Lideta",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 997513,
-    "longitude": 468762
+    "latitude": 9.023957,
+    "longitude": 38.715778
   },
   {
     "name": "Woreda 2 hc",
@@ -842,8 +842,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 991024,
-    "longitude": 469260
+    "latitude": 8.965268,
+    "longitude": 38.720354
   },
   {
     "name": "Woreda 1 hc",
@@ -851,8 +851,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 988870,
-    "longitude": 469747
+    "latitude": 8.945788,
+    "longitude": 38.724799
   },
   {
     "name": "Woreda 7 hc",
@@ -860,8 +860,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "7",
     "facility_type": "Health Center",
-    "latitude": 990167,
-    "longitude": 472529
+    "latitude": 8.957538,
+    "longitude": 38.750098
   },
   {
     "name": "Woreda 6 hc",
@@ -869,8 +869,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 991507,
-    "longitude": 472426
+    "latitude": 8.969657,
+    "longitude": 38.749153
   },
   {
     "name": "Woreda 5 hc",
@@ -878,8 +878,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 991629,
-    "longitude": 471538
+    "latitude": 8.970755,
+    "longitude": 38.741074
   },
   {
     "name": "Woreda 4 hc",
@@ -887,8 +887,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 992357,
-    "longitude": 471000
+    "latitude": 8.977337,
+    "longitude": 38.736175
   },
   {
     "name": "Woreda 11 hc",
@@ -896,8 +896,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "11",
     "facility_type": "Health Center",
-    "latitude": 986824,
-    "longitude": 471543
+    "latitude": 8.927294,
+    "longitude": 38.74115
   },
   {
     "name": "Woreda 12 hc",
@@ -905,8 +905,8 @@
     "zone": "Nifas Silk Lafto",
     "woreda": "12",
     "facility_type": "Health Center",
-    "latitude": 988933,
-    "longitude": 471977
+    "latitude": 8.946373,
+    "longitude": 38.745084
   },
   {
     "name": "Woreda 5 hc",
@@ -914,8 +914,8 @@
     "zone": "Yeka",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 997466,
-    "longitude": 477382
+    "latitude": 9.023585,
+    "longitude": 38.794208
   },
   {
     "name": "Woreda 8 hc",
@@ -923,8 +923,8 @@
     "zone": "Yeka",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 997175,
-    "longitude": 476898
+    "latitude": 9.02095,
+    "longitude": 38.789806
   },
   {
     "name": "Woreda 4 hc",
@@ -932,8 +932,8 @@
     "zone": "Yeka",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 999334,
-    "longitude": 475215
+    "latitude": 9.040469,
+    "longitude": 38.774481
   },
   {
     "name": "Woreda 7 hc",
@@ -941,8 +941,8 @@
     "zone": "Yeka",
     "woreda": "7",
     "facility_type": "Health Center",
-    "latitude": 997703,
-    "longitude": 476220
+    "latitude": 9.025722,
+    "longitude": 38.783634
   },
   {
     "name": "Woreda 13 hc",
@@ -950,8 +950,8 @@
     "zone": "Yeka",
     "woreda": "13",
     "facility_type": "Health Center",
-    "latitude": 998870,
-    "longitude": 486430
+    "latitude": 9.036321,
+    "longitude": 38.876528
   },
   {
     "name": "Woreda 12(1) hc",
@@ -959,8 +959,8 @@
     "zone": "Yeka",
     "woreda": "12",
     "facility_type": "Health Center",
-    "latitude": 1000958,
-    "longitude": 485972
+    "latitude": 9.055205,
+    "longitude": 38.872354
   },
   {
     "name": "Woreda 11 hc",
@@ -968,8 +968,8 @@
     "zone": "Yeka",
     "woreda": "11",
     "facility_type": "Health Center",
-    "latitude": 997837,
-    "longitude": 482750
+    "latitude": 9.026964,
+    "longitude": 38.843048
   },
   {
     "name": "Woreda 12(2) hc",
@@ -977,8 +977,8 @@
     "zone": "Yeka",
     "woreda": "12",
     "facility_type": "Health Center",
-    "latitude": 999127,
-    "longitude": 482819
+    "latitude": 9.038633,
+    "longitude": 38.84367
   },
   {
     "name": "Woreda 10 hc",
@@ -986,8 +986,8 @@
     "zone": "Yeka",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 999307,
-    "longitude": 480370
+    "latitude": 9.040251,
+    "longitude": 38.821386
   },
   {
     "name": "Woreda 9 hc",
@@ -995,8 +995,8 @@
     "zone": "Yeka",
     "woreda": "9",
     "facility_type": "Health Center",
-    "latitude": 998056,
-    "longitude": 481163
+    "latitude": 9.028939,
+    "longitude": 38.828607
   },
   {
     "name": "Woreda 1 hc",
@@ -1004,8 +1004,8 @@
     "zone": "Yeka",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 1001417,
-    "longitude": 474922
+    "latitude": 9.059308,
+    "longitude": 38.771803
   },
   {
     "name": "Woreda 2 hc",
@@ -1013,8 +1013,8 @@
     "zone": "Yeka",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 1001314,
-    "longitude": 475991
+    "latitude": 9.058382,
+    "longitude": 38.781531
   },
   {
     "name": "Woreda 6 hc",
@@ -1022,8 +1022,8 @@
     "zone": "Yeka",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 997707,
-    "longitude": 475490
+    "latitude": 9.025754,
+    "longitude": 38.776992
   },
   {
     "name": "Woreda 14",
@@ -1031,8 +1031,8 @@
     "zone": "Bole",
     "woreda": "14",
     "facility_type": "Health Center",
-    "latitude": 995072,
-    "longitude": 479067
+    "latitude": 9.001939,
+    "longitude": 38.80955
   },
   {
     "name": "Woreda 13",
@@ -1040,8 +1040,8 @@
     "zone": "Bole",
     "woreda": "13",
     "facility_type": "Health Center",
-    "latitude": 993541,
-    "longitude": 480381
+    "latitude": 8.988097,
+    "longitude": 38.821512
   },
   {
     "name": "Woreda 9",
@@ -1049,8 +1049,8 @@
     "zone": "Bole",
     "woreda": "9",
     "facility_type": "Health Center",
-    "latitude": 994295,
-    "longitude": 481453
+    "latitude": 8.994922,
+    "longitude": 38.831262
   },
   {
     "name": "Woreda 10(1)",
@@ -1058,8 +1058,8 @@
     "zone": "Bole",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 993853,
-    "longitude": 484623
+    "latitude": 8.990936,
+    "longitude": 38.860103
   },
   {
     "name": "Woreda 10(2)",
@@ -1067,8 +1067,8 @@
     "zone": "Bole",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 996158,
-    "longitude": 486967
+    "latitude": 9.011792,
+    "longitude": 38.881422
   },
   {
     "name": "Woreda 10(3)",
@@ -1076,8 +1076,8 @@
     "zone": "Bole",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 993997,
-    "longitude": 488122
+    "latitude": 8.992249,
+    "longitude": 38.891936
   },
   {
     "name": "Woreda 8",
@@ -1085,8 +1085,8 @@
     "zone": "Bole",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 995987,
-    "longitude": 481948
+    "latitude": 9.010228,
+    "longitude": 38.835758
   },
   {
     "name": "Woreda 12",
@@ -1094,8 +1094,8 @@
     "zone": "Bole",
     "woreda": "12",
     "facility_type": "Health Center",
-    "latitude": 989500,
-    "longitude": 475991
+    "latitude": 8.951525,
+    "longitude": 38.781595
   },
   {
     "name": "Woreda 10",
@@ -1103,8 +1103,8 @@
     "zone": "Addis Ketema",
     "woreda": "10",
     "facility_type": "Health Center",
-    "latitude": 1000065,
-    "longitude": 468808
+    "latitude": 9.047041,
+    "longitude": 38.716179
   },
   {
     "name": "Woreda 5",
@@ -1112,8 +1112,8 @@
     "zone": "Addis Ketema",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 999812,
-    "longitude": 469292
+    "latitude": 9.044756,
+    "longitude": 38.720585
   },
   {
     "name": "Woreda 6",
@@ -1121,8 +1121,8 @@
     "zone": "Addis Ketema",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 999604,
-    "longitude": 470601
+    "latitude": 9.042883,
+    "longitude": 38.732497
   },
   {
     "name": "Woreda 7",
@@ -1130,8 +1130,8 @@
     "zone": "Addis Ketema",
     "woreda": "7",
     "facility_type": "Health Center",
-    "latitude": 998751,
-    "longitude": 470977
+    "latitude": 9.03517,
+    "longitude": 38.735923
   },
   {
     "name": "Woreda 1",
@@ -1139,8 +1139,8 @@
     "zone": "Addis Ketema",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 998079,
-    "longitude": 471623
+    "latitude": 9.029096,
+    "longitude": 38.741806
   },
   {
     "name": "Woreda 3",
@@ -1148,8 +1148,8 @@
     "zone": "Addis Ketema",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 997106,
-    "longitude": 469485
+    "latitude": 9.020281,
+    "longitude": 38.722359
   },
   {
     "name": "Woreda 2",
@@ -1157,8 +1157,8 @@
     "zone": "Addis Ketema",
     "woreda": "2",
     "facility_type": "Health Center",
-    "latitude": 997486,
-    "longitude": 470007
+    "latitude": 9.023722,
+    "longitude": 38.727106
   },
   {
     "name": "Woreda 8",
@@ -1166,8 +1166,8 @@
     "zone": "Addis Ketema",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 998070,
-    "longitude": 470066
+    "latitude": 9.029004,
+    "longitude": 38.727639
   },
   {
     "name": "Alem bank hc",
@@ -1175,8 +1175,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "4",
     "facility_type": "Health Center",
-    "latitude": 998055,
-    "longitude": 469938
+    "latitude": 9.028868,
+    "longitude": 38.726474
   },
   {
     "name": "Woreda 3 hc",
@@ -1184,8 +1184,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "3",
     "facility_type": "Health Center",
-    "latitude": 993317,
-    "longitude": 464472
+    "latitude": 8.985973,
+    "longitude": 38.67678
   },
   {
     "name": "Woreda 1 hc",
@@ -1193,8 +1193,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "1",
     "facility_type": "Health Center",
-    "latitude": 992468,
-    "longitude": 468097
+    "latitude": 8.978321,
+    "longitude": 38.709764
   },
   {
     "name": "Woreda 5 hc",
@@ -1202,8 +1202,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "5",
     "facility_type": "Health Center",
-    "latitude": 993981,
-    "longitude": 467459
+    "latitude": 8.992001,
+    "longitude": 38.703949
   },
   {
     "name": "Woreda 13 hc",
@@ -1211,8 +1211,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "13",
     "facility_type": "Health Center",
-    "latitude": 1000394,
-    "longitude": 466625
+    "latitude": 9.05,
+    "longitude": 38.696313
   },
   {
     "name": "Woreda 13 hc",
@@ -1220,8 +1220,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "13",
     "facility_type": "Health Center",
-    "latitude": 999541,
-    "longitude": 466873
+    "latitude": 9.042287,
+    "longitude": 38.698576
   },
   {
     "name": "Woreda 11 hc",
@@ -1229,8 +1229,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "11",
     "facility_type": "Health Center",
-    "latitude": 999290,
-    "longitude": 467514
+    "latitude": 9.040021,
+    "longitude": 38.70441
   },
   {
     "name": "Woreda 6 hc",
@@ -1238,8 +1238,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "6",
     "facility_type": "Health Center",
-    "latitude": 994980,
-    "longitude": 466770
+    "latitude": 9.001032,
+    "longitude": 38.697673
   },
   {
     "name": "Woreda 8 hc",
@@ -1247,8 +1247,8 @@
     "zone": "Kolfe Keraneyo",
     "woreda": "8",
     "facility_type": "Health Center",
-    "latitude": 996816,
-    "longitude": 466055
+    "latitude": 9.017633,
+    "longitude": 38.691154
   },
   {
     "name": "Addis ketema",
@@ -1256,8 +1256,8 @@
     "zone": "Addis Ketema",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 998734.721987,
-    "longitude": 469323.502501
+    "latitude": 9.035012,
+    "longitude": 38.720879
   },
   {
     "name": "Kotebe hc",
@@ -1265,8 +1265,8 @@
     "zone": "Addis Ketema",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 997544.764842,
-    "longitude": 480703.707359
+    "latitude": 9.024313,
+    "longitude": 38.82443
   },
   {
     "name": "Woreda 7 hc",
@@ -1274,8 +1274,8 @@
     "zone": "Addis Ketema",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 998672.126696,
-    "longitude": 469259.34236
+    "latitude": 9.034445,
+    "longitude": 38.720295
   },
   {
     "name": "Kality hc",
@@ -1283,8 +1283,8 @@
     "zone": "Akaki Kality",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 984930.725724,
-    "longitude": 474932.978788
+    "latitude": 8.910189,
+    "longitude": 38.771996
   },
   {
     "name": "Arada hc",
@@ -1292,8 +1292,8 @@
     "zone": "Arada",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 998669.62575,
-    "longitude": 472715.902391
+    "latitude": 9.034445,
+    "longitude": 38.751746
   },
   {
     "name": "Gulele hc",
@@ -1301,8 +1301,8 @@
     "zone": "Arada",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 1002068.18211,
-    "longitude": 471256.586467
+    "latitude": 9.065176,
+    "longitude": 38.738446
   },
   {
     "name": "Kebena hc",
@@ -1310,8 +1310,8 @@
     "zone": "Arada",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 997614.238829,
-    "longitude": 475003.128746
+    "latitude": 9.024913,
+    "longitude": 38.772563
   },
   {
     "name": "Bole 17/20 hc",
@@ -1319,8 +1319,8 @@
     "zone": "Bole",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 993186.601255,
-    "longitude": 475288.004876
+    "latitude": 8.984866,
+    "longitude": 38.77518
   },
   {
     "name": "Bole 17 hc",
@@ -1328,8 +1328,8 @@
     "zone": "Bole",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 995102.00047,
-    "longitude": 476577.028575
+    "latitude": 9.002198,
+    "longitude": 38.786896
   },
   {
     "name": "Selam hc",
@@ -1337,8 +1337,8 @@
     "zone": "Gulele",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 1000582.44357,
-    "longitude": 469704.077489
+    "latitude": 9.051727,
+    "longitude": 38.724329
   },
   {
     "name": "Sheromeda hc",
@@ -1346,8 +1346,8 @@
     "zone": "Gulele",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 1000661.09087,
-    "longitude": 473092.753743
+    "latitude": 9.05246,
+    "longitude": 38.755163
   },
   {
     "name": "Kazanchis hc",
@@ -1355,8 +1355,8 @@
     "zone": "Kirkos",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 995659.545379,
-    "longitude": 474728.95831
+    "latitude": 9.007231,
+    "longitude": 38.770079
   },
   {
     "name": "Kirkos hc",
@@ -1364,8 +1364,8 @@
     "zone": "Kirkos",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 996577.297352,
-    "longitude": 471666.650441
+    "latitude": 9.015514,
+    "longitude": 38.742212
   },
   {
     "name": "Meshualekia hc",
@@ -1373,8 +1373,8 @@
     "zone": "Kirkos",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 995691.771148,
-    "longitude": 473329.40072
+    "latitude": 9.007514,
+    "longitude": 38.757346
   },
   {
     "name": "Kolfe hc",
@@ -1382,8 +1382,8 @@
     "zone": "kolfe keraniyo",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 999218.671462,
-    "longitude": 467770.544829
+    "latitude": 9.039378,
+    "longitude": 38.706745
   },
   {
     "name": "Beletshachew hc",
@@ -1391,8 +1391,8 @@
     "zone": "Lideta",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 995763.37025,
-    "longitude": 471037.732202
+    "latitude": 9.008148,
+    "longitude": 38.736496
   },
   {
     "name": "Kebele 18hc",
@@ -1400,8 +1400,8 @@
     "zone": "Lideta",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 997344.265178,
-    "longitude": 470971.093616
+    "latitude": 9.022446,
+    "longitude": 38.735879
   },
   {
     "name": "Ledeta hc",
@@ -1409,8 +1409,8 @@
     "zone": "Lideta",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 995125.429824,
-    "longitude": 471660.131663
+    "latitude": 9.002381,
+    "longitude": 38.742162
   },
   {
     "name": "Tekele hamanot hc",
@@ -1418,8 +1418,8 @@
     "zone": "Lideta",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 997340.14125,
-    "longitude": 471584.755898
+    "latitude": 9.022413,
+    "longitude": 38.741462
   },
   {
     "name": "Woreda 24 hc",
@@ -1427,8 +1427,8 @@
     "zone": "kolfe keraniyo",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 993931.464907,
-    "longitude": 469204.42069
+    "latitude": 8.991566,
+    "longitude": 38.719829
   },
   {
     "name": "Nifas silk lafto no 2 hc",
@@ -1436,8 +1436,8 @@
     "zone": "Nefas silk lafto",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 993255.202992,
-    "longitude": 469299.16932
+    "latitude": 8.98545,
+    "longitude": 38.720695
   },
   {
     "name": "Nifas silk laffto no 1hc",
@@ -1445,8 +1445,8 @@
     "zone": "Nifas silk Lafto",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 990123.725386,
-    "longitude": 473472.29163
+    "latitude": 8.957152,
+    "longitude": 38.758679
   },
   {
     "name": "Entoto no 1hc",
@@ -1454,8 +1454,8 @@
     "zone": "Yeka",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 999274.792489,
-    "longitude": 477286.514419
+    "latitude": 9.039945,
+    "longitude": 38.79333
   },
   {
     "name": "Yeka hc",
@@ -1463,7 +1463,7 @@
     "zone": "Yeka",
     "woreda": " ",
     "facility_type": "Health Center",
-    "latitude": 997181.963499,
-    "longitude": 476900.643737
+    "latitude": 9.021013,
+    "longitude": 38.78983
   }
 ]

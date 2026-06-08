@@ -250,8 +250,14 @@ export function parseCsvBuffer(buffer: Buffer): ClinicCsvRow[] {
     const latVal = row.latitude || row.Y || row.y || row.Latitude;
     const lonVal = row.longitude || row.X || row.x || row.Longitude;
 
-    if (latVal) parsed.latitude = parseFloat(latVal);
-    if (lonVal) parsed.longitude = parseFloat(lonVal);
+    if (latVal) {
+      const lat = parseFloat(latVal);
+      if (lat >= -90 && lat <= 90) parsed.latitude = lat;
+    }
+    if (lonVal) {
+      const lon = parseFloat(lonVal);
+      if (lon >= -180 && lon <= 180) parsed.longitude = lon;
+    }
 
     if (!parsed.name || !parsed.region || !parsed.zone || !parsed.woreda) continue;
 
