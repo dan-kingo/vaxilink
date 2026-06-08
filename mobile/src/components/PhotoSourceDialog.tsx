@@ -121,7 +121,7 @@ export function PhotoSourceDialog({ visible, onSelect, onCancel }: PhotoSourceDi
                   {t("common.gallery")}
                 </Text>
                 <Text style={{ fontSize: 12, color: colors.gray[500], marginTop: 1 }}>
-                  {t("common.photoLibraryAccessRequired")}
+                  {t("status.photoLibraryAccessRequired")}
                 </Text>
               </View>
             </Pressable>

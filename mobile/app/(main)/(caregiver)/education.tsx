@@ -359,12 +359,9 @@ export default function EducationScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
-        <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
-          {headerContent}
-        </View>
-
         {isLoading && allItems.length === 0 ? (
           <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+            <View style={{ paddingHorizontal: 0, paddingTop: 24 }}>{headerContent}</View>
             {Array.from({ length: 5 }).map((_, i) => (
               <ContentCardShimmer key={i} />
             ))}
@@ -380,8 +377,9 @@ export default function EducationScreen() {
           <FlatList
             data={allItems}
             keyExtractor={keyExtractor}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={headerContent}
             renderItem={renderItem}
             refreshing={isFetching}
             onRefresh={() => { setPage(1); setAllItems([]); refetch() }}
@@ -395,20 +393,17 @@ export default function EducationScreen() {
                   <Pressable
                     onPress={handleLoadMore}
                     disabled={isFetching}
+                    hitSlop={12}
                     style={{
-                      flexDirection: "row",
+                      width: 44,
+                      height: 44,
+                      borderRadius: 22,
                       alignItems: "center",
-                      gap: 8,
-                      paddingHorizontal: 20,
-                      paddingVertical: 10,
-                      borderRadius: 8,
+                      justifyContent: "center",
                       backgroundColor: isFetching ? colors.gray[200] : colors.primary,
                     }}
                   >
-                    <RefreshCw size={18} color={isFetching ? colors.gray[500] : "#ffffff"} />
-                    <Text style={{ fontSize: 14, fontWeight: "600", color: isFetching ? colors.gray[500] : "#ffffff" }}>
-                      {t("education.loadMore")}
-                    </Text>
+                    <RefreshCw size={20} color={isFetching ? colors.gray[500] : "#ffffff"} />
                   </Pressable>
                 </View>
               ) : null
