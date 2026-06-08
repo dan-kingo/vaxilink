@@ -1,8 +1,80 @@
-import React from "react"
-import { View, Text, Pressable, StyleSheet } from "react-native"
+import React, { useRef, useEffect } from "react"
+import { View, Text, Pressable, Animated, StyleSheet } from "react-native"
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { colors } from "@/constants/theme"
+
+function TabItem({
+  route,
+  isFocused,
+  options,
+  onPress,
+  onLongPress,
+  label,
+}: {
+  route: any
+  isFocused: boolean
+  options: any
+  onPress: () => void
+  onLongPress: () => void
+  label: string
+}) {
+  const scaleAnim = useRef(new Animated.Value(isFocused ? 1 : 0)).current
+  const translateYAnim = useRef(new Animated.Value(isFocused ? -24 : 0)).current
+
+  useEffect(() => {
+    Animated.spring(scaleAnim, {
+      toValue: isFocused ? 1 : 0,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 200,
+      mass: 0.5,
+    }).start()
+
+    Animated.spring(translateYAnim, {
+      toValue: isFocused ? -24 : 0,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 200,
+      mass: 0.5,
+    }).start()
+  }, [isFocused])
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={isFocused ? { selected: true } : {}}
+      accessibilityLabel={options.tabBarAccessibilityLabel}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={styles.tabItem}
+    >
+      <Animated.View style={[styles.iconContainer, { transform: [{ translateY: translateYAnim }] }]}>
+        <Animated.View
+          style={[
+            styles.activeBackground,
+            {
+              transform: [{ scale: scaleAnim }],
+              opacity: scaleAnim.interpolate({
+                inputRange: [0, 0.5, 1],
+                outputRange: [0, 0.3, 1],
+              }),
+            },
+          ]}
+        />
+        {options.tabBarIcon &&
+          options.tabBarIcon({
+            focused: isFocused,
+            color: isFocused ? colors.white : "#7C8B9E",
+            size: isFocused ? 26 : 24,
+          })}
+      </Animated.View>
+      <Text style={[styles.tabLabel, { color: isFocused ? colors.primary : "#7C8B9E" }]}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets()
@@ -13,11 +85,9 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key]
           const label =
-            options.tabBarLabel !== undefined
-              ? options.tabBarLabel
-              : options.title !== undefined
-                ? options.title
-                : route.name
+            (options.tabBarLabel as string) ??
+            (options.title as string) ??
+            route.name
 
           const isFocused = state.index === index
 
@@ -41,28 +111,15 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
           }
 
           return (
-            <Pressable
+            <TabItem
               key={route.key}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
+              route={route}
+              isFocused={isFocused}
+              options={options}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={styles.tabItem}
-            >
-              <View style={[styles.iconContainer, isFocused && styles.iconContainerActive]}>
-                {isFocused && <View style={styles.activeBackground} />}
-                {options.tabBarIcon &&
-                  options.tabBarIcon({
-                    focused: isFocused,
-                    color: isFocused ? colors.white : "#7C8B9E",
-                    size: isFocused ? 26 : 24,
-                  })}
-              </View>
-              <Text style={[styles.tabLabel, { color: isFocused ? colors.primary : "#7C8B9E" }]}>
-                {label as string}
-              </Text>
-            </Pressable>
+              label={label}
+            />
           )
         })}
       </View>

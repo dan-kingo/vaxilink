@@ -25,7 +25,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <View className="flex-1 items-center justify-center bg-black/40 px-6">
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(232, 240, 254, 0.85)", paddingHorizontal: 24 }}>
         <View
           style={{
             width: "100%",

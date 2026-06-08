@@ -16,7 +16,7 @@ export function PhotoSourceDialog({ visible, onSelect, onCancel }: PhotoSourceDi
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
-      <Pressable className="flex-1 bg-black/40" onPress={onCancel}>
+      <Pressable style={{ flex: 1, backgroundColor: "rgba(232, 240, 254, 0.85)" }} onPress={onCancel}>
         <View style={{ flex: 1, justifyContent: "flex-end" }}>
           <Pressable
             style={{
