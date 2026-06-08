@@ -8,6 +8,7 @@ import {
   FlatList,
   Animated,
   Dimensions,
+  Platform,
 } from "react-native";
 import * as Location from "expo-location";
 import { useNearbyClinics } from "@/hooks/useNearbyClinics";
@@ -16,13 +17,133 @@ import { ScreenWrapper } from "@/components/layout";
 import { colors } from "@/constants/theme";
 
 let MapView: any, Marker: any, UrlTile: any;
-try {
-  const maps = require("react-native-maps");
-  MapView = maps.default;
-  Marker = maps.Marker;
-  UrlTile = maps.UrlTile;
-} catch {
+if (Platform.OS !== "web") {
+  try {
+    const maps = require("react-native-maps");
+    MapView = maps.default || maps;
+    Marker = maps.Marker;
+    UrlTile = maps.UrlTile;
+  } catch (error) {
+    console.warn("Failed to load react-native-maps on native:", error);
+    MapView = Marker = UrlTile = null;
+  }
+} else {
   MapView = Marker = UrlTile = null;
+}
+
+function WebMap({
+  location,
+  clinics,
+  onMarkerPress,
+}: {
+  location: { lat: number; lon: number } | null;
+  clinics: any[];
+  onMarkerPress: (clinic: any) => void;
+}) {
+  const [htmlContent, setHtmlContent] = useState("");
+
+  useEffect(() => {
+    const userLoc = location ? JSON.stringify(location) : "null";
+    const clinicsJson = JSON.stringify(clinics);
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <style>
+          html, body, #map {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6;
+          }
+          .leaflet-control-attribution {
+            display: none !important;
+          }
+        </style>
+      </head>
+      <body>
+        <div id="map"></div>
+        <script>
+          const userLoc = ${userLoc};
+          const clinics = ${clinicsJson};
+
+          const map = L.map('map', {
+            zoomControl: false
+          });
+
+          L.control.zoom({
+            position: 'bottomright'
+          }).addTo(map);
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+          }).addTo(map);
+
+          if (userLoc) {
+            map.setView([userLoc.lat, userLoc.lon], 13);
+            const userIcon = L.icon({
+              iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png',
+              shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+              iconSize: [25, 41],
+              iconAnchor: [12, 41],
+              popupAnchor: [1, -34],
+              shadowSize: [41, 41]
+            });
+            L.marker([userLoc.lat, userLoc.lon], { icon: userIcon }).addTo(map).bindPopup('Your Location');
+          } else {
+            map.setView([9.0192, 38.7468], 12);
+          }
+
+          const clinicIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+          });
+
+          clinics.forEach(c => {
+            if (c.latitude && c.longitude) {
+              const marker = L.marker([c.latitude, c.longitude], { icon: clinicIcon }).addTo(map);
+              marker.bindPopup('<b>' + c.name + '</b><br>' + (c.address_line || c.region || ''));
+              marker.on('click', () => {
+                window.parent.postMessage({ type: 'CLINIC_SELECTED', clinicId: c.id }, '*');
+              });
+            }
+          });
+        </script>
+      </body>
+      </html>
+    `;
+    setHtmlContent(html);
+  }, [location, clinics]);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === "CLINIC_SELECTED") {
+        const found = clinics.find((c) => c.id === event.data.clinicId);
+        if (found) {
+          onMarkerPress(found);
+        }
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [clinics, onMarkerPress]);
+
+  return (
+    <iframe
+      srcDoc={htmlContent}
+      style={{ width: "100%", height: "100%", border: "none" }}
+      title="Clinics Map"
+    />
+  );
 }
 
 const SERVICES = [
@@ -172,7 +293,13 @@ export default function FindClinicsScreen() {
             marginBottom: 12,
           }}
         >
-          {!MapView ? (
+          {Platform.OS === "web" ? (
+            <WebMap
+              location={location}
+              clinics={clinics}
+              onMarkerPress={onMarkerPress}
+            />
+          ) : !MapView ? (
             <View
               style={{
                 flex: 1,
