@@ -7,7 +7,12 @@ const workingTimeEntrySchema = z.object({
 });
 
 const availableServicesSchema = z.array(
-  z.enum(["vaccination", "child_immunization", "maternal_care", "health_education"]),
+  z.enum([
+    "vaccination",
+    "child_immunization",
+    "maternal_care",
+    "health_education",
+  ]),
 );
 
 export const createClinicSchema = z.object({
@@ -51,6 +56,17 @@ export const listClinicsQuerySchema = z.object({
   region: z.string().optional(),
   zone: z.string().optional(),
   woreda: z.string().optional(),
+  services: z
+    .string()
+    .optional()
+    .transform((val) =>
+      val
+        ? val
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
+    ),
 });
 
 export const nearbyClinicsQuerySchema = z.object({
@@ -64,4 +80,15 @@ export const nearbyClinicsQuerySchema = z.object({
     .string()
     .optional()
     .transform((val) => (val ? parseInt(val, 10) : 10)),
+  services: z
+    .string()
+    .optional()
+    .transform((val) =>
+      val
+        ? val
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
+    ),
 });

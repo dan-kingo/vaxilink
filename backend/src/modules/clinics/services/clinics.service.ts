@@ -25,7 +25,9 @@ const WEEKDAYS = [
   "Saturday",
 ] as const;
 
-function computeOpenNow(workingTime: WorkingTimeEntry[] | null | undefined): boolean {
+function computeOpenNow(
+  workingTime: WorkingTimeEntry[] | null | undefined,
+): boolean {
   if (!workingTime || workingTime.length === 0) return false;
 
   const now = new Date();
@@ -44,9 +46,9 @@ function computeOpenNow(workingTime: WorkingTimeEntry[] | null | undefined): boo
   return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
 }
 
-function enrichWithOpenNow<T extends { working_time: WorkingTimeEntry[] | null }>(
-  clinic: T,
-): T & { open_now: boolean } {
+function enrichWithOpenNow<
+  T extends { working_time: WorkingTimeEntry[] | null },
+>(clinic: T): T & { open_now: boolean } {
   return {
     ...clinic,
     open_now: computeOpenNow(clinic.working_time),
@@ -101,14 +103,19 @@ export async function createClinic(input: ClinicCreate): Promise<Clinic> {
     .single();
 
   if (error) {
-    if (error.code === "23505") throw new ApiError("A clinic with this name already exists", 409);
+    if (error.code === "23505")
+      throw new ApiError("A clinic with this name already exists", 409);
     throw new ApiError(error.message, 400);
   }
 
   return enrichWithOpenNow(data as Clinic);
 }
 
-export async function getClinicById(id: string, userLat?: number | undefined, userLon?: number | undefined): Promise<Clinic> {
+export async function getClinicById(
+  id: string,
+  userLat?: number | undefined,
+  userLon?: number | undefined,
+): Promise<Clinic> {
   const { data, error } = await supabase
     .from("clinics")
     .select(SELECT_FIELDS)
@@ -120,8 +127,17 @@ export async function getClinicById(id: string, userLat?: number | undefined, us
 
   const clinic = enrichWithOpenNow(data as Clinic);
 
-  if (userLat !== undefined && userLon !== undefined && clinic.latitude && clinic.longitude) {
-    clinic.distance_km = Math.round(haversineDistance(userLat, userLon, clinic.latitude, clinic.longitude) * 100) / 100;
+  if (
+    userLat !== undefined &&
+    userLon !== undefined &&
+    clinic.latitude &&
+    clinic.longitude
+  ) {
+    clinic.distance_km =
+      Math.round(
+        haversineDistance(userLat, userLon, clinic.latitude, clinic.longitude) *
+          100,
+      ) / 100;
   }
 
   return clinic;
@@ -133,6 +149,7 @@ export async function listClinics(params: {
   region?: string | undefined;
   zone?: string | undefined;
   woreda?: string | undefined;
+  services?: string[] | undefined;
 }) {
   const page = Math.max(1, params.page);
   const limit = Math.min(100, Math.max(1, params.limit));
@@ -147,6 +164,10 @@ export async function listClinics(params: {
   if (params.region) query = query.eq("region", params.region);
   if (params.zone) query = query.eq("zone", params.zone);
   if (params.woreda) query = query.eq("woreda", params.woreda);
+  if (params.services && params.services.length > 0) {
+    // filter clinics that offer any of the requested services
+    query = query.overlaps("available_services", params.services as string[]);
+  }
 
   const { data, count, error } = await query.range(from, to);
 
@@ -164,13 +185,19 @@ export async function findNearbyClinics(params: {
   lon: number;
   radius_km: number;
   limit: number;
+  services?: string[] | undefined;
 }): Promise<Clinic[]> {
-  const clinicsWithCoords = await getClinicsWithCoordinates();
+  const clinicsWithCoords = await getClinicsWithCoordinates(params.services);
 
   const nearby: (Clinic & { distance_km: number })[] = [];
 
   for (const clinic of clinicsWithCoords) {
-    const distance = haversineDistance(params.lat, params.lon, clinic.latitude!, clinic.longitude!);
+    const distance = haversineDistance(
+      params.lat,
+      params.lon,
+      clinic.latitude!,
+      clinic.longitude!,
+    );
     if (distance <= params.radius_km) {
       nearby.push({ ...clinic, distance_km: Math.round(distance * 100) / 100 });
     }
@@ -181,18 +208,31 @@ export async function findNearbyClinics(params: {
   return nearby.slice(0, params.limit).map(enrichWithOpenNow);
 }
 
-async function getClinicsWithCoordinates(): Promise<Clinic[]> {
-  const { data, error } = await supabase
+// Note: getClinicsWithCoordinates with optional services is implemented below.
+
+async function getClinicsWithCoordinates(
+  services?: string[] | undefined,
+): Promise<Clinic[]> {
+  let query = supabase
     .from("clinics")
     .select(SELECT_FIELDS)
     .not("latitude", "is", null)
     .not("longitude", "is", null);
 
+  if (services && services.length > 0) {
+    query = query.overlaps("available_services", services as string[]);
+  }
+
+  const { data, error } = await query;
+
   if (error) throw new ApiError(error.message, 500);
   return (data as Clinic[]) || [];
 }
 
-export async function updateClinic(id: string, updates: ClinicUpdate): Promise<Clinic> {
+export async function updateClinic(
+  id: string,
+  updates: ClinicUpdate,
+): Promise<Clinic> {
   const safeFields: (keyof ClinicUpdate)[] = [
     "name",
     "region",
@@ -232,7 +272,8 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
     .single();
 
   if (error) {
-    if (error.code === "23505") throw new ApiError("A clinic with this name already exists", 409);
+    if (error.code === "23505")
+      throw new ApiError("A clinic with this name already exists", 409);
     throw new ApiError(error.message, 400);
   }
 
@@ -240,10 +281,7 @@ export async function updateClinic(id: string, updates: ClinicUpdate): Promise<C
 }
 
 export async function deleteClinic(id: string): Promise<void> {
-  const { error } = await supabase
-    .from("clinics")
-    .delete()
-    .eq("id", id);
+  const { error } = await supabase.from("clinics").delete().eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
 }
@@ -311,7 +349,8 @@ export function parseCsvBuffer(buffer: Buffer): ClinicCsvRow[] {
       if (lon >= -180 && lon <= 180) parsed.longitude = lon;
     }
 
-    if (!parsed.name || !parsed.region || !parsed.zone || !parsed.woreda) continue;
+    if (!parsed.name || !parsed.region || !parsed.zone || !parsed.woreda)
+      continue;
 
     rows.push(parsed);
   }

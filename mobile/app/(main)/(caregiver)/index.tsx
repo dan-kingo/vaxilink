@@ -1,29 +1,29 @@
-import { View, Text, Pressable, ScrollView, Image } from "react-native"
-import { useTranslation } from "react-i18next"
-import { router } from "expo-router"
-import { ScreenWrapper } from "@/components/layout"
-import { CaregiverHeader } from "@/components/CaregiverHeader"
-import { useAuthStore } from "@/store/authStore"
-import { useToast } from "@/components/ToastProvider"
-import { colors } from "@/constants/theme"
-import { LinearGradient } from "expo-linear-gradient"
+import { View, Text, Pressable, ScrollView, Image } from "react-native";
+import { useTranslation } from "react-i18next";
+import { router } from "expo-router";
+import { ScreenWrapper } from "@/components/layout";
+import { CaregiverHeader } from "@/components/CaregiverHeader";
+import { useAuthStore } from "@/store/authStore";
+import { useToast } from "@/components/ToastProvider";
+import { colors } from "@/constants/theme";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function HomeScreen() {
-  const { t } = useTranslation()
-  const profile = useAuthStore((s) => s.profile)
-  const { showToast } = useToast()
+  const { t } = useTranslation();
+  const profile = useAuthStore((s) => s.profile);
+  const { showToast } = useToast();
 
   const getGreeting = () => {
-    const hour = new Date().getHours()
-    if (hour < 12) return t("caregiver.goodMorning")
-    if (hour < 17) return t("caregiver.goodAfternoon")
-    return t("caregiver.goodEvening")
-  }
+    const hour = new Date().getHours();
+    if (hour < 12) return t("caregiver.goodMorning");
+    if (hour < 17) return t("caregiver.goodAfternoon");
+    return t("caregiver.goodEvening");
+  };
 
-  const firstName = profile?.full_name?.split(" ")[0] || "Sarah"
-  const vaccinationProgress = 85
-  const vaccinesCompleted = 11
-  const totalVaccines = 13
+  const firstName = profile?.full_name?.split(" ")[0] || "Sarah";
+  const vaccinationProgress = 85;
+  const vaccinesCompleted = 11;
+  const totalVaccines = 13;
 
   return (
     <ScreenWrapper withSafeArea={false} style={{ backgroundColor: "#F7FAFD" }}>
@@ -37,10 +37,24 @@ export default function HomeScreen() {
       >
         {/* Welcome & Greetings */}
         <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-          <Text style={{ fontSize: 26, fontWeight: "800", color: colors.heading, letterSpacing: -0.5 }}>
+          <Text
+            style={{
+              fontSize: 26,
+              fontWeight: "800",
+              color: colors.heading,
+              letterSpacing: -0.5,
+            }}
+          >
             {getGreeting()}, {firstName}
           </Text>
-          <Text style={{ fontSize: 14, color: colors.gray[500], marginTop: 2, fontWeight: "500" }}>
+          <Text
+            style={{
+              fontSize: 14,
+              color: colors.gray[500],
+              marginTop: 2,
+              fontWeight: "500",
+            }}
+          >
             {t("caregiver.tagline")}
           </Text>
         </View>
@@ -63,24 +77,40 @@ export default function HomeScreen() {
           }}
         >
           {/* Card Title (Full width at the top) */}
-          <Text style={{ color: "#ffffff", fontSize: 18, fontWeight: "700", marginBottom: 12 }}>
-            {t('caregiver.upcomingVaccine')}
+          <Text
+            style={{
+              color: "#ffffff",
+              fontSize: 18,
+              fontWeight: "700",
+              marginBottom: 12,
+            }}
+          >
+            {t("caregiver.upcomingVaccine")}
           </Text>
 
           {/* Row section containing details and image side-by-side */}
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             {/* Left side details */}
             <View style={{ flex: 1, paddingRight: 12 }}>
               <View style={{ gap: 3 }}>
                 <Text style={{ color: "#ffffff", fontSize: 15 }}>
-                  <Text style={{ fontWeight: "700" }}>{t('caregiver.child')}</Text>
+                  <Text style={{ fontWeight: "700" }}>
+                    {t("caregiver.child")}
+                  </Text>
                   <Text style={{ fontWeight: "400" }}>Samuel Bekele</Text>
                 </Text>
                 <Text style={{ color: "#ffffff", fontSize: 14 }}>
-                  <Text style={{ fontWeight: "700" }}>{t('caregiver.vaccine')}</Text>
+                  <Text style={{ fontWeight: "700" }}>
+                    {t("caregiver.vaccine")}
+                  </Text>
                   <Text style={{ fontWeight: "400" }}>Pentavalent 3</Text>
                 </Text>
-                
               </View>
 
               {/* View Details Button */}
@@ -100,8 +130,14 @@ export default function HomeScreen() {
                   elevation: 2,
                 })}
               >
-                <Text style={{ color: colors.primary, fontWeight: "700", fontSize: 14 }}>
-                  {t('caregiver.viewDetails')}
+                <Text
+                  style={{
+                    color: colors.primary,
+                    fontWeight: "700",
+                    fontSize: 14,
+                  }}
+                >
+                  {t("caregiver.viewDetails")}
                 </Text>
               </Pressable>
             </View>
@@ -120,8 +156,16 @@ export default function HomeScreen() {
 
         {/* ── Vaccination Progress ── */}
         <View style={{ marginBottom: 24 }}>
-          <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading, paddingHorizontal: 20, marginBottom: 12 }}>
-            {t('caregiver.vaccinationProgress')}
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: "800",
+              color: colors.heading,
+              paddingHorizontal: 20,
+              marginBottom: 12,
+            }}
+          >
+            {t("caregiver.vaccinationProgress")}
           </Text>
           <View
             style={{
@@ -155,18 +199,42 @@ export default function HomeScreen() {
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 16, fontWeight: "800", color: colors.heading }}>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: "800",
+                  color: colors.heading,
+                }}
+              >
                 {vaccinationProgress}%
               </Text>
             </View>
 
             {/* Progress Texts */}
             <View style={{ flex: 1, marginLeft: 20 }}>
-              <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading }}>
-                {t("caregiver.percentCompleted", { percent: vaccinationProgress })}
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: "800",
+                  color: colors.heading,
+                }}
+              >
+                {t("caregiver.percentCompleted", {
+                  percent: vaccinationProgress,
+                })}
               </Text>
-              <Text style={{ fontSize: 12, color: colors.gray[500], marginTop: 2, fontWeight: "500" }}>
-                {t("caregiver.vaccinesCompleted", { count: vaccinesCompleted, total: totalVaccines })}
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: colors.gray[500],
+                  marginTop: 2,
+                  fontWeight: "500",
+                }}
+              >
+                {t("caregiver.vaccinesCompleted", {
+                  count: vaccinesCompleted,
+                  total: totalVaccines,
+                })}
               </Text>
             </View>
           </View>
@@ -174,7 +242,15 @@ export default function HomeScreen() {
 
         {/* ── Quick Actions ── */}
         <View>
-          <Text style={{ fontSize: 18, fontWeight: "800", color: colors.heading, paddingHorizontal: 20, marginBottom: 12 }}>
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: "800",
+              color: colors.heading,
+              paddingHorizontal: 20,
+              marginBottom: 12,
+            }}
+          >
             {t("caregiver.quickActions")}
           </Text>
           <View
@@ -261,13 +337,7 @@ export default function HomeScreen() {
 
             {/* Find Clinic */}
             <Pressable
-              onPress={() =>
-                showToast({
-                  title: t("status.comingSoon"),
-                  message: t("status.featureInProgress"),
-                  type: "info",
-                })
-              }
+              onPress={() => router.push("/(main)/shared/find-clinics")}
               style={({ pressed }) => ({
                 flex: 1,
                 marginHorizontal: 4,
@@ -342,5 +412,5 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
     </ScreenWrapper>
-  )
+  );
 }
