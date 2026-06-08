@@ -1,33 +1,54 @@
-React Native Maps setup (Expo)
+React Native Maps + OpenStreetMap (recommended)
+
+This project uses `react-native-maps` for rendering maps but configures it to display OpenStreetMap tiles so you do not need Google API keys.
+
+Steps
 
 1. Install the library (run in `mobile/`):
 
 ```bash
 # with npm
 npm install react-native-maps
-# or with yarn
-# yarn add react-native-maps
 
 # If using Expo prebuild (bare/native) run:
 npx expo prebuild
 ```
 
-2. Provide Google Maps API keys in `app.json`:
+2. No API keys required for OpenStreetMap tiles.
 
-- `expo.ios.config.googleMapsApiKey` = your iOS Google Maps API key
-- `expo.android.config.googleMaps.apiKey` = your Android Google Maps API key
+The `find-clinics` screen uses a `UrlTile` with the OSM tile server, for example:
 
-Fill the keys in `mobile/app.json` under the `config` sections.
+```tsx
+import MapView, { UrlTile } from "react-native-maps";
 
-3. For managed Expo apps (no prebuild) you can use `react-native-maps` with limited features on web and iOS; for full native Google maps support you must run `expo prebuild` and build native apps.
+<MapView
+  style={{ flex: 1 }}
+  initialRegion={{
+    latitude,
+    longitude,
+    latitudeDelta: 0.06,
+    longitudeDelta: 0.06,
+  }}
+>
+  <UrlTile
+    urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    maximumZ={19}
+    tileSize={256}
+  />
+  {/* Markers... */}
+</MapView>;
+```
 
-4. Android permission: the plugin adds required permissions, but ensure `ACCESS_FINE_LOCATION` is enabled in runtime; use `expo-location` as this project already does.
+3. Tile usage policy
 
-5. iOS: after prebuild, open the generated Xcode workspace and ensure the Google Maps SDK is present. Provide the API key in AppDelegate if needed.
+OpenStreetMap's tile servers are community-run and not intended for heavy production traffic. For production, use a paid tile provider (Mapbox, MapTiler, Thunderforest) or host your own tiles.
 
-6. Troubleshooting:
+4. Permissions
 
-- If TypeScript still flags module not found, ensure `mobile/src/types/custom.d.ts` contains `declare module 'react-native-maps'` (already present).
-- On web, react-native-maps is not fully supported; use conditional imports or a web fallback component.
+Continue using `expo-location` to request runtime location permissions. If you prebuild, ensure Android `ACCESS_FINE_LOCATION` and iOS location usage descriptions are set.
 
-If you want, I can run `npm install` in the `mobile` folder and prebuild changes; confirm and I'll proceed.
+5. Web
+
+`react-native-maps` has limited web support. For web builds use a conditional fallback (e.g., embed a Leaflet map or static tile image).
+
+If you'd like I can run `npm install` in the `mobile` folder and prebuild the native project; tell me to proceed and I'll run those commands.

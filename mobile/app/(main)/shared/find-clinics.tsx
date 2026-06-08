@@ -9,19 +9,27 @@ import {
   Animated,
   Dimensions,
 } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import * as Location from "expo-location";
 import { useNearbyClinics } from "@/hooks/useNearbyClinics";
 import { useTranslation } from "react-i18next";
 import { ScreenWrapper } from "@/components/layout";
 import { colors } from "@/constants/theme";
-import onboardingLogo from "@/assets/svgs/onboarding_logo.png";
+
+let MapView: any, Marker: any, UrlTile: any;
+try {
+  const maps = require("react-native-maps");
+  MapView = maps.default;
+  Marker = maps.Marker;
+  UrlTile = maps.UrlTile;
+} catch {
+  MapView = Marker = UrlTile = null;
+}
 
 const SERVICES = [
   { key: "vaccination", label: "Vaccination" },
-  { key: "child_immunization", label: "Child immunization" },
-  { key: "maternal_care", label: "Maternal care" },
-  { key: "health_education", label: "Health education" },
+  { key: "child_immunization", label: "Child Immunization" },
+  { key: "maternal_care", label: "Maternal Care" },
+  { key: "health_education", label: "Health Education" },
 ];
 
 export default function FindClinicsScreen() {
@@ -164,9 +172,21 @@ export default function FindClinicsScreen() {
             marginBottom: 12,
           }}
         >
-          {location ? (
+          {!MapView ? (
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: colors.gray[50],
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ color: colors.gray[500] }}>
+                Map unavailable — native module not loaded
+              </Text>
+            </View>
+          ) : location ? (
             <MapView
-              provider={PROVIDER_GOOGLE}
               style={{ flex: 1 }}
               initialRegion={{
                 latitude: location.lat,
@@ -175,6 +195,11 @@ export default function FindClinicsScreen() {
                 longitudeDelta: 0.06,
               }}
             >
+              <UrlTile
+                urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                maximumZ={19}
+                tileSize={256}
+              />
               {clinics.map((c: any) => (
                 <Marker
                   key={c.id}
@@ -185,7 +210,7 @@ export default function FindClinicsScreen() {
                   onPress={() => onMarkerPress(c)}
                 >
                   <Image
-                    source={onboardingLogo}
+                    source={require("@assets/svgs/onboarding_logo.png")}
                     style={{ width: 40, height: 40 }}
                   />
                 </Marker>
