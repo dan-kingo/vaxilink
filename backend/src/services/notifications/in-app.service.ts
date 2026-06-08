@@ -43,7 +43,7 @@ export async function sendInAppBulk(
 export async function getNotifications(
   profileId: string,
   page: number = 1,
-  limit: number = 20,
+  limit: number = 10,
 ) {
   const supabase = getSupabaseClient();
 

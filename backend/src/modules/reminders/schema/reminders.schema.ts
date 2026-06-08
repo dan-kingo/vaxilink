@@ -23,7 +23,7 @@ export const listRemindersQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   child_id: z.string().uuid().optional(),
   status: z.enum(["pending", "sent", "failed", "cancelled"]).optional(),
   reminder_type: z.enum(["upcoming", "missed", "follow_up"]).optional(),

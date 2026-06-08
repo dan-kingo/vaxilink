@@ -146,7 +146,7 @@ export async function getMyActivityLogController(
 ) {
   try {
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 20));
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
     const result = await getMyActivityLog(req.user!.id, page, limit);
     return sendSuccess(res, result);
   } catch (err) {

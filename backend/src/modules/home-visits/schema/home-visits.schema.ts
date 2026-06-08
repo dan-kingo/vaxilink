@@ -32,7 +32,7 @@ export const listHomeVisitsQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   hew_profile_id: z.string().uuid().optional(),
   child_id: z.string().uuid().optional(),
   status: z.enum(["planned", "completed", "missed", "cancelled"]).optional(),

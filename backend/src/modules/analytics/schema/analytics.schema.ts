@@ -15,7 +15,7 @@ export const zeroDoseQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   region_id: geoId.optional(),
   zone_id: geoId.optional(),
   woreda_id: geoId.optional(),
@@ -30,7 +30,7 @@ export const defaulterQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   region_id: geoId.optional(),
   zone_id: geoId.optional(),
   woreda_id: geoId.optional(),

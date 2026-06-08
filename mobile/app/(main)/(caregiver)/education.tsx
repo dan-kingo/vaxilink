@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef } from "react"
+import { useState, useCallback, useRef, useEffect } from "react"
 import { View, Text, Pressable, FlatList, Image, TextInput, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search } from "lucide-react-native"
+import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search, RefreshCw } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { Shimmer } from "@/components/Shimmer"
@@ -257,6 +257,7 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
 export default function EducationScreen() {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
+  const [allItems, setAllItems] = useState<EducationalContent[]>([])
   const [detailId, setDetailId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -269,13 +270,14 @@ export default function EducationScreen() {
     searchTimeout.current = setTimeout(() => {
       setDebouncedSearch(text)
       setPage(1)
+      setAllItems([])
     }, 400)
   }, [])
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["educational-content", page, selectedCategory, debouncedSearch],
     queryFn: async () => {
-      const params: Record<string, string | number> = { page, limit: 20, audience: "caregiver" }
+      const params: Record<string, string | number> = { page, limit: 10, audience: "caregiver" }
       if (selectedCategory) params.category = CATEGORY_DISPLAY[selectedCategory]
       if (debouncedSearch) params.search = debouncedSearch
       const res = await listEducationalContent(params)
@@ -292,26 +294,38 @@ export default function EducationScreen() {
     enabled: !!detailId,
   })
 
-  const handleNextPage = useCallback(() => {
-    if (data && page < Math.ceil(data.total / data.limit)) {
+  const totalPages = data ? Math.ceil(data.total / data.limit) : 0
+
+  const handleLoadMore = useCallback(() => {
+    if (page < totalPages) {
       setPage((p) => p + 1)
     }
-  }, [data, page])
-
-  const handlePrevPage = useCallback(() => {
-    if (page > 1) setPage((p) => p - 1)
-  }, [page])
+  }, [page, totalPages])
 
   const toggleCategory = useCallback((key: string) => {
     setSelectedCategory((prev) => (prev === key ? null : key))
     setPage(1)
+    setAllItems([])
   }, [])
 
   const handleClearSearch = useCallback(() => {
     setSearchQuery("")
     setDebouncedSearch("")
     setPage(1)
+    setAllItems([])
   }, [])
+
+  const hasMore = page < totalPages
+
+  useEffect(() => {
+    if (data?.data) {
+      if (page === 1) {
+        setAllItems(data.data)
+      } else {
+        setAllItems((prev) => [...prev, ...data.data])
+      }
+    }
+  }, [data, page])
 
   const headerContent = (
     <EducationHeader
@@ -335,13 +349,13 @@ export default function EducationScreen() {
           {headerContent}
         </View>
 
-        {isLoading ? (
+        {isLoading && allItems.length === 0 ? (
           <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
             {Array.from({ length: 5 }).map((_, i) => (
               <ContentCardShimmer key={i} />
             ))}
           </View>
-        ) : error || !data?.data || data.data.length === 0 ? (
+        ) : error || allItems.length === 0 ? (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 }}>
             <BookOpen size={48} color={colors.gray[300]} />
             <Text style={{ fontSize: 15, color: colors.gray[500], marginTop: 12, textAlign: "center" }}>
@@ -350,7 +364,7 @@ export default function EducationScreen() {
           </View>
         ) : (
           <FlatList
-            data={data.data}
+            data={allItems}
             keyExtractor={(item) => item.id}
             contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled"
@@ -361,24 +375,27 @@ export default function EducationScreen() {
               />
             )}
             refreshing={isFetching}
-            onRefresh={() => refetch()}
+            onRefresh={() => { setPage(1); setAllItems([]); refetch() }}
             ListFooterComponent={
-              data.total > data.limit ? (
-                <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 16, paddingVertical: 16 }}>
+              hasMore ? (
+                <View style={{ alignItems: "center", paddingVertical: 16 }}>
                   <Pressable
-                    onPress={handlePrevPage}
-                    disabled={page <= 1}
-                    style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page <= 1 ? colors.gray[200] : colors.primary }}
+                    onPress={handleLoadMore}
+                    disabled={isFetching}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8,
+                      paddingHorizontal: 20,
+                      paddingVertical: 10,
+                      borderRadius: 8,
+                      backgroundColor: isFetching ? colors.gray[200] : colors.primary,
+                    }}
                   >
-                    <Text style={{ fontSize: 14, fontWeight: "600", color: page <= 1 ? colors.gray[500] : "#ffffff" }}>{t("education.previous")}</Text>
-                  </Pressable>
-                  <Text style={{ fontSize: 14, color: colors.gray[600] }}>{page} / {Math.ceil(data.total / data.limit)}</Text>
-                  <Pressable
-                    onPress={handleNextPage}
-                    disabled={page >= Math.ceil(data.total / data.limit)}
-                    style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: page >= Math.ceil(data.total / data.limit) ? colors.gray[200] : colors.primary }}
-                  >
-                    <Text style={{ fontSize: 14, fontWeight: "600", color: page >= Math.ceil(data.total / data.limit) ? colors.gray[500] : "#ffffff" }}>{t("education.next")}</Text>
+                    <RefreshCw size={18} color={isFetching ? colors.gray[500] : "#ffffff"} />
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: isFetching ? colors.gray[500] : "#ffffff" }}>
+                      {t("education.loadMore")}
+                    </Text>
                   </Pressable>
                 </View>
               ) : null

@@ -14,6 +14,6 @@ export const listHewsQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   q: z.string().optional(),
 });

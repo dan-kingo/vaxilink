@@ -16,6 +16,6 @@ export const listCaregiversQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   household_id: z.string().uuid().optional(),
 });

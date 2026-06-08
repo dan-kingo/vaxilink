@@ -26,7 +26,7 @@ export const listContentQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   audience: z.enum(["caregiver", "hew", "admin", "all"]).optional(),
   is_published: z
     .string()

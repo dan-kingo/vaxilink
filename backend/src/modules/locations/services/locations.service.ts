@@ -61,7 +61,7 @@ export async function listWoredas(params: {
   }
 
   const page = params.page && params.page > 0 ? params.page : 1;
-  const limit = params.limit && params.limit > 0 ? params.limit : 20;
+  const limit = params.limit && params.limit > 0 ? params.limit : 10;
   const from = (page - 1) * limit;
   const to = page * limit - 1;
 
@@ -97,7 +97,7 @@ export async function listKebeles(params: {
   }
 
   const page = params.page && params.page > 0 ? params.page : 1;
-  const limit = params.limit && params.limit > 0 ? params.limit : 20;
+  const limit = params.limit && params.limit > 0 ? params.limit : 10;
   const from = (page - 1) * limit;
   const to = page * limit - 1;
 

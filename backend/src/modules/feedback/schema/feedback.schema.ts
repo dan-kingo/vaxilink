@@ -25,7 +25,7 @@ export const listFeedbackQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   status: z.enum(["open", "in_review", "resolved", "dismissed"]).optional(),
   category: z.string().optional(),
   submitted_by: z.string().uuid().optional(),

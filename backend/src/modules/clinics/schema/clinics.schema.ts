@@ -47,7 +47,7 @@ export const listClinicsQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
   region: z.string().optional(),
   zone: z.string().optional(),
   woreda: z.string().optional(),
@@ -63,5 +63,5 @@ export const nearbyClinicsQuerySchema = z.object({
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val, 10) : 20)),
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
 });
