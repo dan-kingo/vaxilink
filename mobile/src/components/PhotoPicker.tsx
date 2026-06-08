@@ -1,7 +1,8 @@
 import { useState, useCallback } from "react"
-import { View, Text, TouchableOpacity, Image, Alert } from "react-native"
+import { View, Text, TouchableOpacity, Image } from "react-native"
 import { X } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
+import { PhotoSourceDialog } from "@/components/PhotoSourceDialog"
 import { pickImage, takePhoto } from "@/services/mediaService"
 import { colors } from "@/constants/theme"
 import type { MediaFile } from "@/types/media"
@@ -15,9 +16,11 @@ type PhotoPickerProps = {
 export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
+  const [showDialog, setShowDialog] = useState(false)
 
   const handleSelect = useCallback(
     (source: "camera" | "gallery") => {
+      setShowDialog(false)
       setLoading(true)
       const action = source === "camera" ? takePhoto() : pickImage()
       action
@@ -30,12 +33,8 @@ export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
   )
 
   const handlePress = useCallback(() => {
-    Alert.alert(t("common.addPhoto"), t("common.chooseSource"), [
-      { text: t("common.camera"), onPress: () => handleSelect("camera") },
-      { text: t("common.gallery"), onPress: () => handleSelect("gallery") },
-      { text: t("common.cancel"), style: "cancel" },
-    ])
-  }, [handleSelect, t])
+    setShowDialog(true)
+  }, [])
 
   const handleRemove = useCallback(() => {
     onChange(null)
@@ -95,6 +94,12 @@ export function PhotoPicker({ value, onChange, label }: PhotoPickerProps) {
           </View>
         )}
       </TouchableOpacity>
+
+      <PhotoSourceDialog
+        visible={showDialog}
+        onSelect={handleSelect}
+        onCancel={() => setShowDialog(false)}
+      />
     </View>
   )
 }

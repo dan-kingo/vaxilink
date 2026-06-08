@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react"
-import { View, Text, Pressable, ScrollView, Image, ActivityIndicator, RefreshControl, Alert } from "react-native"
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator, RefreshControl } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import {
@@ -22,6 +22,7 @@ import {
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { CaregiverHeader } from "@/components/CaregiverHeader"
+import { PhotoSourceDialog } from "@/components/PhotoSourceDialog"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { useAuthStore } from "@/store/authStore"
 import { useLogout } from "@/hooks/useAuth"
@@ -53,6 +54,7 @@ export default function ProfileScreen() {
   const { refetch, isRefetching } = useProfile()
   const profileUpdate = useProfileUpdate()
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [showPhotoSource, setShowPhotoSource] = useState(false)
   const [showLogoutDialog, setShowLogoutDialog] = useState(false)
   const rawLogoutMsg = t("main.logoutConfirm")
   const logoutMessage = rawLogoutMsg === "main.logoutConfirm" ? "Are you sure you want to sign out?" : rawLogoutMsg
@@ -61,14 +63,11 @@ export default function ProfileScreen() {
   const iconColor = colors.primary
 
   const handleAvatarPress = useCallback(() => {
-    Alert.alert(t("common.addPhoto"), t("common.chooseSource"), [
-      { text: t("common.camera"), onPress: () => pickAndUpload("camera") },
-      { text: t("common.gallery"), onPress: () => pickAndUpload("gallery") },
-      { text: t("common.cancel"), style: "cancel" },
-    ])
-  }, [t])
+    setShowPhotoSource(true)
+  }, [])
 
   const pickAndUpload = async (source: "camera" | "gallery") => {
+    setShowPhotoSource(false)
     const file: MediaFile | null = source === "camera" ? await takePhoto() : await pickImage()
     if (!file) return
     setUploadingAvatar(true)
@@ -249,6 +248,12 @@ export default function ProfileScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <PhotoSourceDialog
+        visible={showPhotoSource}
+        onSelect={pickAndUpload}
+        onCancel={() => setShowPhotoSource(false)}
+      />
 
       <ConfirmDialog
         visible={showLogoutDialog}
