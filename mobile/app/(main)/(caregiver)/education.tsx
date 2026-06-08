@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react"
+import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { View, Text, Pressable, FlatList, Image, TextInput, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
@@ -171,17 +171,20 @@ function EducationHeader({
   )
 }
 
-function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () => void }) {
+const ContentCard = React.memo(function ContentCard({ item, onPress }: { item: EducationalContent; onPress: (id: string) => void }) {
   const { t } = useTranslation()
-  const truncated = item.body.length > 120 ? item.body.slice(0, 120) + "..." : item.body
-  const catKey = Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === item.category)?.[0]
-  const catColor = (catKey ? CATEGORY_COLORS[catKey] : null) ?? colors.gray[500]
-
+  const truncated = useMemo(() => item.body.length > 120 ? item.body.slice(0, 120) + "..." : item.body, [item.body])
+  const catInfo = useMemo(() => {
+    const entry = Object.entries(CATEGORY_DISPLAY).find(([, v]) => v === item.category)
+    const key = entry?.[0]
+    const color = (key ? CATEGORY_COLORS[key] : null) ?? colors.gray[500]
+    return { key, color }
+  }, [item.category])
   const showImage = item.media_type === "image" && item.media_url
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onPress(item.id)}
       style={({ pressed }) => ({
         backgroundColor: pressed ? colors.gray[50] : "#ffffff",
         borderRadius: 14,
@@ -212,12 +215,12 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
                   borderRadius: 6,
                   paddingVertical: 2,
                   paddingHorizontal: 8,
-                  backgroundColor: catColor + "15",
+                  backgroundColor: catInfo.color + "15",
                   marginTop: 6,
                 }}
               >
-                <Text style={{ fontSize: 11, fontWeight: "600", color: catColor }}>
-                  {t(`education.categories.${catKey ?? ""}`, { defaultValue: item.category })}
+                <Text style={{ fontSize: 11, fontWeight: "600", color: catInfo.color }}>
+                  {t(`education.categories.${catInfo.key ?? ""}`, { defaultValue: item.category })}
                 </Text>
               </View>
             )}
@@ -252,7 +255,7 @@ function ContentCard({ item, onPress }: { item: EducationalContent; onPress: () 
       </View>
     </Pressable>
   )
-}
+})
 
 export default function EducationScreen() {
   const { t } = useTranslation()
@@ -317,6 +320,17 @@ export default function EducationScreen() {
 
   const hasMore = page < totalPages
 
+  const handleOpenDetail = useCallback((id: string) => setDetailId(id), [])
+
+  const renderItem = useCallback(
+    ({ item }: { item: EducationalContent }) => (
+      <ContentCard item={item} onPress={handleOpenDetail} />
+    ),
+    [],
+  )
+
+  const keyExtractor = useCallback((item: EducationalContent) => item.id, [])
+
   useEffect(() => {
     if (data?.data) {
       if (page === 1) {
@@ -365,17 +379,16 @@ export default function EducationScreen() {
         ) : (
           <FlatList
             data={allItems}
-            keyExtractor={(item) => item.id}
+            keyExtractor={keyExtractor}
             contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => (
-              <ContentCard
-                item={item}
-                onPress={() => setDetailId(item.id)}
-              />
-            )}
+            renderItem={renderItem}
             refreshing={isFetching}
             onRefresh={() => { setPage(1); setAllItems([]); refetch() }}
+            removeClippedSubviews
+            windowSize={7}
+            maxToRenderPerBatch={10}
+            initialNumToRender={6}
             ListFooterComponent={
               hasMore ? (
                 <View style={{ alignItems: "center", paddingVertical: 16 }}>
