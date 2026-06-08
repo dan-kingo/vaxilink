@@ -250,11 +250,6 @@ export default function FindClinicsScreen() {
     query,
   );
   const clinics = nearbyQuery.data ?? [];
-  const apiError = nearbyQuery.error
-    ? (nearbyQuery.error as any)?.message ??
-      (nearbyQuery.error as any)?.error ??
-      "API request failed"
-    : null;
 
   useEffect(() => {
     Animated.timing(drawerAnim, {
@@ -507,65 +502,41 @@ export default function FindClinicsScreen() {
           </ScrollView>
         </View>
 
-        {/* No results or error overlay */}
-        {location && !nearbyQuery.isLoading && (
-          <View
-            style={{
-              position: "absolute",
-              top: insets.top + 110,
-              left: 16,
-              right: 16,
-              backgroundColor: "#fff",
-              borderRadius: 12,
-              padding: 16,
-              alignItems: "center",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.08,
-              shadowRadius: 8,
-              elevation: 3,
-            }}
-          >
-            {apiError ? (
-              <>
-                <Text
-                  style={{
-                    color: colors.danger,
-                    fontSize: 13,
-                    fontWeight: "600",
-                    marginBottom: 4,
-                  }}
-                >
-                  API Error
-                </Text>
-                <Text
-                  style={{
-                    color: colors.gray[600],
-                    fontSize: 13,
-                    textAlign: "center",
-                  }}
-                >
-                  {apiError}
-                </Text>
-              </>
-            ) : clinics.length === 0 ? (
-              <>
-                <MapPin size={24} color={colors.gray[300]} />
-                <Text
-                  style={{
-                    color: colors.gray[500],
-                    fontSize: 14,
-                    marginTop: 6,
-                  }}
-                >
-                  {query || selectedServices.length > 0
-                    ? t("findClinics.noResults")
-                    : t("findClinics.noClinicsNearby")}
-                </Text>
-              </>
-            ) : null}
-          </View>
-        )}
+        {/* No results overlay */}
+        {location &&
+          !nearbyQuery.isLoading &&
+          clinics.length === 0 && (
+            <View
+              style={{
+                position: "absolute",
+                top: insets.top + 110,
+                left: 16,
+                right: 16,
+                backgroundColor: "#fff",
+                borderRadius: 12,
+                padding: 16,
+                alignItems: "center",
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                elevation: 3,
+              }}
+            >
+              <MapPin size={24} color={colors.gray[300]} />
+              <Text
+                style={{
+                  color: colors.gray[500],
+                  fontSize: 14,
+                  marginTop: 6,
+                }}
+              >
+                {query || selectedServices.length > 0
+                  ? t("findClinics.noResults")
+                  : t("findClinics.noClinicsNearby")}
+              </Text>
+            </View>
+          )}
       </View>
 
       {/* Bottom drawer */}
@@ -715,16 +686,19 @@ export default function FindClinicsScreen() {
                       key={service}
                       style={{
                         paddingHorizontal: 10,
-                        paddingVertical: 4,
-                        borderRadius: 12,
-                        backgroundColor: colors.primaryLight,
+                        paddingVertical: 0,
+                        paddingTop: 16,
+                        borderRadius: 999,
+                        backgroundColor: "#E8F0FE",
+                        borderWidth: 1,
+                        borderColor: "#D0E4F7",
                       }}
                     >
                       <Text
                         style={{
-                          fontSize: 12,
-                          color: colors.primary,
-                          fontWeight: "500",
+                          fontSize: 11,
+                          color: "#1A6BB8",
+                          fontWeight: "600",
                         }}
                       >
                         {service.replace(/_/g, " ")}

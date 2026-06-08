@@ -350,8 +350,8 @@ export const resources = {
         noResults: "No clinics match your filters",
         noClinicsNearby: "No clinics found nearby",
         mapUnavailable: "Map unavailable",
-        kmAway: "{{distance}} away",
-        metersAway: "{{distance}}m away",
+        kmAway: "{{distance}} km away",
+        metersAway: "{{distance}} m away",
       },
       education: {
         title: "Health Education",
@@ -748,8 +748,8 @@ export const resources = {
         noResults: "ከማጣሪያዎ ጋር የሚጣጣሙ ክሊኒኮች የሉም",
         noClinicsNearby: "በአካባቢው ምንም ክሊኒኮች አልተገኙም",
         mapUnavailable: "ካርታ አይገኝም",
-        kmAway: "{{distance}} ርቀት ላይ",
-        metersAway: "{{distance}}ሜ",
+        kmAway: "{{distance}} ኪሜ ርቀት ላይ",
+        metersAway: "{{distance}} ሜትር",
       },
       education: {
         title: "የጤና ትምህርት",
