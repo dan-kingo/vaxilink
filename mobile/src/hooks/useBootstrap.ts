@@ -4,20 +4,22 @@ import { loadSession, clearSession } from "@/services/sessionService"
 import { asyncStorage } from "@/lib/storage"
 
 export function useBootstrap() {
-  const { hydrate, setLoading, setOnboardingDone, clear } = useAuthStore()
+  const { hydrate, setLoading, setOnboardingDone, setCaregiverOnboardingDone, clear } = useAuthStore()
 
   useEffect(() => {
     let mounted = true
 
     async function bootstrap() {
-      const [sessionData, onboardingDone] = await Promise.all([
+      const [sessionData, onboardingDone, caregiverOnboardingDone] = await Promise.all([
         loadSession(),
         asyncStorage.getOnboardingDone(),
+        asyncStorage.getCaregiverOnboardingDone(),
       ])
 
       if (!mounted) return
 
       setOnboardingDone(onboardingDone)
+      setCaregiverOnboardingDone(caregiverOnboardingDone)
 
       if (sessionData.accessToken && sessionData.refreshToken && sessionData.profile) {
         hydrate({
@@ -41,5 +43,5 @@ export function useBootstrap() {
     return () => {
       mounted = false
     }
-  }, [hydrate, setLoading, setOnboardingDone, clear])
+  }, [hydrate, setLoading, setOnboardingDone, setCaregiverOnboardingDone, clear])
 }

@@ -35,6 +35,12 @@ export const updateMeHewSchema = z.object({
   notes: z.string().max(1000).nullish(),
 });
 
+export const createMyHouseholdSchema = z.object({
+  address_line: z.string().max(255).nullable().optional(),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
+});
+
 export const listProfilesQuerySchema = z.object({
   role: z.enum(["caregiver", "hew", "admin"]).optional(),
   is_active: z

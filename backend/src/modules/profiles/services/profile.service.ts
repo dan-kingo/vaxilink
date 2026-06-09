@@ -2,6 +2,7 @@ import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import { updateAvatar } from "../../../services/storage.js";
 import type { Profile, ProfileUpdate } from "../types/profile.types.js";
+import type { AuthProfile } from "../../auth/types/auth.types.js";
 import type { CaregiverProfileUpdate } from "../../caregivers/types/caregivers.types.js";
 import type { HewProfileUpdate } from "../../hews/types/hews.types.js";
 
@@ -151,6 +152,54 @@ export async function deactivateProfile(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+}
+
+export async function createMyHousehold(
+  profileId: string,
+  profile: AuthProfile,
+  input: { address_line?: string | null | undefined; latitude?: number | null | undefined; longitude?: number | null | undefined },
+) {
+  const { data: region } = await supabase
+    .from("regions")
+    .select("name")
+    .eq("id", profile.region_id)
+    .maybeSingle();
+  if (!region) throw new ApiError("Region not found", 400);
+
+  const prefix = region.name.slice(0, 3).toUpperCase();
+  const random = Math.floor(1000 + Math.random() * 9000);
+  const household_code = `${prefix}-${random}`;
+
+  const { data: household, error: createError } = await supabase
+    .from("households")
+    .insert({
+      household_code,
+      region_id: profile.region_id,
+      zone_id: profile.zone_id,
+      woreda_id: profile.woreda_id,
+      kebele_id: profile.kebele_id,
+      address_line: input.address_line ?? null,
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null,
+    })
+    .select(
+      "id, household_code, region_id, zone_id, woreda_id, kebele_id, address_line, latitude, longitude, created_at, updated_at",
+    )
+    .single();
+
+  if (createError) {
+    if (createError.code === "23505") throw new ApiError("Household code already exists, please try again", 409);
+    throw new ApiError(createError.message, 400);
+  }
+
+  const { error: linkError } = await supabase
+    .from("caregiver_profiles")
+    .update({ household_id: household.id })
+    .eq("profile_id", profileId);
+
+  if (linkError) throw new ApiError(linkError.message, 400);
+
+  return household;
 }
 
 export async function updateOwnCaregiverProfile(

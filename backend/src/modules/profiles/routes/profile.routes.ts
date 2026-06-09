@@ -6,6 +6,7 @@ import {
   updateMeController,
   updateMeCaregiverController,
   updateMeHewController,
+  createMyHouseholdController,
   getProfileController,
   listProfilesController,
   adminUpdateProfileController,
@@ -23,6 +24,7 @@ profileRouter.put("/me", authenticate, updateMeController);
 
 profileRouter.put("/me/caregiver", authenticate, updateMeCaregiverController);
 profileRouter.put("/me/hew", authenticate, updateMeHewController);
+profileRouter.post("/me/household", authenticate, createMyHouseholdController);
 
 profileRouter.get("/me/activity-log", authenticate, getMyActivityLogController);
 profileRouter.get("/me/kebele-assignments", authenticate, getMyKebeleAssignmentsController);

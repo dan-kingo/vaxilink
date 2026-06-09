@@ -22,6 +22,14 @@ export function updateMyCaregiverProfile(data: {
   return client.put<ApiResponse<Record<string, unknown>>>("/profiles/me/caregiver", data)
 }
 
+export function createMyHousehold(data: {
+  address_line?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}) {
+  return client.post<ApiResponse<Record<string, unknown>>>("/profiles/me/household", data)
+}
+
 export function updateMyHewProfile(data: {
   employee_code?: string
   supervisor_name?: string | null

@@ -15,6 +15,7 @@ const SECURE_KEYS = {
 const ASYNC_KEYS = {
   PROFILE: "cached_profile",
   ONBOARDING_DONE: "onboarding_done",
+  CAREGIVER_ONBOARDING_DONE: "caregiver_onboarding_done",
 } as const
 
 export const secureStorage = {
@@ -65,6 +66,13 @@ export const asyncStorage = {
   },
   async setOnboardingDone() {
     return AsyncStorage.setItem(ASYNC_KEYS.ONBOARDING_DONE, "true")
+  },
+  async getCaregiverOnboardingDone() {
+    const raw = await AsyncStorage.getItem(ASYNC_KEYS.CAREGIVER_ONBOARDING_DONE)
+    return raw === "true"
+  },
+  async setCaregiverOnboardingDone() {
+    return AsyncStorage.setItem(ASYNC_KEYS.CAREGIVER_ONBOARDING_DONE, "true")
   },
   async clear() {
     const keys = Object.values(ASYNC_KEYS)

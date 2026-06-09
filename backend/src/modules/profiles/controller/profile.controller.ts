@@ -5,6 +5,7 @@ import {
   updateOwnProfile,
   updateOwnCaregiverProfile,
   updateOwnHewProfile,
+  createMyHousehold,
   adminUpdateProfile,
   listProfiles,
   deactivateProfile,
@@ -17,6 +18,7 @@ import {
   updateProfileSchema,
   updateMeCaregiverSchema,
   updateMeHewSchema,
+  createMyHouseholdSchema,
   adminUpdateProfileSchema,
   listProfilesQuerySchema,
 } from "../schema/profile.schema.js";
@@ -134,6 +136,23 @@ export async function updateMeHewController(
     const input = updateMeHewSchema.parse(req.body);
     const profile = await updateOwnHewProfile(req.user!.id, input);
     return sendSuccess(res, profile);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function createMyHouseholdController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "caregiver") {
+      return sendError(res, "Only caregivers can create a household", 403);
+    }
+    const input = createMyHouseholdSchema.parse(req.body);
+    const household = await createMyHousehold(req.user!.id, req.user!, input);
+    return sendSuccess(res, household, 201);
   } catch (err) {
     return next(err);
   }
