@@ -211,6 +211,70 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
+function MapShimmer() {
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(shimmerAnim, {
+        toValue: 1,
+        duration: 1300,
+        useNativeDriver: true,
+      }),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [shimmerAnim]);
+
+  const translateX = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-Math.max(width * 0.42, 200), Math.max(width * 0.42, 200)],
+  });
+
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: colors.gray[100], overflow: "hidden" }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: Math.max(width * 0.42, 200),
+          backgroundColor: "rgba(255,255,255,0.6)",
+          transform: [{ translateX }, { skewX: "-18deg" }],
+        }}
+      />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <View
+          style={{
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: colors.gray[200],
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <MapPin size={32} color={colors.gray[400]} />
+        </View>
+        <View
+          style={{
+            width: 130,
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: colors.gray[200],
+            marginTop: 16,
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
 function formatDistance(km: number | undefined | null, t: (key: string, opts?: Record<string, unknown>) => string): string {
   if (km === null || km === undefined) return "";
   if (km < 1) return t("findClinics.metersAway", { distance: Math.round(km * 1000) });
@@ -383,25 +447,7 @@ export default function FindClinicsScreen() {
               ))}
             </MapView>
           ) : (
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: colors.gray[50],
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <MapPin size={40} color={colors.gray[300]} />
-              <Text
-                style={{
-                  color: colors.gray[500],
-                  marginTop: 8,
-                  fontSize: 14,
-                }}
-              >
-                {t("findClinics.locating") ?? "Locating..."}
-              </Text>
-            </View>
+            <MapShimmer />
           )}
         </View>
 
