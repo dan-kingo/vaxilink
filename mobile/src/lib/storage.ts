@@ -1,9 +1,15 @@
 import * as SecureStore from "expo-secure-store"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
+type CachedCredentials = {
+  email: string
+  password: string
+}
+
 const SECURE_KEYS = {
   ACCESS_TOKEN: "access_token",
   REFRESH_TOKEN: "refresh_token",
+  CREDENTIALS: "cached_credentials",
 } as const
 
 const ASYNC_KEYS = {
@@ -29,6 +35,16 @@ export const secureStorage = {
       SecureStore.deleteItemAsync(SECURE_KEYS.ACCESS_TOKEN),
       SecureStore.deleteItemAsync(SECURE_KEYS.REFRESH_TOKEN),
     ])
+  },
+  async getCredentials() {
+    const raw = await SecureStore.getItemAsync(SECURE_KEYS.CREDENTIALS)
+    return raw ? (JSON.parse(raw) as CachedCredentials) : null
+  },
+  async setCredentials(credentials: CachedCredentials) {
+    return SecureStore.setItemAsync(SECURE_KEYS.CREDENTIALS, JSON.stringify(credentials))
+  },
+  async clearCredentials() {
+    return SecureStore.deleteItemAsync(SECURE_KEYS.CREDENTIALS)
   },
 }
 

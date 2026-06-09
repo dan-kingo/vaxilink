@@ -1,6 +1,11 @@
 import { secureStorage, asyncStorage } from "@/lib/storage"
 import type { AuthSession, AuthProfile } from "@/types/api"
 
+type CachedCredentials = {
+  email: string
+  password: string
+}
+
 export async function persistSession(session: AuthSession, profile: AuthProfile) {
   await Promise.all([
     secureStorage.setAccessToken(session.accessToken),
@@ -27,4 +32,16 @@ export async function clearSession() {
     secureStorage.clearTokens(),
     asyncStorage.removeProfile(),
   ])
+}
+
+export async function persistCredentials(email: string, password: string) {
+  await secureStorage.setCredentials({ email, password })
+}
+
+export async function loadCredentials(): Promise<CachedCredentials | null> {
+  return secureStorage.getCredentials()
+}
+
+export async function clearCredentials() {
+  await secureStorage.clearCredentials()
 }

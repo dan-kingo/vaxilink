@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import * as authApi from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
-import { persistSession, clearSession } from "@/services/sessionService"
+import { persistSession, clearSession, persistCredentials, loadCredentials, loadSession, clearCredentials } from "@/services/sessionService"
 import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
 import type { ApiError } from "@/types/api"
@@ -40,27 +40,75 @@ export function useLogin() {
   const { showToast } = useToast()
   const hydrate = useAuthStore((s) => s.hydrate)
 
-  return useMutation({
+  async function loginOffline(email: string, password: string) {
+    const storedCredentials = await loadCredentials()
+    if (
+      !storedCredentials ||
+      storedCredentials.email.toLowerCase() !== email.toLowerCase() ||
+      storedCredentials.password !== password
+    ) {
+      return false
+    }
+
+    const storedSession = await loadSession()
+    if (!storedSession.profile) {
+      return false
+    }
+
+    hydrate({
+      user: { id: storedSession.profile.id, email: storedCredentials.email },
+      profile: storedSession.profile,
+      session: {
+        accessToken: storedSession.accessToken ?? "",
+        refreshToken: storedSession.refreshToken ?? "",
+        expiresIn: 0,
+        tokenType: "bearer",
+      },
+    })
+
+    showToast({ title: safeT(t, "status.offlineMode", "Offline mode"), type: "success" })
+    return true
+  }
+
+  const mutation = useMutation({
     mutationFn: (data: LoginMutationInput) => authApi.login(data.email, data.password),
     onSuccess: async (response, variables) => {
       if (response.data.success) {
         const authData = response.data.data
+
         if (variables.rememberMe === false) {
-          await clearSession()
+          await Promise.all([clearSession(), clearCredentials()])
         } else {
-          await persistSession(authData.session, authData.profile)
+          await Promise.all([
+            persistSession(authData.session, authData.profile),
+            persistCredentials(variables.email, variables.password),
+          ])
         }
 
         hydrate(authData)
         showToast({ title: safeT(t, "status.loginSuccessful", "Welcome back"), type: "success" })
       }
     },
-    onError: (error) => {
+    onError: async (error, variables) => {
       const apiErr = (error as unknown as ApiError)?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
+      const isNetworkError = !(error as { response?: unknown }).response
+
+      if (variables && isNetworkError) {
+        const offlineSuccess = await loginOffline(variables.email, variables.password)
+        if (offlineSuccess) {
+          return
+        }
+      }
+
       const msg = apiErr || safeT(t, "status.loginFailed", "Login failed")
       showToast({ title: msg, type: "error" })
     },
   })
+
+  return {
+    ...mutation,
+    loginOffline,
+  }
 }
 
 export function useRegister() {

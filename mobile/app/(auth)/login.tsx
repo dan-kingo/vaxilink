@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native"
+import * as LocalAuthentication from "expo-local-authentication"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { router } from "expo-router"
 import { Check, Eye, EyeOff } from "lucide-react-native"
@@ -8,6 +9,8 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
 import { useLogin } from "@/hooks/useAuth"
+import { loadCredentials } from "@/services/sessionService"
+import { useToast } from "@/components/ToastProvider"
 import { colors } from "@/constants/theme"
 import { defaultLanguage, resources, supportedLanguages, type SupportedLanguage } from "@/locales"
 import { loginSchema, type LoginForm } from "@/schemas/auth"
@@ -18,8 +21,13 @@ type AuthCopyKey = keyof typeof resources.en.translation.auth
 export default function LoginScreen() {
   const { i18n, t } = useTranslation()
   const login = useLogin()
+  const { showToast } = useToast()
   const [rememberMe, setRememberMe] = useState(true)
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [biometricAvailable, setBiometricAvailable] = useState(false)
+  const [biometricLoading, setBiometricLoading] = useState(false)
+  const [storedCredentials, setStoredCredentials] = useState<{ email: string; password: string } | null>(null)
+  const autoPrompted = useRef(false)
 
   const language = supportedLanguages.includes(i18n.language as SupportedLanguage)
     ? (i18n.language as SupportedLanguage)
@@ -36,14 +44,83 @@ export default function LoginScreen() {
     control,
     formState: { errors },
     handleSubmit,
+    reset,
   } = useForm<LoginForm>({
     defaultValues: { email: "", password: "" },
     resolver: zodResolver(loginSchema),
   })
 
+  useEffect(() => {
+    let mounted = true
+
+    async function loadStoredCredentials() {
+      const credentials = await loadCredentials()
+      if (!mounted) return
+
+      if (credentials) {
+        setStoredCredentials(credentials)
+        reset({ email: credentials.email, password: "" })
+      }
+
+      const hasBiometrics = await LocalAuthentication.hasHardwareAsync()
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync()
+      if (!mounted) return
+
+      setBiometricAvailable(Boolean(credentials && hasBiometrics && isEnrolled))
+    }
+
+    loadStoredCredentials()
+
+    return () => {
+      mounted = false
+    }
+  }, [reset])
+
   const handleLogin = (data: LoginForm) => {
     login.mutate(
       { ...data, rememberMe },
+      {
+        onSuccess: (response) => {
+          if (response.data.success) {
+            router.replace("/(main)")
+          }
+        },
+      },
+    )
+  }
+
+  useEffect(() => {
+    if (biometricAvailable && !autoPrompted.current && storedCredentials) {
+      autoPrompted.current = true
+      setTimeout(() => {
+        handleBiometricLogin()
+      }, 500)
+    }
+  }, [biometricAvailable, storedCredentials])
+
+  const handleBiometricLogin = async () => {
+    if (!storedCredentials) {
+      showToast({ title: authText("loginFailed"), type: "error" })
+      return
+    }
+
+    setBiometricLoading(true)
+    const result = await LocalAuthentication.authenticateAsync({
+      promptMessage: authText("biometricPrompt"),
+      fallbackLabel: authText("biometricFallback"),
+      cancelLabel: t("common.cancel", { defaultValue: "Cancel" }),
+    })
+    setBiometricLoading(false)
+
+    if (!result.success) {
+      if (result.error !== "user_cancel" && result.error !== "system_cancel") {
+        showToast({ title: authText("biometricFailed"), type: "error" })
+      }
+      return
+    }
+
+    login.mutate(
+      { email: storedCredentials.email, password: storedCredentials.password, rememberMe: true },
       {
         onSuccess: (response) => {
           if (response.data.success) {
@@ -204,6 +281,22 @@ export default function LoginScreen() {
                 <Text className="text-lg font-semibold text-white">{authText("login")}</Text>
               )}
             </Pressable>
+
+            {biometricAvailable && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={handleBiometricLogin}
+                disabled={biometricLoading}
+                className="mt-4 h-14 flex-row items-center justify-center rounded-full border border-primary bg-white"
+                style={({ pressed }) => [{ opacity: pressed || biometricLoading ? 0.78 : 1 }]}
+              >
+                {biometricLoading ? (
+                  <ActivityIndicator color={colors.primary} size="small" />
+                ) : (
+                  <Text className="text-lg font-semibold text-primary">{authText("useBiometric")}</Text>
+                )}
+              </Pressable>
+            )}
 
             <Pressable
               onPress={() => router.push("/(auth)/register")}
