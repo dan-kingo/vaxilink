@@ -4,12 +4,14 @@ import {
   createReminderController,
   getReminderController,
   listRemindersController,
+  listMyRemindersController,
   updateReminderController,
   deleteReminderController,
 } from "../controller/reminders.controller.js";
 
 const router = Router();
 
+router.get("/my", authenticate, listMyRemindersController);
 router.get("/", authenticate, listRemindersController);
 router.get("/:id", authenticate, getReminderController);
 

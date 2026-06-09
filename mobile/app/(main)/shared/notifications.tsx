@@ -2,12 +2,14 @@ import { useState, useCallback, useRef } from "react"
 import { View, Text, Pressable, FlatList, RefreshControl, ActivityIndicator, Image } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, useFocusEffect } from "expo-router"
-import { ArrowLeft, CheckCheck, Syringe, AlertTriangle, BookOpen, Megaphone } from "lucide-react-native"
+import { ArrowLeft, CheckCheck, ChevronDown, ChevronRight, Syringe, AlertTriangle, BookOpen, Megaphone } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 import { useAuthStore } from "@/store/authStore"
 import { getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount } from "@/api/notifications"
+import { getMyReminders } from "@/api/reminders"
 import type { NotificationItem } from "@/api/notifications"
+import type { ReminderItem } from "@/api/reminders"
 
 const bellImage = require("../../../assets/svgs/notification screen bell.png")
 
@@ -59,6 +61,8 @@ export default function NotificationsScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
+  const [reminders, setReminders] = useState<ReminderItem[]>([])
+  const [remindersOpen, setRemindersOpen] = useState(true)
   const [markingAll, setMarkingAll] = useState(false)
   const mountedRef = useRef(true)
 
@@ -102,22 +106,36 @@ export default function NotificationsScreen() {
     }
   }, [profileId])
 
+  const fetchReminders = useCallback(async () => {
+    if (!profileId) return
+    try {
+      const res = await getMyReminders()
+      if (res.data.data) {
+        setReminders(res.data.data)
+      }
+    } catch {
+      // silent
+    }
+  }, [profileId])
+
   useFocusEffect(
     useCallback(() => {
       mountedRef.current = true
       fetchNotifications(1)
       fetchUnread()
+      fetchReminders()
       return () => {
         mountedRef.current = false
       }
-    }, [fetchNotifications, fetchUnread])
+    }, [fetchNotifications, fetchUnread, fetchReminders])
   )
 
   const handleRefresh = useCallback(() => {
     setPage(1)
     fetchNotifications(1, true)
     fetchUnread()
-  }, [fetchNotifications, fetchUnread])
+    fetchReminders()
+  }, [fetchNotifications, fetchUnread, fetchReminders])
 
   const handleLoadMore = useCallback(() => {
     if (loadingMore || notifications.length >= total) return
@@ -301,6 +319,103 @@ export default function NotificationsScreen() {
           style={{ width: 130, height: 130, resizeMode: "contain" }}
         />
       </View>
+
+      {reminders.length > 0 && (
+        <View
+          style={{
+            marginHorizontal: 16,
+            marginTop: 12,
+            backgroundColor: "#ffffff",
+            borderRadius: 16,
+            overflow: "hidden",
+          }}
+        >
+          <Pressable
+            onPress={() => setRemindersOpen((prev) => !prev)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+            }}
+          >
+            <Syringe size={18} color="#2563eb" />
+            <Text
+              style={{
+                flex: 1,
+                fontSize: 15,
+                fontWeight: "700",
+                color: "#1e293b",
+                marginLeft: 10,
+              }}
+            >
+              Vaccination Reminders
+            </Text>
+            <View
+              style={{
+                backgroundColor: "#2563eb",
+                borderRadius: 10,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+                marginRight: 8,
+              }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}>
+                {reminders.length}
+              </Text>
+            </View>
+            {remindersOpen ? (
+              <ChevronDown size={18} color="#94a3b8" />
+            ) : (
+              <ChevronRight size={18} color="#94a3b8" />
+            )}
+          </Pressable>
+
+          {remindersOpen && (
+            <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
+              {reminders.map((r) => (
+                <View
+                  key={r.id}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    backgroundColor:
+                      r.reminder_type === "missed" ? "#fef2f2" : "#f0fdf4",
+                    borderRadius: 10,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                  }}
+                >
+                  {r.reminder_type === "missed" ? (
+                    <AlertTriangle size={16} color="#dc2626" />
+                  ) : (
+                    <Syringe size={16} color="#059669" />
+                  )}
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: "600",
+                        color: "#1e293b",
+                      }}
+                    >
+                      {r.child?.first_name ?? "Child"} —{" "}
+                      {r.reminder_type === "missed"
+                        ? "Missed"
+                        : r.reminder_type === "upcoming"
+                          ? "Upcoming"
+                          : "Follow-up"}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: colors.gray[500], marginTop: 1 }}>
+                      Due: {new Date(r.due_date).toLocaleDateString()}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      )}
 
       {loading && notifications.length === 0 ? (
         <View style={{ padding: 20, gap: 12 }}>

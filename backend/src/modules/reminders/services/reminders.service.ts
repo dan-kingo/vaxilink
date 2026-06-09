@@ -1,6 +1,6 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
-import type { Reminder, ReminderCreate, ReminderUpdate } from "../types/reminders.types.js";
+import type { Reminder, ReminderCreate, ReminderUpdate, ReminderWithChild } from "../types/reminders.types.js";
 
 const supabase = getSupabaseClient();
 
@@ -102,6 +102,41 @@ export async function deleteReminder(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+}
+
+export async function listMyReminders(profileId: string) {
+  const { data: children, error: childError } = await supabase
+    .from("children")
+    .select("id")
+    .eq("caregiver_profile_id", profileId);
+
+  if (childError) throw new ApiError(childError.message, 500);
+
+  const childIds = (children ?? []).map((c) => c.id);
+  if (childIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .select(`
+      id,
+      child_id,
+      vaccine_id,
+      due_date,
+      reminder_type,
+      channel,
+      status,
+      scheduled_at,
+      sent_at,
+      payload,
+      created_at,
+      updated_at,
+      child:child_id (first_name, last_name)
+    `)
+    .in("child_id", childIds)
+    .order("due_date", { ascending: false });
+
+  if (error) throw new ApiError(error.message, 500);
+  return (data ?? []) as unknown as ReminderWithChild[];
 }
 
 export async function getDueReminders(): Promise<Reminder[]> {

@@ -6,6 +6,7 @@ import {
   listReminders,
   updateReminder,
   deleteReminder,
+  listMyReminders,
 } from "../services/reminders.service.js";
 import {
   createReminderSchema,
@@ -36,6 +37,20 @@ export async function getReminderController(
     const id = req.params.id as string;
     const reminder = await getReminderById(id);
     return sendSuccess(res, reminder);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listMyRemindersController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const profileId = req.user!.id;
+    const reminders = await listMyReminders(profileId);
+    return sendSuccess(res, reminders);
   } catch (err) {
     return next(err);
   }

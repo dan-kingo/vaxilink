@@ -29,6 +29,8 @@ export type ReminderUpdate = {
 };
 
 export type ReminderWithChild = Reminder & {
-  child_name?: string;
-  child_dob?: string;
+  child: {
+    first_name: string;
+    last_name: string | null;
+  } | null;
 };
