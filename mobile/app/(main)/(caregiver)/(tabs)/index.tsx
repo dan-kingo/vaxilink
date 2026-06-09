@@ -263,7 +263,7 @@ export default function HomeScreen() {
           >
             {/* Add Child */}
             <Pressable
-              onPress={() => router.push("/(main)/(caregiver)/children")}
+              onPress={() => router.push("/(main)/(caregiver)/add-child")}
               style={({ pressed }) => ({
                 flex: 1,
                 marginHorizontal: 4,

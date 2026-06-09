@@ -300,24 +300,44 @@ export default function ChildDetailScreen() {
               </Text>
             </View>
 
-            <Pressable
-              onPress={() => router.push(`/immunization-card/${child.id}`)}
-              style={({ pressed }) => ({
-                marginTop: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                backgroundColor: pressed ? colors.primaryDark : colors.primary,
-                paddingHorizontal: 20,
-                paddingVertical: 10,
-                borderRadius: 12,
-              })}
-            >
-              <FileText size={16} color="#ffffff" />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#ffffff" }}>
-                {t("children.viewImmunizationCard")}
-              </Text>
-            </Pressable>
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
+              <Pressable
+                onPress={() => router.push(`/immunization-card/${child.id}`)}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  backgroundColor: pressed ? colors.primaryDark : colors.primary,
+                  paddingHorizontal: 16,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                })}
+              >
+                <FileText size={16} color="#ffffff" />
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#ffffff" }}>
+                  {t("children.viewImmunizationCard")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push(`/(main)/(caregiver)/child-edit?id=${child.id}`)}
+                style={({ pressed }) => ({
+                  paddingHorizontal: 16,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  borderColor: colors.primary,
+                  backgroundColor: pressed ? colors.primaryLight : "transparent",
+                  alignItems: "center",
+                  justifyContent: "center",
+                })}
+              >
+                <Text style={{ fontSize: 14, fontWeight: "700", color: colors.primary }}>
+                  Edit
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
           <View

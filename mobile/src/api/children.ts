@@ -41,6 +41,16 @@ export function createChild(data: ChildCreate) {
   return client.post<ApiSuccess<Child>>("/children", data)
 }
 
+export type ChildUpdate = {
+  first_name?: string
+  last_name?: string | null
+  photo_url?: string | null
+}
+
+export function updateChild(id: string, data: ChildUpdate) {
+  return client.put<ApiSuccess<Child>>(`/children/${id}`, data)
+}
+
 export function uploadChildPhoto(childId: string, fileUri: string) {
   const formData = new FormData()
   const filename = fileUri.split("/").pop() ?? "photo.jpg"

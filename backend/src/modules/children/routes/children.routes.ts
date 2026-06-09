@@ -17,7 +17,7 @@ router.get("/", authenticate, listChildrenController);
 router.get("/me", authenticate, listMyChildrenController);
 router.get("/:id", authenticate, getChildController);
 router.post("/", authenticate, requireRole("caregiver", "hew", "admin"), createChildController);
-router.put("/:id", authenticate, requireRole("hew", "admin"), updateChildController);
+router.put("/:id", authenticate, requireRole("caregiver", "hew", "admin"), updateChildController);
 router.delete("/:id", authenticate, requireRole("admin"), deleteChildController);
 router.post("/:id/photo", authenticate, uploadPhoto, uploadChildPhotoController);
 

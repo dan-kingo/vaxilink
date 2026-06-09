@@ -78,6 +78,14 @@ export async function updateChildController(
   try {
     const id = req.params.id as string;
     const input = updateChildSchema.parse(req.body);
+
+    if (req.user?.role === "caregiver") {
+      const existing = await getChildById(id);
+      if (existing.caregiver_profile_id !== req.user.id) {
+        return sendError(res, "You can only update your own children", 403);
+      }
+    }
+
     const child = await updateChild(id, input);
     return sendSuccess(res, child);
   } catch (err) {

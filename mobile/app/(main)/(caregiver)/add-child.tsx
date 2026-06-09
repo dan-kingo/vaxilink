@@ -1,18 +1,37 @@
-import { useState } from "react"
-import { View, Text, Pressable, TextInput, ScrollView, KeyboardAvoidingView, Platform } from "react-native"
+import { useState, useCallback } from "react"
+import { View, Text, Pressable, TextInput, ScrollView, Platform, TouchableOpacity, Modal } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { ArrowLeft, Baby, Calendar, Heart, Venus, Sparkles, ChevronDown } from "lucide-react-native"
+import { ArrowLeft, Baby, Heart, Venus, Calendar } from "lucide-react-native"
 import { useCreateChild } from "@/hooks/useChildren"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
+import { uploadChildPhoto } from "@/api/children"
+import { PhotoPicker } from "@/components/PhotoPicker"
+import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
+import type { MediaFile } from "@/types/media"
 
 const SEX_OPTIONS = [
   { value: "male", label: "Male", icon: Heart },
   { value: "female", label: "Female", icon: Venus },
-  { value: "other", label: "Other", icon: Sparkles },
 ] as const
+
+const MIN_DATE = new Date(2026, 5, 1)
+
+function formatDate(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+function displayDate(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${day}/${month}/${year}`
+}
 
 export default function AddChildScreen() {
   const { t } = useTranslation()
@@ -23,44 +42,31 @@ export default function AddChildScreen() {
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [sex, setSex] = useState<string | null>(null)
-  const [dobYear, setDobYear] = useState("")
-  const [dobMonth, setDobMonth] = useState("")
-  const [dobDay, setDobDay] = useState("")
+  const [dateOfBirth, setDateOfBirth] = useState<Date | null>(null)
+  const [showDatePicker, setShowDatePicker] = useState(false)
+  const [photoFile, setPhotoFile] = useState<MediaFile | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   function validate() {
     const newErrors: Record<string, string> = {}
-
     if (!firstName.trim()) newErrors.firstName = "First name is required"
     if (!sex) newErrors.sex = "Please select a gender"
-    if (!dobYear || !dobMonth || !dobDay) {
-      newErrors.dob = "Complete date of birth is required"
-    } else {
-      const year = parseInt(dobYear, 10)
-      const month = parseInt(dobMonth, 10)
-      const day = parseInt(dobDay, 10)
-      if (year < 1900 || year > new Date().getFullYear()) newErrors.dob = "Invalid year"
-      if (month < 1 || month > 12) newErrors.dob = "Invalid month"
-      if (day < 1 || day > 31) newErrors.dob = "Invalid day"
-    }
-
+    if (!dateOfBirth) newErrors.dob = "Date of birth is required"
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
   async function handleSubmit() {
     if (!validate()) return
-    if (!profile) return
+    if (!profile || !dateOfBirth) return
 
-    const month = dobMonth.padStart(2, "0")
-    const day = dobDay.padStart(2, "0")
-    const dateOfBirth = `${dobYear}-${month}-${day}`
+    const dateStr = formatDate(dateOfBirth)
 
     const response = await createChild.mutateAsync({
       first_name: firstName.trim(),
       last_name: lastName.trim() || null,
-      sex: sex as "male" | "female" | "other",
-      date_of_birth: dateOfBirth,
+      sex: sex as "male" | "female",
+      date_of_birth: dateStr,
       region_id: profile.region_id,
       zone_id: profile.zone_id,
       woreda_id: profile.woreda_id,
@@ -69,11 +75,28 @@ export default function AddChildScreen() {
     })
 
     if (response.data.success) {
+      if (photoFile) {
+        try {
+          await uploadChildPhoto(response.data.data.id, photoFile.uri)
+        } catch {
+          // photo upload failure shouldn't block registration
+        }
+      }
       router.back()
     }
   }
 
   const isSubmitting = createChild.isPending
+
+  const handleDateChange = useCallback(
+    (_event: DateTimePickerEvent, selectedDate?: Date) => {
+      if (Platform.OS === "android") setShowDatePicker(false)
+      if (selectedDate && selectedDate >= MIN_DATE) {
+        setDateOfBirth(selectedDate)
+      }
+    },
+    [],
+  )
 
   return (
     <View style={{ flex: 1, backgroundColor: "#F7FAFD" }}>
@@ -107,16 +130,18 @@ export default function AddChildScreen() {
         </Text>
       </View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <View style={{ flex: 1 }}>
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: 0 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
         >
+          <View style={{ marginBottom: 20 }}>
+            <PhotoPicker value={photoFile} onChange={setPhotoFile} />
+          </View>
+
           <View
             style={{
               backgroundColor: "#ffffff",
@@ -124,7 +149,7 @@ export default function AddChildScreen() {
               borderWidth: 1,
               borderColor: colors.gray[200],
               padding: 20,
-              marginBottom: 20,
+              marginBottom: 16,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 20 }}>
@@ -251,82 +276,63 @@ export default function AddChildScreen() {
               <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[700], marginBottom: 6 }}>
                 {t("children.dateOfBirth")} <Text style={{ color: colors.danger }}>*</Text>
               </Text>
-              <View style={{ flexDirection: "row", gap: 10 }}>
-                <View style={{ flex: 1 }}>
-                  <TextInput
-                    style={{
-                      borderWidth: 1,
-                      borderColor: errors.dob ? colors.danger : colors.gray[300],
-                      borderRadius: 12,
-                      paddingHorizontal: 14,
-                      paddingVertical: 12,
-                      fontSize: 16,
-                      color: colors.heading,
-                      backgroundColor: "#ffffff",
-                      textAlign: "center",
-                    }}
-                    placeholder="YYYY"
-                    placeholderTextColor={colors.placeholder}
-                    value={dobYear}
-                    onChangeText={(v) => setDobYear(v.replace(/[^0-9]/g, "").slice(0, 4))}
-                    keyboardType="number-pad"
-                    maxLength={4}
-                  />
-                  <Text style={{ fontSize: 11, color: colors.gray[400], textAlign: "center", marginTop: 4 }}>
-                    Year
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <TextInput
-                    style={{
-                      borderWidth: 1,
-                      borderColor: errors.dob ? colors.danger : colors.gray[300],
-                      borderRadius: 12,
-                      paddingHorizontal: 14,
-                      paddingVertical: 12,
-                      fontSize: 16,
-                      color: colors.heading,
-                      backgroundColor: "#ffffff",
-                      textAlign: "center",
-                    }}
-                    placeholder="MM"
-                    placeholderTextColor={colors.placeholder}
-                    value={dobMonth}
-                    onChangeText={(v) => setDobMonth(v.replace(/[^0-9]/g, "").slice(0, 2))}
-                    keyboardType="number-pad"
-                    maxLength={2}
-                  />
-                  <Text style={{ fontSize: 11, color: colors.gray[400], textAlign: "center", marginTop: 4 }}>
-                    Month
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <TextInput
-                    style={{
-                      borderWidth: 1,
-                      borderColor: errors.dob ? colors.danger : colors.gray[300],
-                      borderRadius: 12,
-                      paddingHorizontal: 14,
-                      paddingVertical: 12,
-                      fontSize: 16,
-                      color: colors.heading,
-                      backgroundColor: "#ffffff",
-                      textAlign: "center",
-                    }}
-                    placeholder="DD"
-                    placeholderTextColor={colors.placeholder}
-                    value={dobDay}
-                    onChangeText={(v) => setDobDay(v.replace(/[^0-9]/g, "").slice(0, 2))}
-                    keyboardType="number-pad"
-                    maxLength={2}
-                  />
-                  <Text style={{ fontSize: 11, color: colors.gray[400], textAlign: "center", marginTop: 4 }}>
-                    Day
-                  </Text>
-                </View>
-              </View>
+              <TouchableOpacity
+                onPress={() => setShowDatePicker(true)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  borderWidth: 1,
+                  borderColor: errors.dob ? colors.danger : colors.gray[300],
+                  borderRadius: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 12,
+                  backgroundColor: "#ffffff",
+                }}
+              >
+                <Calendar size={18} color={colors.gray[400]} style={{ marginRight: 10 }} />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 16,
+                    color: dateOfBirth ? colors.heading : colors.placeholder,
+                  }}
+                >
+                  {dateOfBirth ? displayDate(dateOfBirth) : "Select date of birth"}
+                </Text>
+              </TouchableOpacity>
               {errors.dob && (
                 <Text style={{ color: colors.danger, fontSize: 12, marginTop: 4 }}>{errors.dob}</Text>
+              )}
+
+              {showDatePicker && (
+                Platform.OS === "ios" ? (
+                  <Modal transparent animationType="slide">
+                    <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" }}>
+                      <View style={{ backgroundColor: "#ffffff", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 40 }}>
+                        <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 16, paddingTop: 12 }}>
+                          <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                            <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>Done</Text>
+                          </TouchableOpacity>
+                        </View>
+                        <DateTimePicker
+                          value={dateOfBirth || MIN_DATE}
+                          mode="date"
+                          display="spinner"
+                          minimumDate={MIN_DATE}
+                          onChange={handleDateChange}
+                        />
+                      </View>
+                    </View>
+                  </Modal>
+                ) : (
+                  <DateTimePicker
+                    value={dateOfBirth || MIN_DATE}
+                    mode="date"
+                    display="default"
+                    minimumDate={MIN_DATE}
+                    onChange={handleDateChange}
+                  />
+                )
               )}
             </View>
           </View>
@@ -336,14 +342,23 @@ export default function AddChildScreen() {
               backgroundColor: colors.primaryLight,
               borderRadius: 12,
               padding: 14,
-              marginBottom: 24,
+              marginBottom: 16,
             }}
           >
             <Text style={{ fontSize: 13, color: colors.gray[600], lineHeight: 18 }}>
               {t("children.locationAutoFill")}
             </Text>
           </View>
+        </ScrollView>
 
+        <View
+          style={{
+            paddingHorizontal: 20,
+            paddingBottom: insets.bottom + 16,
+            paddingTop: 12,
+            backgroundColor: "#F7FAFD",
+          }}
+        >
           <Pressable
             onPress={handleSubmit}
             disabled={isSubmitting}
@@ -365,8 +380,8 @@ export default function AddChildScreen() {
               {isSubmitting ? t("children.registering") : t("children.registerChild")}
             </Text>
           </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+      </View>
     </View>
   )
 }
