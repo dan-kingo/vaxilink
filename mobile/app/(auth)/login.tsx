@@ -282,21 +282,7 @@ export default function LoginScreen() {
               )}
             </Pressable>
 
-            {biometricAvailable && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={handleBiometricLogin}
-                disabled={biometricLoading}
-                className="mt-4 h-14 flex-row items-center justify-center rounded-full border border-primary bg-white"
-                style={({ pressed }) => [{ opacity: pressed || biometricLoading ? 0.78 : 1 }]}
-              >
-                {biometricLoading ? (
-                  <ActivityIndicator color={colors.primary} size="small" />
-                ) : (
-                  <Text className="text-lg font-semibold text-primary">{authText("useBiometric")}</Text>
-                )}
-              </Pressable>
-            )}
+
 
             <Pressable
               onPress={() => router.push("/(auth)/register")}
