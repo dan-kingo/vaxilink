@@ -70,7 +70,7 @@ export function NotificationBell() {
           }}
         >
           <Text style={{ fontSize: 11, fontWeight: "800", color: "#ffffff" }}>
-            {unreadCount > 99 ? "99+" : unreadCount}
+            {unreadCount > 9 ? "9+" : unreadCount}
           </Text>
         </View>
       )}

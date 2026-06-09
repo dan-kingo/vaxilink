@@ -67,16 +67,21 @@ export function CaregiverHeader() {
             <View
               style={{
                 position: "absolute",
-                top: 8,
-                right: 8,
-                width: 9,
-                height: 9,
-                borderRadius: 4.5,
+                top: -2,
+                right: -2,
+                minWidth: 20,
+                height: 20,
+                borderRadius: 10,
                 backgroundColor: "#EF4444",
-                borderWidth: 1.5,
-                borderColor: "#ffffff",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 4,
               }}
-            />
+            >
+              <Text style={{ fontSize: 11, fontWeight: "800", color: "#ffffff" }}>
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </Text>
+            </View>
           )}
         </Pressable>
 
