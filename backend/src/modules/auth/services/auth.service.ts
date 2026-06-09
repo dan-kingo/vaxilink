@@ -201,13 +201,15 @@ export async function refresh(input: RefreshInput) {
 }
 
 export async function logout(input: LogoutInput) {
-  const { error: sessionError } = await supabase.auth.setSession({
-    access_token: input.accessToken,
-    refresh_token: input.refreshToken,
-  });
+  if (input.accessToken) {
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: input.accessToken,
+      refresh_token: input.refreshToken,
+    });
 
-  if (sessionError) {
-    throw new ApiError(sessionError.message, 401);
+    if (sessionError) {
+      throw new ApiError(sessionError.message, 401);
+    }
   }
 
   const { error } = await supabase.auth.signOut({ scope: "global" });
