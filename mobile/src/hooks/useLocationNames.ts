@@ -1,7 +1,6 @@
 import { useQueries } from "@tanstack/react-query"
 import { getRegions, getZones, getWoredas, getKebeles } from "@/api/locations"
 import { useAuthStore } from "@/store/authStore"
-import type { PaginatedData } from "@/types/api"
 
 type LocationNames = {
   regionName: string
@@ -21,42 +20,32 @@ export function useLocationNames(): {
       {
         queryKey: ["regions"],
         queryFn: async () => {
-          const res = await getRegions()
-          if (res.data.success) return res.data.data
-          throw new Error("Failed to load regions")
+          const data = await getRegions()
+          return data
         },
         enabled: !!profile?.region_id,
       },
       {
         queryKey: ["zones", profile?.region_id],
         queryFn: async () => {
-          const res = await getZones(profile!.region_id)
-          if (res.data.success) return res.data.data
-          throw new Error("Failed to load zones")
+          const data = await getZones(profile!.region_id)
+          return data
         },
         enabled: !!profile?.region_id && !!profile?.zone_id,
       },
       {
         queryKey: ["woredas", profile?.zone_id],
         queryFn: async () => {
-          const res = await getWoredas(profile!.zone_id)
-          if (res.data.success) {
-            const paginated = res.data.data as unknown as PaginatedData<{ id: string; name: string }>
-            return paginated.data ?? []
-          }
-          throw new Error("Failed to load woredas")
+          const data = await getWoredas(profile!.zone_id)
+          return data.data
         },
         enabled: !!profile?.zone_id && !!profile?.woreda_id,
       },
       {
         queryKey: ["kebeles", profile?.woreda_id],
         queryFn: async () => {
-          const res = await getKebeles(profile!.woreda_id)
-          if (res.data.success) {
-            const paginated = res.data.data as unknown as PaginatedData<{ id: string; name: string }>
-            return paginated.data ?? []
-          }
-          throw new Error("Failed to load kebeles")
+          const data = await getKebeles(profile!.woreda_id)
+          return data.data
         },
         enabled: !!profile?.woreda_id && !!profile?.kebele_id,
       },
