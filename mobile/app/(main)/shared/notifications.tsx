@@ -1,24 +1,29 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import {
   View,
   Text,
   Pressable,
-  FlatList,
+  ScrollView,
   RefreshControl,
   ActivityIndicator,
   Image,
+  Modal,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useFocusEffect } from "expo-router";
 import {
   ArrowLeft,
-  CheckCheck,
   ChevronDown,
-  ChevronRight,
+  ChevronUp,
   Syringe,
   AlertTriangle,
   BookOpen,
   Megaphone,
+  X,
+  Calendar,
+  Hash,
+  Clock,
+  User,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
 import { colors } from "@/constants/theme";
@@ -31,8 +36,10 @@ import {
   getUnreadCount,
 } from "@/api/notifications";
 import { getMyReminders } from "@/api/reminders";
+import { getVaccines } from "@/api/schedules";
 import type { NotificationItem } from "@/api/notifications";
 import type { ReminderItem } from "@/api/reminders";
+import type { Vaccine } from "@/api/schedules";
 
 const bellImage = require("../../../assets/svgs/notification screen bell.png");
 
@@ -77,6 +84,70 @@ function timeAgo(
   return t("notificationInbox.weeksAgo", { count: weeks });
 }
 
+type GroupKey = "today" | "this_week" | "older";
+
+function getGroupKey(dateStr: string): GroupKey {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayOfWeek = now.getDay();
+  const diff = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfWeek.getDate() - diff);
+
+  if (date >= startOfToday) return "today";
+  if (date >= startOfWeek) return "this_week";
+  return "older";
+}
+
+const GROUP_LABELS: Record<GroupKey, string> = {
+  today: "Today",
+  this_week: "Earlier this week",
+  older: "Older",
+};
+
+const GROUP_ORDER: GroupKey[] = ["today", "this_week", "older"];
+
+const REMINDERS_INITIAL_LIMIT = 5;
+
+function formatOverdue(days: number): string {
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days % 365) / 30);
+  const remainingDays = days % 30;
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years}Y`);
+  if (months > 0) parts.push(`${months}M`);
+  if (remainingDays > 0 || parts.length === 0) parts.push(`${remainingDays}D`);
+  return parts.join(" ");
+}
+
+function DetailRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 }}>
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 10,
+          backgroundColor: colors.gray[100],
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {icon}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 11, fontWeight: "600", color: colors.gray[400], marginBottom: 1 }}>
+          {label}
+        </Text>
+        <Text style={{ fontSize: 14, fontWeight: "600", color: "#1e293b" }}>
+          {value}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export default function NotificationsScreen() {
   const { t } = useTranslation();
   const profileId = useAuthStore((s) => s.profile?.id);
@@ -87,10 +158,39 @@ export default function NotificationsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [activeTab, setActiveTab] = useState<"reminders" | "notifications">("notifications");
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
-  const [remindersOpen, setRemindersOpen] = useState(true);
+  const [remindersLimit, setRemindersLimit] = useState(REMINDERS_INITIAL_LIMIT);
   const [markingAll, setMarkingAll] = useState(false);
+  const [vaccineMap, setVaccineMap] = useState<Map<string, string>>(new Map());
   const mountedRef = useRef(true);
+
+  const [detailNotif, setDetailNotif] = useState<NotificationItem | null>(null);
+
+  const [groupCollapsed, setGroupCollapsed] = useState<Record<GroupKey, boolean>>({
+    today: false,
+    this_week: false,
+    older: false,
+  });
+
+  const toggleGroup = useCallback((key: GroupKey) => {
+    setGroupCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  useEffect(() => {
+    getVaccines()
+      .then((res) => {
+        const body = res.data;
+        if (!body.success) return;
+        const list = body.data;
+        const map = new Map<string, string>();
+        for (const v of list) {
+          map.set(v.id, v.name);
+        }
+        setVaccineMap(map);
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchNotifications = useCallback(
     async (pageNum: number, isRefresh = false) => {
@@ -99,7 +199,7 @@ export default function NotificationsScreen() {
         if (isRefresh) setRefreshing(true);
         else if (pageNum === 1) setLoading(true);
 
-        const res = await getNotifications(pageNum, 20);
+        const res = await getNotifications(pageNum, 10);
         const data = res.data.data;
         if (!data) return;
 
@@ -183,7 +283,7 @@ export default function NotificationsScreen() {
     fetchReminders();
   }, [fetchNotifications, fetchUnread, fetchReminders]);
 
-  const handleLoadMore = useCallback(() => {
+  const handleLoadMoreNotifs = useCallback(() => {
     if (loadingMore || notifications.length >= total) return;
     setLoadingMore(true);
     fetchNotifications(page + 1);
@@ -220,99 +320,41 @@ export default function NotificationsScreen() {
     }
   }, [notifications, unreadCount]);
 
-  const renderItem = useCallback(
-    ({ item }: { item: NotificationItem }) => (
-      <Pressable
-        onPress={() => {
-          if (!item.is_read) handleMarkRead(item.id);
-        }}
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "flex-start",
-          backgroundColor: pressed ? "#f8faff" : "#ffffff",
-          paddingVertical: 14,
-          paddingHorizontal: 16,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.gray[100],
-        })}
-      >
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: getIconBg(item),
-            alignItems: "center",
-            justifyContent: "center",
-            marginRight: 12,
-            marginTop: 2,
-          }}
-        >
-          {getIcon(item)}
-        </View>
-
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Text
-              style={{
-                flex: 1,
-                fontSize: 14,
-                fontWeight: item.is_read ? "500" : "700",
-                color: item.is_read ? colors.gray[600] : "#1e293b",
-              }}
-              numberOfLines={1}
-            >
-              {item.title}
-            </Text>
-            <Text
-              style={{ fontSize: 11, color: colors.gray[400], flexShrink: 0 }}
-            >
-              {timeAgo(item.created_at, t)}
-            </Text>
-          </View>
-          <Text
-            style={{
-              fontSize: 13,
-              color: item.is_read ? colors.gray[400] : colors.gray[500],
-              marginTop: 2,
-              lineHeight: 18,
-            }}
-            numberOfLines={2}
-          >
-            {item.body}
-          </Text>
-        </View>
-
-        {!item.is_read && (
-          <View
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: "#2563eb",
-              marginTop: 6,
-              marginLeft: 8,
-              flexShrink: 0,
-            }}
-          />
-        )}
-      </Pressable>
-    ),
-    [handleMarkRead, t],
+  const handleNotifPress = useCallback(
+    (item: NotificationItem) => {
+      setDetailNotif(item);
+      if (!item.is_read) handleMarkRead(item.id);
+    },
+    [handleMarkRead],
   );
 
-  const renderFooter = () => {
-    if (!loadingMore) return null;
-    return (
-      <View style={{ paddingVertical: 20, alignItems: "center" }}>
-        <ActivityIndicator size="small" color="#2563eb" />
-      </View>
-    );
-  };
+  const groupedNotifs = (() => {
+    const groups: Record<GroupKey, NotificationItem[]> = {
+      today: [],
+      this_week: [],
+      older: [],
+    };
+    for (const n of notifications) {
+      const key = getGroupKey(n.created_at);
+      groups[key].push(n);
+    }
+    return groups;
+  })();
+
+  const showReminders = reminders.slice(0, remindersLimit);
+  const hasMoreReminders = remindersLimit < reminders.length;
+
+  const notifData = detailNotif?.data ?? {};
+  const reminderType = typeof notifData.reminder_type === "string" ? notifData.reminder_type : null;
+  const vaccineId = typeof notifData.vaccine_id === "string" ? notifData.vaccine_id : null;
+  const vaccineName = vaccineId ? vaccineMap.get(vaccineId) ?? null : null;
+  const doseNumber = typeof notifData.dose_number === "number" ? notifData.dose_number : null;
+  const daysOverdue = typeof notifData.days_overdue === "number" ? notifData.days_overdue : null;
+  const dueDate = typeof notifData.due_date === "string" ? notifData.due_date : null;
+  const notifChildId = typeof notifData.child_id === "string" ? notifData.child_id : null;
 
   return (
     <ScreenWrapper>
-      {/* Back button row above card */}
       <Pressable
         onPress={() => router.back()}
         style={({ pressed }) => ({
@@ -328,7 +370,6 @@ export default function NotificationsScreen() {
         <Text style={{ fontSize: 15, color: "#475569" }}>{t("auth.back")}</Text>
       </Pressable>
 
-      {/* Fixed header card */}
       <View
         style={{
           marginHorizontal: 16,
@@ -355,24 +396,39 @@ export default function NotificationsScreen() {
           <Text style={{ fontSize: 13, color: "#475569", lineHeight: 18 }}>
             {t("notificationInbox.subtitle")}
           </Text>
-          {unreadCount > 0 && (
-            <View
-              style={{
-                alignSelf: "flex-start",
-                backgroundColor: "#2563eb",
-                borderRadius: 8,
-                paddingHorizontal: 8,
-                paddingVertical: 2,
-                marginTop: 8,
-              }}
-            >
-              <Text
-                style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+            {unreadCount > 0 && (
+              <View
+                style={{
+                  backgroundColor: "#2563eb",
+                  borderRadius: 8,
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                }}
               >
-                {unreadCount} unread
-              </Text>
-            </View>
-          )}
+                <Text
+                  style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}
+                >
+                  {unreadCount} unread
+                </Text>
+              </View>
+            )}
+            {unreadCount > 0 && (
+              <Pressable
+                onPress={handleMarkAllRead}
+                disabled={markingAll}
+                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+              >
+                {markingAll ? (
+                  <ActivityIndicator size="small" color="#2563eb" />
+                ) : (
+                  <Text style={{ fontSize: 12, fontWeight: "600", color: "#2563eb" }}>
+                    Mark all as read
+                  </Text>
+                )}
+              </Pressable>
+            )}
+          </View>
         </View>
         <Image
           source={bellImage}
@@ -380,225 +436,610 @@ export default function NotificationsScreen() {
         />
       </View>
 
-      {reminders.length > 0 && (
-        <View
+      <View
+        style={{
+          flexDirection: "row",
+          marginHorizontal: 16,
+          marginTop: 12,
+          backgroundColor: colors.gray[100],
+          borderRadius: 12,
+          padding: 3,
+        }}
+      >
+        <Pressable
+          onPress={() => setActiveTab("reminders")}
           style={{
-            marginHorizontal: 16,
-            marginTop: 12,
-            backgroundColor: "#ffffff",
-            borderRadius: 16,
-            overflow: "hidden",
+            flex: 1,
+            paddingVertical: 8,
+            borderRadius: 10,
+            backgroundColor: activeTab === "reminders" ? "#ffffff" : "transparent",
+            alignItems: "center",
+            shadowColor: activeTab === "reminders" ? "#000" : "transparent",
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.08,
+            shadowRadius: 3,
+            elevation: activeTab === "reminders" ? 2 : 0,
           }}
         >
-          <Pressable
-            onPress={() => setRemindersOpen((prev) => !prev)}
+          <Text
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              paddingHorizontal: 16,
-              paddingVertical: 12,
+              fontSize: 13,
+              fontWeight: "700",
+              color: activeTab === "reminders" ? "#2563eb" : colors.gray[500],
             }}
           >
-            <Syringe size={18} color="#2563eb" />
-            <Text
-              style={{
-                flex: 1,
-                fontSize: 15,
-                fontWeight: "700",
-                color: "#1e293b",
-                marginLeft: 10,
-              }}
-            >
-              Vaccination Reminders
-            </Text>
-            <View
-              style={{
-                backgroundColor: "#2563eb",
-                borderRadius: 10,
-                paddingHorizontal: 8,
-                paddingVertical: 2,
-                marginRight: 8,
-              }}
-            >
-              <Text
-                style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}
-              >
-                {reminders.length}
-              </Text>
-            </View>
-            {remindersOpen ? (
-              <ChevronDown size={18} color="#94a3b8" />
-            ) : (
-              <ChevronRight size={18} color="#94a3b8" />
-            )}
-          </Pressable>
+            Reminders{reminders.length > 0 ? ` (${reminders.length})` : ""}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setActiveTab("notifications")}
+          style={{
+            flex: 1,
+            paddingVertical: 8,
+            borderRadius: 10,
+            backgroundColor: activeTab === "notifications" ? "#ffffff" : "transparent",
+            alignItems: "center",
+            shadowColor: activeTab === "notifications" ? "#000" : "transparent",
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.08,
+            shadowRadius: 3,
+            elevation: activeTab === "notifications" ? 2 : 0,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: "700",
+              color: activeTab === "notifications" ? "#2563eb" : colors.gray[500],
+            }}
+          >
+            Notifications
+          </Text>
+        </Pressable>
+      </View>
 
-          {remindersOpen && (
-            <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
-              {reminders.map((r) => (
-                <View
-                  key={r.id}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    backgroundColor:
-                      r.reminder_type === "missed" ? "#fef2f2" : "#f0fdf4",
-                    borderRadius: 10,
-                    paddingHorizontal: 12,
-                    paddingVertical: 10,
-                  }}
-                >
-                  {r.reminder_type === "missed" ? (
-                    <AlertTriangle size={16} color="#dc2626" />
-                  ) : (
-                    <Syringe size={16} color="#059669" />
-                  )}
-                  <View style={{ flex: 1, marginLeft: 10 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#2563eb"
+            colors={["#2563eb"]}
+          />
+        }
+      >
+        {activeTab === "reminders" ? (
+          <View
+            style={{
+              marginTop: 12,
+              marginHorizontal: 16,
+              backgroundColor: "#ffffff",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingTop: 16,
+              paddingBottom: 24,
+              paddingHorizontal: 16,
+            }}
+          >
+            {reminders.length > 0 ? (
+              <View style={{ gap: 8 }}>
+                {showReminders.map((r) => (
+                  <View
+                    key={r.id}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      backgroundColor:
+                        r.reminder_type === "missed" ? "#fef2f2" : "#f0fdf4",
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      paddingVertical: 10,
+                    }}
+                  >
+                    {r.reminder_type === "missed" ? (
+                      <AlertTriangle size={16} color="#dc2626" />
+                    ) : (
+                      <Syringe size={16} color="#059669" />
+                    )}
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text
+                        style={{
+                          fontSize: 13,
+                          fontWeight: "600",
+                          color: "#1e293b",
+                        }}
+                      >
+                        {r.child?.first_name ?? "Child"} —{" "}
+                        {r.reminder_type === "missed"
+                          ? "Missed"
+                          : r.reminder_type === "upcoming"
+                            ? "Upcoming"
+                            : "Follow-up"}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          color: colors.gray[500],
+                          marginTop: 1,
+                        }}
+                      >
+                        Due: {new Date(r.due_date).toLocaleDateString()}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+                {hasMoreReminders && (
+                  <Pressable
+                    onPress={() =>
+                      setRemindersLimit(
+                        remindersLimit === REMINDERS_INITIAL_LIMIT
+                          ? reminders.length
+                          : REMINDERS_INITIAL_LIMIT,
+                      )
+                    }
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 4,
+                      paddingVertical: 10,
+                    }}
+                  >
                     <Text
                       style={{
                         fontSize: 13,
                         fontWeight: "600",
-                        color: "#1e293b",
+                        color: "#2563eb",
                       }}
                     >
-                      {r.child?.first_name ?? "Child"} —{" "}
-                      {r.reminder_type === "missed"
-                        ? "Missed"
-                        : r.reminder_type === "upcoming"
-                          ? "Upcoming"
-                          : "Follow-up"}
+                      {remindersLimit === REMINDERS_INITIAL_LIMIT
+                        ? `Show all ${reminders.length}`
+                        : "Show less"}
                     </Text>
-                    <Text
-                      style={{
-                        fontSize: 11,
-                        color: colors.gray[500],
-                        marginTop: 1,
-                      }}
-                    >
-                      Due: {new Date(r.due_date).toLocaleDateString()}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-      )}
-
-      {loading && notifications.length === 0 ? (
-        <View style={{ padding: 20, gap: 12 }}>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <View
-              key={i}
-              style={{
-                flexDirection: "row",
-                alignItems: "flex-start",
-                gap: 12,
-              }}
-            >
+                    {remindersLimit === REMINDERS_INITIAL_LIMIT ? (
+                      <ChevronDown size={14} color="#2563eb" />
+                    ) : (
+                      <ChevronUp size={14} color="#2563eb" />
+                    )}
+                  </Pressable>
+                )}
+              </View>
+            ) : (
+              <View style={{ alignItems: "center", paddingVertical: 40 }}>
+                <Syringe size={32} color={colors.gray[300]} />
+                <Text style={{ fontSize: 15, color: colors.gray[400], marginTop: 12 }}>
+                  No reminders
+                </Text>
+              </View>
+            )}
+          </View>
+        ) : loading && notifications.length === 0 ? (
+          <View style={{ padding: 20, gap: 12 }}>
+            {[1, 2, 3, 4, 5].map((i) => (
               <View
+                key={i}
                 style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: colors.gray[100],
+                  flexDirection: "row",
+                  alignItems: "flex-start",
+                  gap: 12,
                 }}
-              />
-              <View style={{ flex: 1, gap: 6 }}>
+              >
                 <View
                   style={{
-                    width: "60%",
-                    height: 14,
-                    borderRadius: 7,
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
                     backgroundColor: colors.gray[100],
                   }}
                 />
-                <View
-                  style={{
-                    width: "90%",
-                    height: 12,
-                    borderRadius: 6,
-                    backgroundColor: colors.gray[50],
-                  }}
-                />
+                <View style={{ flex: 1, gap: 6 }}>
+                  <View
+                    style={{
+                      width: "60%",
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: colors.gray[100],
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: "90%",
+                      height: 12,
+                      borderRadius: 6,
+                      backgroundColor: colors.gray[50],
+                    }}
+                  />
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
-      ) : notifications.length > 0 ? (
-        <FlatList
-          data={notifications}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          ListFooterComponent={renderFooter}
-          onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.3}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: 8,
-            paddingBottom: 100,
-            paddingHorizontal: 16,
-            backgroundColor: "#ffffff",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            marginTop: 12,
-            marginHorizontal: 16,
-            minHeight: 200,
-          }}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={handleRefresh}
-              tintColor="#2563eb"
-              colors={["#2563eb"]}
-            />
-          }
-        />
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 40,
-            paddingBottom: 80,
-          }}
-        >
+            ))}
+          </View>
+        ) : (
           <View
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              backgroundColor: colors.gray[100],
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 20,
+              marginTop: 12,
+              marginHorizontal: 16,
+              backgroundColor: "#ffffff",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingTop: 8,
+              paddingBottom: 24,
+              paddingHorizontal: 16,
             }}
           >
-            <Syringe size={32} color={colors.gray[300]} />
-          </View>
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: "600",
-              color: colors.gray[500],
-              marginBottom: 6,
-            }}
-          >
-            {t("notificationInbox.empty")}
-          </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              color: colors.gray[400],
-              textAlign: "center",
-              lineHeight: 18,
-            }}
-          >
-            {t("notificationInbox.emptyDesc")}
-          </Text>
+            {notifications.length > 0 ? (
+              <>
+                {GROUP_ORDER.map((key) => {
+                  const items = groupedNotifs[key];
+                  if (items.length === 0) return null;
+                  const collapsed = groupCollapsed[key];
+
+                  return (
+                    <View key={key} style={{ marginBottom: 12 }}>
+                      <Pressable
+                        onPress={() => toggleGroup(key)}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          paddingVertical: 8,
+                        }}
+                      >
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                          <Text
+                            style={{
+                              fontSize: 13,
+                              fontWeight: "700",
+                              color: colors.gray[500],
+                              textTransform: "uppercase",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            {GROUP_LABELS[key]}
+                          </Text>
+                          <View
+                            style={{
+                              backgroundColor: colors.gray[200],
+                              borderRadius: 8,
+                              paddingHorizontal: 6,
+                              paddingVertical: 1,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 11,
+                                fontWeight: "700",
+                                color: colors.gray[600],
+                              }}
+                            >
+                              {items.length}
+                            </Text>
+                          </View>
+                        </View>
+                        {collapsed ? (
+                          <ChevronDown size={16} color={colors.gray[400]} />
+                        ) : (
+                          <ChevronUp size={16} color={colors.gray[400]} />
+                        )}
+                      </Pressable>
+                      {!collapsed && (
+                        <View>
+                          {items.map((item) => (
+                            <Pressable
+                              key={item.id}
+                              onPress={() => handleNotifPress(item)}
+                              style={({ pressed }) => ({
+                                flexDirection: "row",
+                                alignItems: "flex-start",
+                                backgroundColor: pressed ? "#f8faff" : "#ffffff",
+                                paddingVertical: 14,
+                                paddingHorizontal: 0,
+                                borderBottomWidth: 1,
+                                borderBottomColor: colors.gray[100],
+                              })}
+                            >
+                              <View
+                                style={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: 20,
+                                  backgroundColor: getIconBg(item),
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  marginRight: 12,
+                                  marginTop: 2,
+                                }}
+                              >
+                                {getIcon(item)}
+                              </View>
+
+                              <View style={{ flex: 1 }}>
+                                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                                  <Text
+                                    style={{
+                                      flex: 1,
+                                      fontSize: 14,
+                                      fontWeight: item.is_read ? "500" : "700",
+                                      color: item.is_read ? colors.gray[600] : "#1e293b",
+                                    }}
+                                    numberOfLines={1}
+                                  >
+                                    {item.title}
+                                  </Text>
+                                  <Text
+                                    style={{ fontSize: 11, color: colors.gray[400], flexShrink: 0 }}
+                                  >
+                                    {timeAgo(item.created_at, t)}
+                                  </Text>
+                                </View>
+                                <Text
+                                  style={{
+                                    fontSize: 13,
+                                    color: item.is_read ? colors.gray[400] : colors.gray[500],
+                                    marginTop: 2,
+                                    lineHeight: 18,
+                                  }}
+                                  numberOfLines={2}
+                                >
+                                  {item.body}
+                                </Text>
+                              </View>
+
+                              {!item.is_read && (
+                                <View
+                                  style={{
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: 4,
+                                    backgroundColor: "#2563eb",
+                                    marginTop: 6,
+                                    marginLeft: 8,
+                                    flexShrink: 0,
+                                  }}
+                                />
+                              )}
+                            </Pressable>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+
+                {loadingMore && (
+                  <View style={{ paddingVertical: 20, alignItems: "center" }}>
+                    <ActivityIndicator size="small" color="#2563eb" />
+                  </View>
+                )}
+
+                {notifications.length < total && !loadingMore && (
+                  <Pressable
+                    onPress={handleLoadMoreNotifs}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                      paddingVertical: 14,
+                      marginTop: 4,
+                    }}
+                  >
+                    <Text
+                      style={{ fontSize: 14, fontWeight: "600", color: "#2563eb" }}
+                    >
+                      Load more
+                    </Text>
+                    <ChevronDown size={16} color="#2563eb" />
+                  </Pressable>
+                )}
+              </>
+            ) : (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 40,
+                  paddingVertical: 60,
+                }}
+              >
+                <View
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: 36,
+                    backgroundColor: colors.gray[100],
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Syringe size={32} color={colors.gray[300]} />
+                </View>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    fontWeight: "600",
+                    color: colors.gray[500],
+                    marginBottom: 6,
+                  }}
+                >
+                  {t("notificationInbox.empty")}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 13,
+                    color: colors.gray[400],
+                    textAlign: "center",
+                    lineHeight: 18,
+                  }}
+                >
+                  {t("notificationInbox.emptyDesc")}
+                </Text>
+              </View>
+            )}
         </View>
       )}
+      </ScrollView>
+
+      <Modal
+        visible={!!detailNotif}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDetailNotif(null)}
+      >
+        <Pressable
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}
+          onPress={() => setDetailNotif(null)}
+        >
+          <Pressable
+            onPress={() => {}}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: "#ffffff",
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingTop: 12,
+              paddingBottom: 48,
+              paddingHorizontal: 20,
+              maxHeight: "80%",
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.gray[300],
+                alignSelf: "center",
+                marginBottom: 16,
+              }}
+            />
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 14, marginBottom: 16 }}>
+                <View
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24,
+                    backgroundColor: detailNotif ? getIconBg(detailNotif) : "#f5f3ff",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginTop: 2,
+                  }}
+                >
+                  {detailNotif && getIcon(detailNotif)}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 17,
+                        fontWeight: "700",
+                        color: "#1e293b",
+                        marginBottom: 2,
+                      }}
+                    >
+                      {detailNotif?.title}
+                    </Text>
+                    <Pressable
+                      onPress={() => setDetailNotif(null)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: colors.gray[100],
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginLeft: 8,
+                      }}
+                    >
+                      <X size={18} color={colors.gray[500]} />
+                    </Pressable>
+                  </View>
+                  <Text style={{ fontSize: 12, color: colors.gray[400], marginTop: 2 }}>
+                    {detailNotif && timeAgo(detailNotif.created_at, t)}
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: colors.gray[50],
+                  borderRadius: 14,
+                  padding: 16,
+                  marginBottom: 16,
+                }}
+              >
+                {reminderType === "missed" && (
+                  <>
+                    {vaccineName && (
+                      <DetailRow icon={<Syringe size={16} color="#2563eb" />} label="Vaccine" value={vaccineName} />
+                    )}
+                    {doseNumber !== null && (
+                      <DetailRow icon={<Hash size={16} color="#2563eb" />} label="Dose Number" value={`Dose ${doseNumber}`} />
+                    )}
+                    {daysOverdue !== null && (
+                      <DetailRow icon={<Clock size={16} color="#dc2626" />} label="Overdue" value={formatOverdue(daysOverdue)} />
+                    )}
+                  </>
+                )}
+
+                {reminderType === "upcoming" && (
+                  <>
+                    {vaccineName && (
+                      <DetailRow icon={<Syringe size={16} color="#2563eb" />} label="Vaccine" value={vaccineName} />
+                    )}
+                    {doseNumber !== null && (
+                      <DetailRow icon={<Hash size={16} color="#2563eb" />} label="Dose Number" value={`Dose ${doseNumber}`} />
+                    )}
+                  </>
+                )}
+
+                {reminderType === "follow_up" && (
+                  <>
+                    {dueDate && (
+                      <DetailRow icon={<Calendar size={16} color="#2563eb" />} label="Follow-up Date" value={new Date(dueDate).toLocaleDateString()} />
+                    )}
+                    {notifChildId && (
+                      <DetailRow icon={<User size={16} color="#2563eb" />} label="Child ID" value={notifChildId} />
+                    )}
+                  </>
+                )}
+
+                {(!reminderType || (reminderType !== "missed" && reminderType !== "upcoming" && reminderType !== "follow_up")) && (
+                  <>
+                    {vaccineName && (
+                      <DetailRow icon={<Syringe size={16} color="#2563eb" />} label="Vaccine" value={vaccineName} />
+                    )}
+                    {doseNumber !== null && (
+                      <DetailRow icon={<Hash size={16} color="#2563eb" />} label="Dose Number" value={`Dose ${doseNumber}`} />
+                    )}
+                    {daysOverdue !== null && (
+                      <DetailRow icon={<Clock size={16} color="#dc2626" />} label="Overdue" value={formatOverdue(daysOverdue)} />
+                    )}
+                  </>
+                )}
+              </View>
+
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: colors.gray[600],
+                  lineHeight: 22,
+                }}
+              >
+                {detailNotif?.body}
+              </Text>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScreenWrapper>
   );
 }
