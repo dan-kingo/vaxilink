@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { sendSuccess } from "../../../utils/response.js";
+import { sendError, sendSuccess } from "../../../utils/response.js";
 import {
   getCaregiverProfileById,
   listCaregiverProfiles,
@@ -10,6 +10,22 @@ import {
   updateCaregiverSchema,
   listCaregiversQuerySchema,
 } from "../schema/caregivers.schema.js";
+
+export async function getMeCaregiverController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (req.user!.role !== "caregiver") {
+      return sendError(res, "Only caregivers can view caregiver profile", 403);
+    }
+    const profile = await getCaregiverProfileById(req.user!.id);
+    return sendSuccess(res, profile);
+  } catch (err) {
+    return next(err);
+  }
+}
 
 export async function getCaregiverController(
   req: Request,

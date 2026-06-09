@@ -68,6 +68,35 @@ function getIconBg(notification: NotificationItem): string {
   return colorsMap[type] ?? "#f5f3ff";
 }
 
+function getReminderIcon(reminder: ReminderItem): React.ReactNode {
+  if (reminder.reminder_type === "missed") {
+    return <AlertTriangle size={20} color="#dc2626" />;
+  }
+  if (reminder.reminder_type === "follow_up") {
+    return <Calendar size={20} color="#2563eb" />;
+  }
+  return <Syringe size={20} color="#059669" />;
+}
+
+function getReminderIconBg(reminder: ReminderItem): string {
+  if (reminder.reminder_type === "missed") return "#fef2f2";
+  if (reminder.reminder_type === "follow_up") return "#eff6ff";
+  return "#f0fdf4";
+}
+
+function getReminderTitle(reminder: ReminderItem): string {
+  const childName = [reminder.child?.first_name, reminder.child?.last_name]
+    .filter(Boolean)
+    .join(" ") || "Child";
+  const typeLabel =
+    reminder.reminder_type === "missed"
+      ? "Missed vaccination"
+      : reminder.reminder_type === "upcoming"
+        ? "Upcoming vaccination"
+        : "Follow-up reminder";
+  return `${childName} — ${typeLabel}`;
+}
+
 function timeAgo(
   dateStr: string,
   t: (key: string, opts?: Record<string, unknown>) => string,
@@ -166,6 +195,7 @@ export default function NotificationsScreen() {
   const mountedRef = useRef(true);
 
   const [detailNotif, setDetailNotif] = useState<NotificationItem | null>(null);
+  const [detailReminder, setDetailReminder] = useState<ReminderItem | null>(null);
 
   const [groupCollapsed, setGroupCollapsed] = useState<Record<GroupKey, boolean>>({
     today: false,
@@ -328,6 +358,10 @@ export default function NotificationsScreen() {
     [handleMarkRead],
   );
 
+  const handleReminderPress = useCallback((item: ReminderItem) => {
+    setDetailReminder(item);
+  }, []);
+
   const groupedNotifs = (() => {
     const groups: Record<GroupKey, NotificationItem[]> = {
       today: [],
@@ -352,6 +386,16 @@ export default function NotificationsScreen() {
   const daysOverdue = typeof notifData.days_overdue === "number" ? notifData.days_overdue : null;
   const dueDate = typeof notifData.due_date === "string" ? notifData.due_date : null;
   const notifChildId = typeof notifData.child_id === "string" ? notifData.child_id : null;
+  const reminderPayload = detailReminder?.payload ?? {};
+  const reminderVaccineId =
+    detailReminder?.vaccine_id ??
+    (typeof reminderPayload.vaccine_id === "string" ? reminderPayload.vaccine_id : null);
+  const reminderVaccineName = reminderVaccineId ? vaccineMap.get(reminderVaccineId) ?? null : null;
+  const reminderDoseNumber =
+    typeof reminderPayload.dose_number === "number" ? reminderPayload.dose_number : null;
+  const reminderDaysOverdue =
+    typeof reminderPayload.days_overdue === "number" ? reminderPayload.days_overdue : null;
+  const reminderChildId = detailReminder?.child_id ?? null;
 
   return (
     <ScreenWrapper>
@@ -526,8 +570,9 @@ export default function NotificationsScreen() {
             {reminders.length > 0 ? (
               <View style={{ gap: 8 }}>
                 {showReminders.map((r) => (
-                  <View
+                  <Pressable
                     key={r.id}
+                    onPress={() => handleReminderPress(r)}
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
@@ -568,7 +613,7 @@ export default function NotificationsScreen() {
                         Due: {new Date(r.due_date).toLocaleDateString()}
                       </Text>
                     </View>
-                  </View>
+                  </Pressable>
                 ))}
                 {hasMoreReminders && (
                   <Pressable
@@ -1035,6 +1080,141 @@ export default function NotificationsScreen() {
                 }}
               >
                 {detailNotif?.body}
+              </Text>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        visible={!!detailReminder}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDetailReminder(null)}
+      >
+        <Pressable
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}
+          onPress={() => setDetailReminder(null)}
+        >
+          <Pressable
+            onPress={() => {}}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: "#ffffff",
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingTop: 12,
+              paddingBottom: 48,
+              paddingHorizontal: 20,
+              maxHeight: "80%",
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.gray[300],
+                alignSelf: "center",
+                marginBottom: 16,
+              }}
+            />
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 14, marginBottom: 16 }}>
+                <View
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24,
+                    backgroundColor: detailReminder ? getReminderIconBg(detailReminder) : "#eff6ff",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginTop: 2,
+                  }}
+                >
+                  {detailReminder && getReminderIcon(detailReminder)}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 17,
+                        fontWeight: "700",
+                        color: "#1e293b",
+                        marginBottom: 2,
+                      }}
+                    >
+                      {detailReminder ? getReminderTitle(detailReminder) : ""}
+                    </Text>
+                    <Pressable
+                      onPress={() => setDetailReminder(null)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: colors.gray[100],
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginLeft: 8,
+                      }}
+                    >
+                      <X size={18} color={colors.gray[500]} />
+                    </Pressable>
+                  </View>
+                  <Text style={{ fontSize: 12, color: colors.gray[400], marginTop: 2 }}>
+                    {detailReminder ? timeAgo(detailReminder.created_at, t) : ""}
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: colors.gray[50],
+                  borderRadius: 14,
+                  padding: 16,
+                  marginBottom: 16,
+                }}
+              >
+                {reminderVaccineName && (
+                  <DetailRow icon={<Syringe size={16} color="#2563eb" />} label="Vaccine" value={reminderVaccineName} />
+                )}
+                {reminderDoseNumber !== null && (
+                  <DetailRow icon={<Hash size={16} color="#2563eb" />} label="Dose Number" value={`Dose ${reminderDoseNumber}`} />
+                )}
+                {detailReminder?.due_date && (
+                  <DetailRow icon={<Calendar size={16} color="#2563eb" />} label="Due Date" value={new Date(detailReminder.due_date).toLocaleDateString()} />
+                )}
+                {reminderDaysOverdue !== null && (
+                  <DetailRow icon={<Clock size={16} color="#dc2626" />} label="Overdue" value={formatOverdue(reminderDaysOverdue)} />
+                )}
+                {detailReminder?.channel && (
+                  <DetailRow icon={<Megaphone size={16} color="#d97706" />} label="Channel" value={detailReminder.channel.toUpperCase()} />
+                )}
+                {detailReminder?.status && (
+                  <DetailRow icon={<Clock size={16} color="#2563eb" />} label="Status" value={detailReminder.status.charAt(0).toUpperCase() + detailReminder.status.slice(1)} />
+                )}
+                {reminderChildId && (
+                  <DetailRow icon={<User size={16} color="#2563eb" />} label="Child ID" value={reminderChildId} />
+                )}
+              </View>
+
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: colors.gray[600],
+                  lineHeight: 22,
+                }}
+              >
+                {detailReminder?.reminder_type === "missed"
+                  ? "This vaccination is overdue. Please contact your nearest clinic or health extension worker to arrange the missed dose."
+                  : detailReminder?.reminder_type === "upcoming"
+                    ? "This vaccination is coming up. Keep the appointment date visible and bring the child's immunization card to the clinic."
+                    : "A follow-up visit is scheduled for this child. Please review the date and prepare any questions for the health worker."}
               </Text>
             </ScrollView>
           </Pressable>

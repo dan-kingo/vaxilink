@@ -699,6 +699,27 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalError"
+  /caregivers/me:
+    get:
+      summary: Get my caregiver profile
+      tags: [Caregivers]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current caregiver profile data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCaregiverResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /caregivers/{profileId}:
     get:
       summary: Get caregiver profile by profile ID
