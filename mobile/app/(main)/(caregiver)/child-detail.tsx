@@ -1,4 +1,4 @@
-import React, { useMemo } from "react"
+import React, { useState, useMemo } from "react"
 import { View, Text, Image, Pressable, ScrollView, RefreshControl } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, useLocalSearchParams } from "expo-router"
@@ -13,6 +13,8 @@ import {
   Venus,
   Sparkles,
   FileText,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react-native"
 import { useChild } from "@/hooks/useChildren"
 import { useChildSchedule } from "@/hooks/useSchedule"
@@ -125,6 +127,61 @@ function DoseItemCard({ vaccine, doseNum, dueDate, status, isOverdue, givenOn }:
       <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: badgeBg, marginLeft: 8 }}>
         <Text style={{ fontSize: 11, fontWeight: "700", color: badgeText }}>{badgeLabel}</Text>
       </View>
+    </View>
+  )
+}
+
+function CollapsibleSection({
+  title,
+  count,
+  defaultOpen = true,
+  children,
+}: {
+  title: string
+  count: number
+  defaultOpen?: boolean
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+
+  return (
+    <View style={{ marginBottom: 20 }}>
+      <Pressable
+        onPress={() => setOpen((p) => !p)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: open ? 10 : 0,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={{ fontSize: 16, fontWeight: "800", color: colors.heading }}>
+            {title}
+          </Text>
+          <View
+            style={{
+              minWidth: 22,
+              height: 22,
+              borderRadius: 11,
+              backgroundColor: colors.gray[200],
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 6,
+            }}
+          >
+            <Text style={{ fontSize: 12, fontWeight: "700", color: colors.gray[600] }}>
+              {count}
+            </Text>
+          </View>
+        </View>
+        {open ? (
+          <ChevronUp size={20} color={colors.gray[400]} />
+        ) : (
+          <ChevronDown size={20} color={colors.gray[400]} />
+        )}
+      </Pressable>
+      {open && children}
     </View>
   )
 }
@@ -417,17 +474,7 @@ export default function ChildDetailScreen() {
           )}
 
           {dueDoses.length > 0 && (
-            <View style={{ marginBottom: 20 }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: "800",
-                  color: colors.heading,
-                  marginBottom: 10,
-                }}
-              >
-                Due Now
-              </Text>
+            <CollapsibleSection title="Due Now" count={dueDoses.length} defaultOpen>
               {dueDoses.map((dose, idx) => (
                 <DoseItemCard
                   key={`due-${idx}`}
@@ -438,21 +485,11 @@ export default function ChildDetailScreen() {
                   isOverdue={dose.is_overdue}
                 />
               ))}
-            </View>
+            </CollapsibleSection>
           )}
 
           {upcomingDoses.length > 0 && (
-            <View style={{ marginBottom: 20 }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: "800",
-                  color: colors.heading,
-                  marginBottom: 10,
-                }}
-              >
-                Upcoming
-              </Text>
+            <CollapsibleSection title="Upcoming" count={upcomingDoses.length} defaultOpen>
               {upcomingDoses.map((dose, idx) => (
                 <DoseItemCard
                   key={`upcoming-${idx}`}
@@ -462,21 +499,11 @@ export default function ChildDetailScreen() {
                   status="upcoming"
                 />
               ))}
-            </View>
+            </CollapsibleSection>
           )}
 
           {givenDoses.length > 0 && (
-            <View style={{ marginBottom: 20 }}>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: "800",
-                  color: colors.heading,
-                  marginBottom: 10,
-                }}
-              >
-                Completed
-              </Text>
+            <CollapsibleSection title="Completed" count={givenDoses.length} defaultOpen={false}>
               {givenDoses.slice(0, 20).map((dose, idx) => (
                 <DoseItemCard
                   key={`given-${idx}`}
@@ -487,7 +514,7 @@ export default function ChildDetailScreen() {
                   givenOn={dose.given_on || undefined}
                 />
               ))}
-            </View>
+            </CollapsibleSection>
           )}
         </View>
       </ScrollView>
