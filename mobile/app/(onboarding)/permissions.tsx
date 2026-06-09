@@ -1,82 +1,184 @@
-import { View, Text, TouchableOpacity, Image } from "react-native"
+import { useState } from "react"
+import { View, Text, TouchableOpacity, Image, Switch, Dimensions } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { router } from "expo-router"
 import { Camera, Bell, MapPin, HardDrive } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
-import { ScreenWrapper, Container } from "@/components/layout"
 import { asyncStorage } from "@/lib/storage"
 import { useAuthStore } from "@/store/authStore"
+import { LinearGradient } from "expo-linear-gradient"
+import { colors } from "@/constants/theme"
 
-const permissions = [
+const { height } = Dimensions.get("window")
+
+const permissionsConfig = [
   {
+    id: "camera",
     icon: Camera,
     titleKey: "onboarding.permissions.camera.title",
     descriptionKey: "onboarding.permissions.camera.description",
+    color: "#0284c7", // sky-600
+    bgColor: "#e0f2fe", // sky-100
   },
   {
+    id: "location",
     icon: MapPin,
     titleKey: "onboarding.permissions.location.title",
     descriptionKey: "onboarding.permissions.location.description",
+    color: "#059669", // emerald-600
+    bgColor: "#d1fae5", // emerald-100
   },
   {
+    id: "notifications",
     icon: Bell,
     titleKey: "onboarding.permissions.notifications.title",
     descriptionKey: "onboarding.permissions.notifications.description",
+    color: "#d97706", // amber-600
+    bgColor: "#fef3c7", // amber-100
   },
   {
+    id: "storage",
     icon: HardDrive,
     titleKey: "onboarding.permissions.storage.title",
     descriptionKey: "onboarding.permissions.storage.description",
+    color: "#7c3aed", // violet-600
+    bgColor: "#ede9fe", // violet-100
   },
 ]
 
 export default function PermissionsScreen() {
   const { t } = useTranslation()
   const setOnboardingDone = useAuthStore((s) => s.setOnboardingDone)
+  const [toggles, setToggles] = useState<Record<string, boolean>>({
+    camera: false,
+    location: false,
+    notifications: false,
+    storage: false,
+  })
+
+  const togglePermission = (id: string) => {
+    setToggles(prev => ({ ...prev, [id]: !prev[id] }))
+  }
 
   const handleContinue = async () => {
+    // In the future, this is where actual Expo permission requests would go based on `toggles`
     await asyncStorage.setOnboardingDone()
     setOnboardingDone(true)
     router.replace("/(auth)")
   }
 
   return (
-    <ScreenWrapper>
-      <Container className="justify-between">
-        <View className="flex-1 items-center justify-center pt-12">
+    <View style={{ flex: 1, backgroundColor: "#F8FAFC" }}>
+      {/* Background Section (Top) */}
+      <View style={{ height: height * 0.35, position: "relative" }}>
+        <LinearGradient
+          colors={["#F8FAFC", "#E2E8F0"]}
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 40 }}
+        >
           <Image
             source={require("../../assets/svgs/vaxilink logo.png")}
-            style={{ width: 144, height: 144, marginBottom: 16 }}
+            style={{ width: 160, height: 60 }}
             resizeMode="contain"
           />
-          <Text className="text-2xl font-bold text-gray-900">{t("onboarding.permissionsTitle")}</Text>
-          <Text className="mt-2 text-center text-base text-gray-500">
-            {t("onboarding.permissionsDescription")}
-          </Text>
+        </LinearGradient>
+      </View>
+
+      {/* Bottom Drawer */}
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: "#ffffff",
+          borderTopLeftRadius: 36,
+          borderTopRightRadius: 36,
+          paddingHorizontal: 24,
+          paddingTop: 16,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -10 },
+          shadowOpacity: 0.08,
+          shadowRadius: 20,
+          elevation: 10,
+        }}
+      >
+        {/* Drag Indicator Pill */}
+        <View style={{ alignItems: "center", marginBottom: 24 }}>
+          <View style={{ width: 48, height: 6, borderRadius: 3, backgroundColor: "#E2E8F0" }} />
         </View>
 
-        <View className="gap-5 px-4">
-          {permissions.map((permission) => (
-            <View key={permission.titleKey} className="flex-row items-center gap-4">
-              <View className="rounded-xl bg-amber-50 p-3">
-                <permission.icon size={24} color="#d97706" />
+        <Text style={{ fontSize: 26, fontWeight: "800", color: "#0F172A", marginBottom: 8, letterSpacing: -0.5 }}>
+          {t("onboarding.permissionsTitle", "Permissions")}
+        </Text>
+        <Text style={{ fontSize: 14, color: "#64748B", marginBottom: 28, lineHeight: 20 }}>
+          {t("onboarding.permissionsDescription", "Choose what you'd like to share to make VaxiLink work best for you.")}
+        </Text>
+
+        {/* Permissions List */}
+        <View style={{ gap: 20, flex: 1 }}>
+          {permissionsConfig.map((permission) => {
+            const isEnabled = toggles[permission.id]
+            return (
+              <View key={permission.id} style={{ flexDirection: "row", alignItems: "center" }}>
+                {/* Icon */}
+                <View
+                  style={{
+                    width: 52,
+                    height: 52,
+                    borderRadius: 16,
+                    backgroundColor: isEnabled ? permission.bgColor : "#F1F5F9",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 16,
+                  }}
+                >
+                  <permission.icon size={24} color={isEnabled ? permission.color : "#94A3B8"} />
+                </View>
+
+                {/* Text Content */}
+                <View style={{ flex: 1, paddingRight: 12 }}>
+                  <Text style={{ fontSize: 16, fontWeight: "700", color: isEnabled ? "#0F172A" : "#334155" }}>
+                    {t(permission.titleKey)}
+                  </Text>
+                  <Text style={{ fontSize: 13, color: isEnabled ? "#475569" : "#94A3B8", marginTop: 2 }}>
+                    {t(permission.descriptionKey)}
+                  </Text>
+                </View>
+
+                {/* Switch */}
+                <Switch
+                  value={isEnabled}
+                  onValueChange={() => togglePermission(permission.id)}
+                  trackColor={{ false: "#E2E8F0", true: colors.primary }}
+                  thumbColor={"#ffffff"}
+                  ios_backgroundColor="#E2E8F0"
+                />
               </View>
-              <View className="flex-1">
-                <Text className="text-base font-semibold text-gray-900">{t(permission.titleKey)}</Text>
-                <Text className="text-sm text-gray-500">{t(permission.descriptionKey)}</Text>
-              </View>
-            </View>
-          ))}
+            )
+          })}
         </View>
 
-        <View className="px-4 pb-8 pt-8">
+        {/* Continue Button */}
+        <SafeAreaView edges={["bottom"]}>
           <TouchableOpacity
             onPress={handleContinue}
-            className="items-center rounded-xl bg-blue-600 py-4"
+            style={{
+              backgroundColor: colors.primary,
+              paddingVertical: 18,
+              borderRadius: 20,
+              alignItems: "center",
+              marginTop: 10,
+              marginBottom: 16,
+              shadowColor: colors.primary,
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.25,
+              shadowRadius: 12,
+              elevation: 6,
+            }}
           >
-            <Text className="text-base font-semibold text-white">{t("onboarding.continue")}</Text>
+            <Text style={{ color: "#ffffff", fontSize: 16, fontWeight: "700" }}>
+              {t("onboarding.continue", "Complete Setup")}
+            </Text>
           </TouchableOpacity>
-        </View>
-      </Container>
-    </ScreenWrapper>
+        </SafeAreaView>
+      </View>
+    </View>
   )
 }
