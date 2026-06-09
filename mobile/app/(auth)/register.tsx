@@ -114,7 +114,7 @@ export default function RegisterScreen() {
     register.mutate(data, {
       onSuccess: (response) => {
         if (response.data.success) {
-          router.replace("/(main)")
+          router.replace("/(auth)/login")
         }
       },
     })

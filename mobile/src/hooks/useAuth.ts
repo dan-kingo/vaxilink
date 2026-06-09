@@ -114,7 +114,6 @@ export function useLogin() {
 export function useRegister() {
   const { t } = useTranslation()
   const { showToast } = useToast()
-  const hydrate = useAuthStore((s) => s.hydrate)
 
   return useMutation({
     mutationFn: (data: RegisterForm) =>
@@ -132,10 +131,8 @@ export function useRegister() {
       }),
     onSuccess: async (response) => {
       if (response.data.success) {
-        const authData = response.data.data
-        await persistSession(authData.session, authData.profile)
-        hydrate(authData)
-        showToast({ title: safeT(t, "status.registerSuccessful", "Account created"), type: "success" })
+        const msg = response.data.data.message || safeT(t, "status.registerSuccessful", "Account created")
+        showToast({ title: msg, type: "success" })
       } else {
         const msg = response.data.error || "Registration failed"
         console.log("[Register] API returned error:", msg)
@@ -143,11 +140,18 @@ export function useRegister() {
       }
     },
     onError: (error) => {
-      const err = error as unknown as ApiError
-      const apiErr = err?.error || (error as { response?: { data?: ApiError } })?.response?.data?.error
-      const details = err?.details || (error as { response?: { data?: ApiError } })?.response?.data?.details
+      const axiosError = error as { response?: { data?: ApiError; status?: number } }
+      const apiErr = (error as unknown as ApiError)?.error || axiosError?.response?.data?.error
+      const details = (error as unknown as ApiError)?.details || axiosError?.response?.data?.details
       const msg = apiErr || safeT(t, "status.registerFailed", "Registration failed")
-      console.log("[Register] Request failed:", msg, details ? JSON.stringify(details) : "")
+      console.log("[Register] Request failed:", msg)
+      if (details) {
+        console.log("[Register] Validation details:", JSON.stringify(details, null, 2))
+      }
+      if (axiosError?.response?.status) {
+        console.log("[Register] HTTP status:", axiosError.response.status)
+      }
+      console.log("[Register] Full error:", JSON.stringify(axiosError?.response?.data, null, 2))
       showToast({ title: msg, type: "error" })
     },
   })

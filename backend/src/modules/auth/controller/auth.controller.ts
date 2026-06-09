@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { ZodError } from "zod";
 
 import { sendSuccess } from "../../../utils/response.js";
 import {
@@ -30,6 +31,10 @@ export async function registerController(
     const result = await register(input);
     return sendSuccess(res, result, 201);
   } catch (error) {
+    if (error instanceof ZodError) {
+      console.error("[Register] Validation failed for body:", JSON.stringify(req.body, null, 2));
+      console.error("[Register] Zod issues:", JSON.stringify(error.issues, null, 2));
+    }
     return next(error);
   }
 }

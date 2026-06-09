@@ -147,11 +147,16 @@ export async function register(input: RegisterInput) {
 
   await createExtensionProfile(signUpData.user.id, input.kebeleId, input.role, input);
 
+  const emailConfirmationRequired = !signUpData.session;
+
   return {
     user: signUpData.user,
     profile: profile as AuthProfile,
     session: signUpData.session ? mapSession(signUpData.session) : null,
-    emailConfirmationRequired: !signUpData.session,
+    emailConfirmationRequired,
+    message: emailConfirmationRequired
+      ? "Registration successful. Please check your email to confirm your account."
+      : "Account created successfully",
   };
 }
 

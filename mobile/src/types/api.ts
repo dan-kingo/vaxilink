@@ -50,4 +50,5 @@ export type AuthData = {
   profile: AuthProfile
   session: AuthSession
   emailConfirmationRequired?: boolean
+  message?: string
 }
