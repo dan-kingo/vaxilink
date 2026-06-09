@@ -19,6 +19,7 @@ import {
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
 import { useToast } from "@/components/ToastProvider";
+import { useEventStream } from "@/hooks/useEventStream";
 import {
   getImmunizationCard,
   downloadImmunizationCard,
@@ -31,7 +32,7 @@ export default function ImmunizationCardDetailScreen() {
 
   const [isDownloading, setIsDownloading] = useState(false);
   const { showToast } = useToast();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["immunization-card", childId],
     queryFn: async () => {
       const res = await getImmunizationCard(childId!);
@@ -39,6 +40,18 @@ export default function ImmunizationCardDetailScreen() {
       throw new Error(res.data.error);
     },
     enabled: !!childId,
+  });
+
+  useEventStream("child.updated", ({ childId: updatedChildId }) => {
+    if (updatedChildId === childId) refetch();
+  });
+
+  useEventStream("vaccine-record.created", ({ childId: updatedChildId }) => {
+    if (updatedChildId === childId) refetch();
+  });
+
+  useEventStream("vaccine-record.updated", ({ childId: updatedChildId }) => {
+    if (updatedChildId === childId) refetch();
   });
 
   const handleDownload = async () => {

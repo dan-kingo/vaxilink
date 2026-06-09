@@ -1,263 +1,314 @@
-import { useState, useCallback, useRef } from "react"
-import { View, Text, Pressable, FlatList, RefreshControl, ActivityIndicator, Image } from "react-native"
-import { useTranslation } from "react-i18next"
-import { router, useFocusEffect } from "expo-router"
-import { ArrowLeft, CheckCheck, ChevronDown, ChevronRight, Syringe, AlertTriangle, BookOpen, Megaphone } from "lucide-react-native"
-import { ScreenWrapper } from "@/components/layout"
-import { colors } from "@/constants/theme"
-import { useAuthStore } from "@/store/authStore"
-import { getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount } from "@/api/notifications"
-import { getMyReminders } from "@/api/reminders"
-import type { NotificationItem } from "@/api/notifications"
-import type { ReminderItem } from "@/api/reminders"
+import { useState, useCallback, useRef } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  FlatList,
+  RefreshControl,
+  ActivityIndicator,
+  Image,
+} from "react-native";
+import { useTranslation } from "react-i18next";
+import { router, useFocusEffect } from "expo-router";
+import {
+  ArrowLeft,
+  CheckCheck,
+  ChevronDown,
+  ChevronRight,
+  Syringe,
+  AlertTriangle,
+  BookOpen,
+  Megaphone,
+} from "lucide-react-native";
+import { ScreenWrapper } from "@/components/layout";
+import { colors } from "@/constants/theme";
+import { useAuthStore } from "@/store/authStore";
+import { useEventStream } from "@/hooks/useEventStream";
+import {
+  getNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+  getUnreadCount,
+} from "@/api/notifications";
+import { getMyReminders } from "@/api/reminders";
+import type { NotificationItem } from "@/api/notifications";
+import type { ReminderItem } from "@/api/reminders";
 
-const bellImage = require("../../../assets/svgs/notification screen bell.png")
+const bellImage = require("../../../assets/svgs/notification screen bell.png");
 
 const NOTIF_ICONS: Record<string, React.ReactNode> = {
   reminder: <Syringe size={20} color="#2563eb" />,
   missed: <AlertTriangle size={20} color="#dc2626" />,
   educational: <BookOpen size={20} color="#059669" />,
   update: <Megaphone size={20} color="#d97706" />,
-}
+};
 
 function getIcon(notification: NotificationItem): React.ReactNode {
-  const data = notification.data ?? {}
-  const type = typeof data.type === "string" ? data.type : "update"
-  return NOTIF_ICONS[type] ?? <Syringe size={20} color="#7c3aed" />
+  const data = notification.data ?? {};
+  const type = typeof data.type === "string" ? data.type : "update";
+  return NOTIF_ICONS[type] ?? <Syringe size={20} color="#7c3aed" />;
 }
 
 function getIconBg(notification: NotificationItem): string {
-  const data = notification.data ?? {}
-  const type = typeof data.type === "string" ? data.type : "update"
+  const data = notification.data ?? {};
+  const type = typeof data.type === "string" ? data.type : "update";
   const colorsMap: Record<string, string> = {
     reminder: "#eff6ff",
     missed: "#fef2f2",
     educational: "#f0fdf4",
     update: "#fffbeb",
-  }
-  return colorsMap[type] ?? "#f5f3ff"
+  };
+  return colorsMap[type] ?? "#f5f3ff";
 }
 
-function timeAgo(dateStr: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return t("notificationInbox.justNow")
-  if (mins < 60) return t("notificationInbox.minutesAgo", { count: mins })
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return t("notificationInbox.hoursAgo", { count: hours })
-  const days = Math.floor(hours / 24)
-  if (days < 7) return t("notificationInbox.daysAgo", { count: days })
-  const weeks = Math.floor(days / 7)
-  return t("notificationInbox.weeksAgo", { count: weeks })
+function timeAgo(
+  dateStr: string,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return t("notificationInbox.justNow");
+  if (mins < 60) return t("notificationInbox.minutesAgo", { count: mins });
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return t("notificationInbox.hoursAgo", { count: hours });
+  const days = Math.floor(hours / 24);
+  if (days < 7) return t("notificationInbox.daysAgo", { count: days });
+  const weeks = Math.floor(days / 7);
+  return t("notificationInbox.weeksAgo", { count: weeks });
 }
 
 export default function NotificationsScreen() {
-  const { t } = useTranslation()
-  const profileId = useAuthStore((s) => s.profile?.id)
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [page, setPage] = useState(1)
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [reminders, setReminders] = useState<ReminderItem[]>([])
-  const [remindersOpen, setRemindersOpen] = useState(true)
-  const [markingAll, setMarkingAll] = useState(false)
-  const mountedRef = useRef(true)
+  const { t } = useTranslation();
+  const profileId = useAuthStore((s) => s.profile?.id);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [reminders, setReminders] = useState<ReminderItem[]>([]);
+  const [remindersOpen, setRemindersOpen] = useState(true);
+  const [markingAll, setMarkingAll] = useState(false);
+  const mountedRef = useRef(true);
 
-  const fetchNotifications = useCallback(async (pageNum: number, isRefresh = false) => {
-    if (!profileId) return
-    try {
-      if (isRefresh) setRefreshing(true)
-      else if (pageNum === 1) setLoading(true)
+  const fetchNotifications = useCallback(
+    async (pageNum: number, isRefresh = false) => {
+      if (!profileId) return;
+      try {
+        if (isRefresh) setRefreshing(true);
+        else if (pageNum === 1) setLoading(true);
 
-      const res = await getNotifications(pageNum, 20)
-      const data = res.data.data
-      if (!data) return
+        const res = await getNotifications(pageNum, 20);
+        const data = res.data.data;
+        if (!data) return;
 
-      if (pageNum === 1) {
-        setNotifications(data.data)
-      } else {
-        setNotifications((prev) => [...prev, ...data.data])
+        if (pageNum === 1) {
+          setNotifications(data.data);
+        } else {
+          setNotifications((prev) => [...prev, ...data.data]);
+        }
+        setTotal(data.total);
+        setPage(pageNum);
+      } catch {
+        // silent
+      } finally {
+        if (mountedRef.current) {
+          setLoading(false);
+          setRefreshing(false);
+          setLoadingMore(false);
+        }
       }
-      setTotal(data.total)
-      setPage(pageNum)
-    } catch {
-      // silent
-    } finally {
-      if (mountedRef.current) {
-        setLoading(false)
-        setRefreshing(false)
-        setLoadingMore(false)
-      }
-    }
-  }, [profileId])
+    },
+    [profileId],
+  );
 
   const fetchUnread = useCallback(async () => {
-    if (!profileId) return
+    if (!profileId) return;
     try {
-      const res = await getUnreadCount()
+      const res = await getUnreadCount();
       if (res.data.data) {
-        setUnreadCount(res.data.data.unread_count)
+        setUnreadCount(res.data.data.unread_count);
       }
     } catch {
       // silent
     }
-  }, [profileId])
+  }, [profileId]);
 
   const fetchReminders = useCallback(async () => {
-    if (!profileId) return
+    if (!profileId) return;
     try {
-      const res = await getMyReminders()
+      const res = await getMyReminders();
       if (res.data.data) {
-        setReminders(res.data.data)
+        setReminders(res.data.data);
       }
     } catch {
       // silent
     }
-  }, [profileId])
+  }, [profileId]);
+
+  useEventStream("notification.new", () => {
+    fetchUnread();
+    fetchNotifications(1);
+  });
+
+  useEventStream("reminder.created", () => {
+    fetchReminders();
+  });
+
+  useEventStream("reminder.updated", () => {
+    fetchReminders();
+  });
+
+  useEventStream("reminder.deleted", () => {
+    fetchReminders();
+  });
 
   useFocusEffect(
     useCallback(() => {
-      mountedRef.current = true
-      fetchNotifications(1)
-      fetchUnread()
-      fetchReminders()
+      mountedRef.current = true;
+      fetchNotifications(1);
+      fetchUnread();
+      fetchReminders();
       return () => {
-        mountedRef.current = false
-      }
-    }, [fetchNotifications, fetchUnread, fetchReminders])
-  )
+        mountedRef.current = false;
+      };
+    }, [fetchNotifications, fetchUnread, fetchReminders]),
+  );
 
   const handleRefresh = useCallback(() => {
-    setPage(1)
-    fetchNotifications(1, true)
-    fetchUnread()
-    fetchReminders()
-  }, [fetchNotifications, fetchUnread, fetchReminders])
+    setPage(1);
+    fetchNotifications(1, true);
+    fetchUnread();
+    fetchReminders();
+  }, [fetchNotifications, fetchUnread, fetchReminders]);
 
   const handleLoadMore = useCallback(() => {
-    if (loadingMore || notifications.length >= total) return
-    setLoadingMore(true)
-    fetchNotifications(page + 1)
-  }, [loadingMore, notifications.length, total, page, fetchNotifications])
+    if (loadingMore || notifications.length >= total) return;
+    setLoadingMore(true);
+    fetchNotifications(page + 1);
+  }, [loadingMore, notifications.length, total, page, fetchNotifications]);
 
   const handleMarkRead = useCallback(async (id: string) => {
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
-    )
-    setUnreadCount((prev) => Math.max(0, prev - 1))
+      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)),
+    );
+    setUnreadCount((prev) => Math.max(0, prev - 1));
     try {
-      await markNotificationRead(id)
+      await markNotificationRead(id);
     } catch {
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, is_read: false } : n))
-      )
-      setUnreadCount((prev) => prev + 1)
+        prev.map((n) => (n.id === id ? { ...n, is_read: false } : n)),
+      );
+      setUnreadCount((prev) => prev + 1);
     }
-  }, [])
+  }, []);
 
   const handleMarkAllRead = useCallback(async () => {
-    setMarkingAll(true)
-    const prevNotifications = [...notifications]
-    const prevUnread = unreadCount
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
-    setUnreadCount(0)
+    setMarkingAll(true);
+    const prevNotifications = [...notifications];
+    const prevUnread = unreadCount;
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadCount(0);
     try {
-      await markAllNotificationsRead()
+      await markAllNotificationsRead();
     } catch {
-      setNotifications(prevNotifications)
-      setUnreadCount(prevUnread)
+      setNotifications(prevNotifications);
+      setUnreadCount(prevUnread);
     } finally {
-      setMarkingAll(false)
+      setMarkingAll(false);
     }
-  }, [notifications, unreadCount])
+  }, [notifications, unreadCount]);
 
-  const renderItem = useCallback(({ item }: { item: NotificationItem }) => (
-    <Pressable
-      onPress={() => {
-        if (!item.is_read) handleMarkRead(item.id)
-      }}
-      style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "flex-start",
-        backgroundColor: pressed ? "#f8faff" : "#ffffff",
-        paddingVertical: 14,
-        paddingHorizontal: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.gray[100],
-      })}
-    >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: getIconBg(item),
-          alignItems: "center",
-          justifyContent: "center",
-          marginRight: 12,
-          marginTop: 2,
+  const renderItem = useCallback(
+    ({ item }: { item: NotificationItem }) => (
+      <Pressable
+        onPress={() => {
+          if (!item.is_read) handleMarkRead(item.id);
         }}
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "flex-start",
+          backgroundColor: pressed ? "#f8faff" : "#ffffff",
+          paddingVertical: 14,
+          paddingHorizontal: 16,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.gray[100],
+        })}
       >
-        {getIcon(item)}
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Text
-            style={{
-              flex: 1,
-              fontSize: 14,
-              fontWeight: item.is_read ? "500" : "700",
-              color: item.is_read ? colors.gray[600] : "#1e293b",
-            }}
-            numberOfLines={1}
-          >
-            {item.title}
-          </Text>
-          <Text style={{ fontSize: 11, color: colors.gray[400], flexShrink: 0 }}>
-            {timeAgo(item.created_at, t)}
-          </Text>
-        </View>
-        <Text
-          style={{
-            fontSize: 13,
-            color: item.is_read ? colors.gray[400] : colors.gray[500],
-            marginTop: 2,
-            lineHeight: 18,
-          }}
-          numberOfLines={2}
-        >
-          {item.body}
-        </Text>
-      </View>
-
-      {!item.is_read && (
         <View
           style={{
-            width: 8,
-            height: 8,
-            borderRadius: 4,
-            backgroundColor: "#2563eb",
-            marginTop: 6,
-            marginLeft: 8,
-            flexShrink: 0,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: getIconBg(item),
+            alignItems: "center",
+            justifyContent: "center",
+            marginRight: 12,
+            marginTop: 2,
           }}
-        />
-      )}
-    </Pressable>
-  ), [handleMarkRead, t])
+        >
+          {getIcon(item)}
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Text
+              style={{
+                flex: 1,
+                fontSize: 14,
+                fontWeight: item.is_read ? "500" : "700",
+                color: item.is_read ? colors.gray[600] : "#1e293b",
+              }}
+              numberOfLines={1}
+            >
+              {item.title}
+            </Text>
+            <Text
+              style={{ fontSize: 11, color: colors.gray[400], flexShrink: 0 }}
+            >
+              {timeAgo(item.created_at, t)}
+            </Text>
+          </View>
+          <Text
+            style={{
+              fontSize: 13,
+              color: item.is_read ? colors.gray[400] : colors.gray[500],
+              marginTop: 2,
+              lineHeight: 18,
+            }}
+            numberOfLines={2}
+          >
+            {item.body}
+          </Text>
+        </View>
+
+        {!item.is_read && (
+          <View
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: "#2563eb",
+              marginTop: 6,
+              marginLeft: 8,
+              flexShrink: 0,
+            }}
+          />
+        )}
+      </Pressable>
+    ),
+    [handleMarkRead, t],
+  );
 
   const renderFooter = () => {
-    if (!loadingMore) return null
+    if (!loadingMore) return null;
     return (
       <View style={{ paddingVertical: 20, alignItems: "center" }}>
         <ActivityIndicator size="small" color="#2563eb" />
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <ScreenWrapper>
@@ -291,7 +342,14 @@ export default function NotificationsScreen() {
         }}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 22, fontWeight: "800", color: "#1e3a5f", marginBottom: 4 }}>
+          <Text
+            style={{
+              fontSize: 22,
+              fontWeight: "800",
+              color: "#1e3a5f",
+              marginBottom: 4,
+            }}
+          >
             {t("notificationInbox.title")}
           </Text>
           <Text style={{ fontSize: 13, color: "#475569", lineHeight: 18 }}>
@@ -308,7 +366,9 @@ export default function NotificationsScreen() {
                 marginTop: 8,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}>
+              <Text
+                style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}
+              >
                 {unreadCount} unread
               </Text>
             </View>
@@ -360,7 +420,9 @@ export default function NotificationsScreen() {
                 marginRight: 8,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}>
+              <Text
+                style={{ fontSize: 11, fontWeight: "700", color: "#ffffff" }}
+              >
                 {reminders.length}
               </Text>
             </View>
@@ -406,7 +468,13 @@ export default function NotificationsScreen() {
                           ? "Upcoming"
                           : "Follow-up"}
                     </Text>
-                    <Text style={{ fontSize: 11, color: colors.gray[500], marginTop: 1 }}>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        color: colors.gray[500],
+                        marginTop: 1,
+                      }}
+                    >
                       Due: {new Date(r.due_date).toLocaleDateString()}
                     </Text>
                   </View>
@@ -420,11 +488,39 @@ export default function NotificationsScreen() {
       {loading && notifications.length === 0 ? (
         <View style={{ padding: 20, gap: 12 }}>
           {[1, 2, 3, 4, 5].map((i) => (
-            <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gray[100] }} />
+            <View
+              key={i}
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 12,
+              }}
+            >
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: colors.gray[100],
+                }}
+              />
               <View style={{ flex: 1, gap: 6 }}>
-                <View style={{ width: "60%", height: 14, borderRadius: 7, backgroundColor: colors.gray[100] }} />
-                <View style={{ width: "90%", height: 12, borderRadius: 6, backgroundColor: colors.gray[50] }} />
+                <View
+                  style={{
+                    width: "60%",
+                    height: 14,
+                    borderRadius: 7,
+                    backgroundColor: colors.gray[100],
+                  }}
+                />
+                <View
+                  style={{
+                    width: "90%",
+                    height: 12,
+                    borderRadius: 6,
+                    backgroundColor: colors.gray[50],
+                  }}
+                />
               </View>
             </View>
           ))}
@@ -459,7 +555,15 @@ export default function NotificationsScreen() {
           }
         />
       ) : (
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 40, paddingBottom: 80 }}>
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 40,
+            paddingBottom: 80,
+          }}
+        >
           <View
             style={{
               width: 72,
@@ -473,14 +577,28 @@ export default function NotificationsScreen() {
           >
             <Syringe size={32} color={colors.gray[300]} />
           </View>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.gray[500], marginBottom: 6 }}>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: "600",
+              color: colors.gray[500],
+              marginBottom: 6,
+            }}
+          >
             {t("notificationInbox.empty")}
           </Text>
-          <Text style={{ fontSize: 13, color: colors.gray[400], textAlign: "center", lineHeight: 18 }}>
+          <Text
+            style={{
+              fontSize: 13,
+              color: colors.gray[400],
+              textAlign: "center",
+              lineHeight: 18,
+            }}
+          >
             {t("notificationInbox.emptyDesc")}
           </Text>
         </View>
       )}
     </ScreenWrapper>
-  )
+  );
 }
