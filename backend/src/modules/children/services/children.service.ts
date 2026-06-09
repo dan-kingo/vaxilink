@@ -1,6 +1,6 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
-import { uploadChildPhoto as storageUploadChildPhoto } from "../../../services/storage.js";
+import { uploadChildPhoto as storageUploadChildPhoto, deleteChildPhotoByUrl } from "../../../services/storage.js";
 import type { Child, ChildCreate, ChildUpdate } from "../types/children.types.js";
 
 const supabase = getSupabaseClient();
@@ -184,10 +184,27 @@ export async function updateChild(id: string, updates: ChildUpdate): Promise<Chi
     .update(payload)
     .eq("id", id)
     .select(SELECT_FIELDS)
-    .single();
+    .maybeSingle();
 
   if (error) throw new ApiError(error.message, 400);
+  if (!data) throw new ApiError("Child not found", 404);
   return data as Child;
+}
+
+export async function updateChildPhoto(
+  childId: string,
+  photoUrl: string,
+): Promise<void> {
+  const { data: updated, error } = await supabase
+    .from("children")
+    .update({ photo_url: photoUrl })
+    .eq("id", childId)
+    .select("id");
+
+  if (error) throw new ApiError(error.message, 400);
+  if (!updated || updated.length === 0) {
+    throw new ApiError("Child not found", 404);
+  }
 }
 
 export async function deactivateChild(id: string): Promise<void> {
@@ -207,11 +224,12 @@ export async function uploadChildPhoto(
   const child = await getChildById(childId);
   const url = await storageUploadChildPhoto(childId, buffer as globalThis.Buffer, mimeType, child.photo_url);
 
-  const { error } = await supabase
-    .from("children")
-    .update({ photo_url: url })
-    .eq("id", childId);
+  try {
+    await updateChildPhoto(childId, url);
+  } catch (err) {
+    await deleteChildPhotoByUrl(url).catch(() => {});
+    throw err;
+  }
 
-  if (error) throw new ApiError(error.message, 400);
   return url;
 }

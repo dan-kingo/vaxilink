@@ -1,5 +1,5 @@
 import React, { useMemo } from "react"
-import { View, Text, Pressable, ScrollView, RefreshControl } from "react-native"
+import { View, Text, Image, Pressable, ScrollView, RefreshControl } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, useLocalSearchParams } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -262,21 +262,28 @@ export default function ChildDetailScreen() {
               marginBottom: 20,
             }}
           >
-            <View
-              style={{
-                width: 80,
-                height: 80,
-                borderRadius: 40,
-                backgroundColor: "#DBEAFE",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 12,
-              }}
-            >
-              <Text style={{ fontSize: 32, fontWeight: "800", color: colors.heading }}>
-                {initials}
-              </Text>
-            </View>
+            {child.photo_url ? (
+              <Image
+                source={{ uri: child.photo_url }}
+                style={{ width: 80, height: 80, borderRadius: 40, marginBottom: 12 }}
+              />
+            ) : (
+              <View
+                style={{
+                  width: 80,
+                  height: 80,
+                  borderRadius: 40,
+                  backgroundColor: "#DBEAFE",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 12,
+                }}
+              >
+                <Text style={{ fontSize: 32, fontWeight: "800", color: colors.heading }}>
+                  {initials}
+                </Text>
+              </View>
+            )}
             <Text style={{ fontSize: 22, fontWeight: "800", color: colors.heading }}>
               {[child.first_name, child.last_name].filter(Boolean).join(" ")}
             </Text>

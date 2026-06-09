@@ -38,19 +38,13 @@ export default function ChildEditScreen() {
     if (!id || !firstName.trim()) return
     setSaving(true)
     try {
-      let photoUrl = child?.photo_url ?? null
-
       if (photo) {
-        const uploadRes = await uploadChildPhoto(id, photo.uri)
-        if (uploadRes.data.success) {
-          photoUrl = uploadRes.data.data.photo_url
-        }
+        await uploadChildPhoto(id, photo.uri, photo.mimeType)
       }
 
       const res = await updateChild(id, {
         first_name: firstName.trim(),
         last_name: lastName.trim() || null,
-        photo_url: photoUrl,
       })
 
       if (res.data.success) {

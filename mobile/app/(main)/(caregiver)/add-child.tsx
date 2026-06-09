@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react"
-import { View, Text, Pressable, TextInput, ScrollView, Platform, TouchableOpacity, Modal } from "react-native"
+import { View, Text, Pressable, TextInput, ScrollView, Platform, TouchableOpacity, Modal, KeyboardAvoidingView } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -77,7 +77,7 @@ export default function AddChildScreen() {
     if (response.data.success) {
       if (photoFile) {
         try {
-          await uploadChildPhoto(response.data.data.id, photoFile.uri)
+          await uploadChildPhoto(response.data.data.id, photoFile.uri, photoFile.mimeType)
         } catch {
           // photo upload failure shouldn't block registration
         }
@@ -130,7 +130,10 @@ export default function AddChildScreen() {
         </Text>
       </View>
 
-      <View style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: 20, paddingBottom: 0 }}
@@ -381,7 +384,7 @@ export default function AddChildScreen() {
             </Text>
           </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </View>
   )
 }

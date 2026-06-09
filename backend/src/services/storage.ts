@@ -135,7 +135,7 @@ export async function updateAvatar(
   return uploadAvatar(profileId, buffer, mimeType);
 }
 
-async function deleteChildPhotoByUrl(publicUrl: string): Promise<void> {
+export async function deleteChildPhotoByUrl(publicUrl: string): Promise<void> {
   const base = config.supabaseUrl;
   const prefix = `${base}/storage/v1/object/public/${CHILD_PHOTOS_BUCKET}/`;
   if (!publicUrl.startsWith(prefix)) return;

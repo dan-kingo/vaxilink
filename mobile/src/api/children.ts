@@ -51,14 +51,14 @@ export function updateChild(id: string, data: ChildUpdate) {
   return client.put<ApiSuccess<Child>>(`/children/${id}`, data)
 }
 
-export function uploadChildPhoto(childId: string, fileUri: string) {
+export function uploadChildPhoto(childId: string, fileUri: string, mimeType?: string) {
   const formData = new FormData()
   const filename = fileUri.split("/").pop() ?? "photo.jpg"
 
-  formData.append("file", {
+  formData.append("photo", {
     uri: fileUri,
     name: filename,
-    type: "image/jpeg",
+    type: mimeType ?? "image/jpeg",
   } as unknown as Blob)
 
   return client.post<ApiSuccess<{ photo_url: string }>>(

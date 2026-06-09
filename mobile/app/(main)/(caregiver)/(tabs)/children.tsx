@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { View, Text, Pressable, FlatList, RefreshControl } from "react-native"
+import { View, Text, Image, Pressable, FlatList, RefreshControl } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { Baby, Plus, ChevronRight, Calendar, Heart, Venus, Sparkles } from "lucide-react-native"
@@ -86,20 +86,27 @@ function ChildCard({ child }: { child: Child }) {
         elevation: 2,
       })}
     >
-      <View
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: avatarColors[colorIndex],
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text style={{ fontSize: 22, fontWeight: "700", color: colors.heading }}>
-          {initials}
-        </Text>
-      </View>
+      {child.photo_url ? (
+        <Image
+          source={{ uri: child.photo_url }}
+          style={{ width: 56, height: 56, borderRadius: 28 }}
+        />
+      ) : (
+        <View
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            backgroundColor: avatarColors[colorIndex],
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ fontSize: 22, fontWeight: "700", color: colors.heading }}>
+            {initials}
+          </Text>
+        </View>
+      )}
 
       <View style={{ flex: 1, marginLeft: 14 }}>
         <Text
