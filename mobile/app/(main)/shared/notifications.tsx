@@ -395,7 +395,6 @@ export default function NotificationsScreen() {
     typeof reminderPayload.dose_number === "number" ? reminderPayload.dose_number : null;
   const reminderDaysOverdue =
     typeof reminderPayload.days_overdue === "number" ? reminderPayload.days_overdue : null;
-  const reminderChildId = detailReminder?.child_id ?? null;
 
   return (
     <ScreenWrapper>
@@ -1191,15 +1190,6 @@ export default function NotificationsScreen() {
                 )}
                 {reminderDaysOverdue !== null && (
                   <DetailRow icon={<Clock size={16} color="#dc2626" />} label="Overdue" value={formatOverdue(reminderDaysOverdue)} />
-                )}
-                {detailReminder?.channel && (
-                  <DetailRow icon={<Megaphone size={16} color="#d97706" />} label="Channel" value={detailReminder.channel.toUpperCase()} />
-                )}
-                {detailReminder?.status && (
-                  <DetailRow icon={<Clock size={16} color="#2563eb" />} label="Status" value={detailReminder.status.charAt(0).toUpperCase() + detailReminder.status.slice(1)} />
-                )}
-                {reminderChildId && (
-                  <DetailRow icon={<User size={16} color="#2563eb" />} label="Child ID" value={reminderChildId} />
                 )}
               </View>
 
