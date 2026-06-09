@@ -74,7 +74,7 @@ function EducationBanner() {
       }}
     >
       <Image
-        source={require("../../../assets/svgs/health education child.png")}
+        source={require("../../../../assets/svgs/health education child.png")}
         style={{ width: 80, height: 80, borderRadius: 12 }}
         resizeMode="contain"
       />

@@ -4,14 +4,58 @@ import type { ApiSuccess } from "@/types/api"
 export type Child = {
   id: string
   caregiver_profile_id: string | null
+  household_id: string | null
   first_name: string
   last_name: string | null
   sex: "male" | "female" | "other"
   date_of_birth: string
   photo_url: string | null
   is_active: boolean
+  created_at?: string
+  updated_at?: string
+}
+
+export type ChildCreate = {
+  caregiver_profile_id?: string | null
+  household_id?: string | null
+  region_id: string
+  zone_id: string
+  woreda_id: string
+  kebele_id: string
+  first_name: string
+  last_name?: string | null
+  sex: "male" | "female" | "other"
+  date_of_birth: string
+  photo_url?: string | null
 }
 
 export function getMyChildren() {
   return client.get<ApiSuccess<Child[]>>("/children/me")
+}
+
+export function getChild(id: string) {
+  return client.get<ApiSuccess<Child>>(`/children/${id}`)
+}
+
+export function createChild(data: ChildCreate) {
+  return client.post<ApiSuccess<Child>>("/children", data)
+}
+
+export function uploadChildPhoto(childId: string, fileUri: string) {
+  const formData = new FormData()
+  const filename = fileUri.split("/").pop() ?? "photo.jpg"
+
+  formData.append("file", {
+    uri: fileUri,
+    name: filename,
+    type: "image/jpeg",
+  } as unknown as Blob)
+
+  return client.post<ApiSuccess<{ photo_url: string }>>(
+    `/children/${childId}/photo`,
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    },
+  )
 }
