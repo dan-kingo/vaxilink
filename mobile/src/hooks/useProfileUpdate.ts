@@ -33,6 +33,7 @@ export function useProfileUpdate() {
 export function useCaregiverProfileUpdate() {
   const { t } = useTranslation()
   const { showToast } = useToast()
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (data: {
@@ -42,6 +43,7 @@ export function useCaregiverProfileUpdate() {
       notes?: string | null
     }) => profileApi.updateMyCaregiverProfile(data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", "caregiver"] })
       showToast({ title: "Caregiver profile updated", type: "success" })
     },
     onError: (error) => {
@@ -56,6 +58,7 @@ export function useCaregiverProfileUpdate() {
 export function useHewProfileUpdate() {
   const { t } = useTranslation()
   const { showToast } = useToast()
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (data: {
@@ -64,6 +67,7 @@ export function useHewProfileUpdate() {
       notes?: string | null
     }) => profileApi.updateMyHewProfile(data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", "hew"] })
       showToast({ title: "HEW profile updated", type: "success" })
     },
     onError: (error) => {

@@ -1,12 +1,14 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
+import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft, Save, User, Phone, AlertCircle, Stethoscope, BadgeCheck, Globe } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { PhotoPicker } from "@/components/PhotoPicker"
 import { useAuthStore } from "@/store/authStore"
 import { useProfileUpdate, useCaregiverProfileUpdate, useHewProfileUpdate } from "@/hooks/useProfileUpdate"
+import { getMyCaregiverProfile } from "@/api/profiles"
 import { uploadFile } from "@/api/client"
 import { colors } from "@/constants/theme"
 import type { MediaFile } from "@/types/media"
@@ -30,7 +32,38 @@ export default function EditProfileScreen() {
   const [preferredLang, setPreferredLang] = useState("")
   const [supervisorName, setSupervisorName] = useState(profile?.full_name ? "" : "")
 
+  const caregiverProfileQuery = useQuery({
+    queryKey: ["profile", "caregiver"],
+    queryFn: async () => {
+      const response = await getMyCaregiverProfile()
+      if (response.data.success) return response.data.data
+      throw new Error(response.data.error)
+    },
+    enabled: role === "caregiver",
+  })
+
   const isSaving = profileUpdate.isPending || caregiverUpdate.isPending || hewUpdate.isPending || uploading
+
+  useEffect(() => {
+    const caregiverProfile = caregiverProfileQuery.data
+    if (!caregiverProfile) return
+
+    setEmergencyContact(
+      typeof caregiverProfile.emergency_contact_name === "string"
+        ? caregiverProfile.emergency_contact_name
+        : "",
+    )
+    setEmergencyPhone(
+      typeof caregiverProfile.emergency_contact_phone === "string"
+        ? caregiverProfile.emergency_contact_phone
+        : "",
+    )
+    setPreferredLang(
+      typeof caregiverProfile.preferred_language === "string"
+        ? caregiverProfile.preferred_language
+        : "",
+    )
+  }, [caregiverProfileQuery.data])
 
   const handleSave = async () => {
     let avatarUrl = profile?.avatar_url
