@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useAuthStore } from "@/store/authStore"
 import { loadSession, clearSession } from "@/services/sessionService"
+import { syncCaregiverOnboarding } from "@/services/onboardingService"
 import { asyncStorage } from "@/lib/storage"
 
 export function useBootstrap() {
@@ -32,6 +33,9 @@ export function useBootstrap() {
             tokenType: "bearer",
           },
         })
+        // Re-check onboarding against the backend (the local flag may be stale
+        // on a fresh install / new device). Stays a no-op when offline.
+        if (mounted) await syncCaregiverOnboarding()
       } else {
         await clearSession()
         clear()

@@ -5,6 +5,7 @@ import { useAuthStore } from "@/store/authStore"
 export default function CaregiverLayout() {
   const profile = useAuthStore((s) => s.profile)
   const caregiverOnboardingDone = useAuthStore((s) => s.caregiverOnboardingDone)
+  const onboardingVerified = useAuthStore((s) => s.onboardingVerified)
   const segments = useSegments()
 
   const isOnboardingRoute =
@@ -14,10 +15,17 @@ export default function CaregiverLayout() {
     segments.includes("photo")
 
   useEffect(() => {
-    if (profile?.role === "caregiver" && !caregiverOnboardingDone && !isOnboardingRoute) {
+    // Only redirect once we've confirmed against the backend that this caregiver
+    // has no household yet — never force a returning (or offline) user to onboard.
+    if (
+      profile?.role === "caregiver" &&
+      onboardingVerified &&
+      !caregiverOnboardingDone &&
+      !isOnboardingRoute
+    ) {
       router.replace("/(main)/(caregiver)/onboarding/household")
     }
-  }, [profile, caregiverOnboardingDone])
+  }, [profile, caregiverOnboardingDone, onboardingVerified, isOnboardingRoute])
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

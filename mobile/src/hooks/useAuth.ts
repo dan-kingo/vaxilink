@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import * as authApi from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
 import { persistSession, clearSession, persistCredentials, loadCredentials, loadSession, clearCredentials } from "@/services/sessionService"
+import { syncCaregiverOnboarding } from "@/services/onboardingService"
 import { useToast } from "@/components/ToastProvider"
 import type { LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm } from "@/schemas/auth"
 import type { ApiError } from "@/types/api"
@@ -86,6 +87,10 @@ export function useLogin() {
         }
 
         hydrate(authData)
+        // Verify onboarding status against the backend before the caregiver
+        // gate runs, so returning users who already have a household skip
+        // onboarding and only genuinely-new users are sent through it.
+        await syncCaregiverOnboarding()
         showToast({ title: safeT(t, "status.loginSuccessful", "Welcome back"), type: "success" })
       }
     },
