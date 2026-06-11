@@ -5,6 +5,7 @@ export type ImmunizationCardData = {
     sex: string;
     date_of_birth: string;
     age_months: number;
+    photo_url: string | null;
   };
   caregiver: {
     full_name: string | null;

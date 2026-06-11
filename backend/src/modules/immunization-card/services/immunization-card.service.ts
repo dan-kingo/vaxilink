@@ -10,7 +10,7 @@ export async function getImmunizationCardData(
   const { data: child, error: childError } = await supabase
     .from("children")
     .select(`
-      id, first_name, last_name, sex, date_of_birth,
+      id, first_name, last_name, sex, date_of_birth, photo_url,
       caregiver_profile_id,
       kebele_id, woreda_id, zone_id, region_id
     `)
@@ -161,6 +161,7 @@ export async function getImmunizationCardData(
       sex: child.sex,
       date_of_birth: child.date_of_birth,
       age_months: ageMonths,
+      photo_url: child.photo_url ?? null,
     },
     caregiver,
     area,

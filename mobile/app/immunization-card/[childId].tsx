@@ -5,17 +5,27 @@ import {
   Pressable,
   ScrollView,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle } from "react-native-svg";
 import {
   ArrowLeft,
-  User,
-  Syringe,
+  Download,
+  Calendar,
   CalendarClock,
+  Syringe,
+  Droplet,
   MapPin,
   CheckCircle2,
+  BadgeCheck,
+  ShieldCheck,
+  Building2,
+  User,
+  ChevronRight,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
 import { useToast } from "@/components/ToastProvider";
@@ -25,6 +35,61 @@ import {
   downloadImmunizationCard,
 } from "@/api/immunizationCards";
 import { colors } from "@/constants/theme";
+
+const ICON_PALETTE = [
+  { bg: "#DCFCE7", color: "#16A34A" },
+  { bg: "#DBEAFE", color: "#2563EB" },
+  { bg: "#FEF3C7", color: "#D97706" },
+  { bg: "#EDE9FE", color: "#7C3AED" },
+  { bg: "#FCE7F3", color: "#DB2777" },
+  { bg: "#CFFAFE", color: "#0891B2" },
+];
+
+function formatDate(value: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function CompletionRing({ percentage }: { percentage: number }) {
+  const size = 96;
+  const stroke = 8;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, percentage));
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="rgba(255,255,255,0.3)"
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="#ffffff"
+          strokeWidth={stroke}
+          fill="none"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+        />
+      </Svg>
+      <Text style={{ color: "#ffffff", fontSize: 20, fontWeight: "800" }}>{clamped}%</Text>
+    </View>
+  );
+}
 
 export default function ImmunizationCardDetailScreen() {
   const { t } = useTranslation();
@@ -55,14 +120,18 @@ export default function ImmunizationCardDetailScreen() {
   });
 
   const handleDownload = async () => {
-    if (!childId) return;
+    if (!childId || isDownloading) return;
 
     try {
       setIsDownloading(true);
-      const result = await downloadImmunizationCard(childId);
+      const fullName = data
+        ? `${data.child.first_name}_${data.child.last_name ?? ""}`
+        : undefined;
+      const result = await downloadImmunizationCard(childId, fullName);
       showToast({
-        title: t("digitalCards.downloadPdf"),
-        message: `Saved to ${result.uri}`,
+        title: result.shared
+          ? t("digitalCards.downloadShared")
+          : t("digitalCards.downloadSaved"),
         type: "success",
       });
     } catch (err) {
@@ -76,315 +145,297 @@ export default function ImmunizationCardDetailScreen() {
     }
   };
 
+  const nextDue = data?.upcoming?.length
+    ? data.upcoming.reduce((min, u) =>
+        new Date(u.due_date) < new Date(min.due_date) ? u : min,
+      )
+    : null;
+
   return (
-    <ScreenWrapper>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.gray[100],
-        }}
-      >
+    <ScreenWrapper withSafeArea={false}>
+      {/* Header */}
+      <View className="flex-row items-center px-4 pt-14 pb-3">
         <Pressable
           onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: pressed ? colors.gray[100] : "transparent",
-          })}
+          className="h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white"
+          hitSlop={6}
         >
-          <ArrowLeft size={22} color={colors.gray[700]} />
+          <ArrowLeft size={22} color={colors.heading} />
         </Pressable>
-        <Text
-          style={{
-            flex: 1,
-            fontSize: 17,
-            fontWeight: "700",
-            color: colors.heading,
-            marginLeft: 8,
-          }}
+        <View className="flex-1 ml-3">
+          <Text className="text-xl font-bold text-heading">
+            {t("digitalCards.cardTitle")}
+          </Text>
+          <Text className="text-sm text-gray-500">
+            {t("digitalCards.cardSubtitle")}
+          </Text>
+        </View>
+        <Pressable
+          onPress={handleDownload}
+          disabled={isDownloading || isLoading || !data}
+          className="h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white"
+          hitSlop={6}
         >
-          {t("digitalCards.title")}
-        </Text>
+          {isDownloading ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : (
+            <Download size={22} color={colors.primary} />
+          )}
+        </Pressable>
       </View>
 
       {isLoading ? (
-        <View
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        >
+        <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : error || !data ? (
-        <View
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        >
-          <Text style={{ fontSize: 15, color: colors.danger }}>
+        <View className="flex-1 items-center justify-center px-8">
+          <Text className="text-center text-base text-red-500">
             {t("common.somethingWentWrong")}
           </Text>
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 24,
-            paddingBottom: 40,
-          }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
+          showsVerticalScrollIndicator={false}
         >
-          {/* Child Info */}
-          <View
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.gray[200],
-              padding: 16,
-              marginBottom: 16,
-            }}
+          {/* Hero card */}
+          <LinearGradient
+            colors={["#2588EB", "#38BDF8"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 24, padding: 18, marginTop: 8 }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                marginBottom: 12,
-              }}
-            >
-              <View
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 24,
-                  backgroundColor: colors.primaryLight,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginRight: 12,
-                }}
-              >
-                <User size={24} color={colors.primary} />
+            <View className="flex-row items-center">
+              {/* Photo */}
+              <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white/20">
+                {data.child.photo_url ? (
+                  <Image
+                    source={{ uri: data.child.photo_url }}
+                    style={{ height: "100%", width: "100%" }}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text className="text-3xl font-bold text-white">
+                    {data.child.first_name?.[0]?.toUpperCase() ?? "?"}
+                  </Text>
+                )}
               </View>
-              <View>
-                <Text
-                  style={{
-                    fontSize: 18,
-                    fontWeight: "700",
-                    color: colors.heading,
-                  }}
-                >
+
+              <View className="flex-1 ml-3">
+                <Text className="text-xl font-bold text-white" numberOfLines={1}>
                   {data.child.first_name} {data.child.last_name ?? ""}
                 </Text>
-                <Text style={{ fontSize: 13, color: colors.gray[500] }}>
-                  {data.child.sex} &middot; {data.child.age_months} months
+                <View className="mt-2 flex-row items-center gap-1.5">
+                  <Calendar size={14} color="rgba(255,255,255,0.85)" />
+                  <View>
+                    <Text className="text-[11px] text-white/70">
+                      {t("digitalCards.dateOfBirth")}
+                    </Text>
+                    <Text className="text-sm font-semibold text-white">
+                      {formatDate(data.child.date_of_birth)}
+                    </Text>
+                  </View>
+                </View>
+                <View className="mt-1.5 flex-row items-center gap-1.5">
+                  <User size={14} color="rgba(255,255,255,0.85)" />
+                  <View>
+                    <Text className="text-[11px] text-white/70">
+                      {t("digitalCards.age")}
+                    </Text>
+                    <Text className="text-sm font-semibold text-white">
+                      {t("digitalCards.ageMonths", { count: data.child.age_months })}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <CompletionRing percentage={data.summary.completion_percentage} />
+            </View>
+
+            {/* Verified pill */}
+            <View className="mt-3 flex-row">
+              <View className="flex-row items-center gap-1.5 rounded-full bg-white px-3 py-1.5">
+                <BadgeCheck size={16} color={colors.primary} />
+                <Text className="text-sm font-semibold text-primary">
+                  {t("digitalCards.verifiedRecord")}
                 </Text>
               </View>
             </View>
 
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-            >
-              <MapPin size={14} color={colors.gray[400]} />
-              <Text style={{ fontSize: 12, color: colors.gray[500] }}>
-                {data.area.region} &gt; {data.area.zone} &gt; {data.area.woreda}{" "}
-                &gt; {data.area.kebele}
-              </Text>
+            {/* Stats strip */}
+            <View className="mt-4 flex-row rounded-2xl bg-white/15 p-3">
+              <HeroStat
+                icon={<CheckCircle2 size={16} color="#ffffff" />}
+                label={t("digitalCards.vaccinesCompleted")}
+                value={`${data.summary.total_given} of ${data.summary.total_given + data.summary.total_due}`}
+              />
+              <View className="w-px bg-white/25" />
+              <HeroStat
+                icon={<Calendar size={16} color="#ffffff" />}
+                label={t("digitalCards.nextVaccineDue")}
+                value={nextDue ? formatDate(nextDue.due_date) : t("digitalCards.none")}
+              />
+              <View className="w-px bg-white/25" />
+              <HeroStat
+                icon={<ShieldCheck size={16} color="#ffffff" />}
+                label={t("digitalCards.healthRecordStatus")}
+                value={t("digitalCards.upToDate")}
+              />
             </View>
-          </View>
+          </LinearGradient>
 
-          {/* Summary Cards */}
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: 8,
-              marginBottom: 16,
-            }}
-          >
-            <SummaryCard
-              icon={<Syringe size={20} color={colors.primary} />}
-              label={t("digitalCards.totalGiven")}
-              value={String(data.summary.total_given)}
-            />
-            <SummaryCard
-              icon={<CalendarClock size={20} color="#d97706" />}
-              label={t("digitalCards.totalDue")}
-              value={String(data.summary.total_due)}
-            />
-            <SummaryCard
-              icon={<CalendarClock size={20} color={colors.primary} />}
-              label={t("digitalCards.totalUpcoming")}
-              value={String(data.summary.total_upcoming)}
-            />
-            <SummaryCard
-              icon={<CheckCircle2 size={20} color={colors.success} />}
-              label={t("digitalCards.completionRate")}
-              value={`${data.summary.completion_percentage}%`}
-            />
-          </View>
-
-          <Pressable
-            onPress={handleDownload}
-            disabled={isDownloading || isLoading}
-            style={({ pressed }) => ({
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              paddingVertical: 14,
-              borderRadius: 14,
-              backgroundColor:
-                isDownloading || isLoading ? colors.gray[100] : colors.primary,
-              marginBottom: 16,
-            })}
-          >
-            {isDownloading ? (
-              <ActivityIndicator size="small" color="#ffffff" />
-            ) : (
-              <Text
-                style={{ color: "#ffffff", fontSize: 15, fontWeight: "700" }}
-              >
-                {t("digitalCards.downloadPdf")}
-              </Text>
-            )}
-          </Pressable>
-
-          {/* Vaccination History */}
+          {/* Vaccination history */}
           {data.records.length > 0 && (
-            <View style={{ marginBottom: 16 }}>
-              <Text
-                style={{
-                  fontSize: 15,
-                  fontWeight: "700",
-                  color: colors.heading,
-                  marginBottom: 10,
-                }}
-              >
-                Vaccination History
+            <View className="mt-6">
+              <Text className="text-lg font-bold text-heading">
+                {t("digitalCards.vaccinationHistory")}
               </Text>
-              {data.records.map((r, i) => (
-                <View
-                  key={i}
-                  style={{
-                    backgroundColor: "#ffffff",
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: colors.gray[200],
-                    padding: 12,
-                    marginBottom: 8,
-                  }}
-                >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        fontWeight: "600",
-                        color: colors.gray[800],
-                      }}
-                    >
-                      {r.vaccine_name}
-                    </Text>
-                    <Text style={{ fontSize: 13, color: colors.gray[500] }}>
-                      Dose {r.dose_number}
-                    </Text>
+              <Text className="mb-3 text-sm text-gray-500">
+                {t("digitalCards.vaccinationHistorySubtitle")}
+              </Text>
+
+              {data.records.map((r, i) => {
+                const palette = ICON_PALETTE[i % ICON_PALETTE.length];
+                const isLast = i === data.records.length - 1;
+                const VaccineIcon = i % 2 === 0 ? Syringe : Droplet;
+                return (
+                  <View key={i} className="flex-row">
+                    {/* Timeline */}
+                    <View className="items-center" style={{ width: 28 }}>
+                      <View className="h-6 w-6 items-center justify-center rounded-full bg-success">
+                        <CheckCircle2 size={14} color="#ffffff" />
+                      </View>
+                      {!isLast && <View className="flex-1 w-0.5 bg-success/40" />}
+                    </View>
+
+                    {/* Card */}
+                    <View className="mb-3 ml-2 flex-1 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
+                      <View className="flex-row items-center">
+                        <View
+                          className="h-10 w-10 items-center justify-center rounded-full"
+                          style={{ backgroundColor: palette.bg }}
+                        >
+                          <VaccineIcon size={18} color={palette.color} />
+                        </View>
+                        <View className="flex-1 ml-3">
+                          <Text className="text-base font-bold text-heading">
+                            {r.vaccine_name} {r.dose_number}
+                          </Text>
+                          <View className="mt-0.5 flex-row items-center gap-1">
+                            <Calendar size={12} color={colors.gray[400]} />
+                            <Text className="text-xs text-gray-500">
+                              {t("digitalCards.administered")}: {formatDate(r.administered_on)}
+                            </Text>
+                          </View>
+                          {r.facility_name && (
+                            <View className="mt-0.5 flex-row items-center gap-1">
+                              <MapPin size={12} color={colors.gray[400]} />
+                              <Text className="text-xs text-gray-500" numberOfLines={1}>
+                                {r.facility_name}
+                                {data.area.kebele ? `, ${data.area.kebele}` : ""}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <View className="flex-row items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-1">
+                          <CheckCircle2 size={12} color={colors.success} />
+                          <Text className="text-[11px] font-semibold text-success">
+                            {t("digitalCards.completed")}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
                   </View>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: colors.gray[500],
-                      marginTop: 4,
-                    }}
-                  >
-                    {new Date(r.administered_on).toLocaleDateString()}
-                    {r.facility_name ? ` at ${r.facility_name}` : ""}
+                );
+              })}
+            </View>
+          )}
+
+          {/* Upcoming vaccine */}
+          {nextDue && (
+            <View className="mt-2 rounded-2xl bg-primary-light p-4">
+              <View className="flex-row items-center gap-1.5">
+                <CalendarClock size={14} color={colors.primary} />
+                <Text className="text-xs font-semibold text-primary">
+                  {t("digitalCards.upcomingVaccine")}
+                </Text>
+              </View>
+              <View className="mt-1.5 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-lg font-bold text-primary">
+                    {nextDue.vaccine_name} {nextDue.dose_number}
+                  </Text>
+                  <Text className="mt-0.5 text-sm text-gray-700">
+                    {t("digitalCards.dueLabel")}: {formatDate(nextDue.due_date)}
+                  </Text>
+                  <Text className="mt-1 text-xs text-gray-500">
+                    {t("digitalCards.upcomingHelper")}
                   </Text>
                 </View>
-              ))}
+                <Pressable
+                  onPress={() => router.push("/(main)/(caregiver)/(tabs)/schedule")}
+                  className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-3"
+                >
+                  <Text className="text-sm font-semibold text-white">
+                    {t("digitalCards.viewSchedule")}
+                  </Text>
+                  <ChevronRight size={16} color="#ffffff" />
+                </Pressable>
+              </View>
             </View>
           )}
 
-          {/* Upcoming */}
-          {data.upcoming.length > 0 && (
-            <View>
-              <Text
-                style={{
-                  fontSize: 15,
-                  fontWeight: "700",
-                  color: colors.heading,
-                  marginBottom: 10,
-                }}
-              >
-                Upcoming Doses
-              </Text>
-              {data.upcoming.map((u, i) => (
-                <View
-                  key={i}
-                  style={{
-                    backgroundColor: "#ffffff",
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: colors.gray[200],
-                    padding: 12,
-                    marginBottom: 8,
-                  }}
-                >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        fontWeight: "600",
-                        color: colors.gray[800],
-                      }}
-                    >
-                      {u.vaccine_name}
-                    </Text>
-                    <Text style={{ fontSize: 13, color: colors.gray[500] }}>
-                      Dose {u.dose_number}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      marginTop: 4,
-                    }}
-                  >
-                    <Text style={{ fontSize: 12, color: colors.gray[500] }}>
-                      Due: {new Date(u.due_date).toLocaleDateString()}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "600",
-                        color: u.status === "due" ? "#d97706" : colors.primary,
-                      }}
-                    >
-                      {u.status === "due" ? "Due" : "Upcoming"}
-                    </Text>
-                  </View>
-                </View>
-              ))}
+          {/* Official record details */}
+          <View className="mt-6">
+            <Text className="mb-3 text-lg font-bold text-heading">
+              {t("digitalCards.officialRecordDetails")}
+            </Text>
+            <View className="rounded-2xl border border-gray-100 bg-white p-1 shadow-sm">
+              <DetailRow
+                icon={<MapPin size={18} color={colors.primary} />}
+                label={t("digitalCards.areaKebele")}
+                value={data.area.kebele}
+              />
+              {data.records[0]?.facility_name && (
+                <DetailRow
+                  icon={<Building2 size={18} color={colors.primary} />}
+                  label={t("digitalCards.healthFacility")}
+                  value={data.records[0].facility_name}
+                />
+              )}
+              {data.caregiver?.full_name && (
+                <DetailRow
+                  icon={<User size={18} color={colors.primary} />}
+                  label={t("digitalCards.caregiverLabel")}
+                  value={data.caregiver.full_name}
+                  isLast
+                />
+              )}
             </View>
-          )}
+          </View>
+
+          {/* Verified footer */}
+          <View className="mt-6 flex-row items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-success">
+              <ShieldCheck size={20} color="#ffffff" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-success">
+                {t("digitalCards.verifiedBannerTitle")}
+              </Text>
+              <Text className="mt-0.5 text-xs text-gray-600">
+                {t("digitalCards.verifiedBannerBody")}
+              </Text>
+            </View>
+          </View>
         </ScrollView>
       )}
     </ScreenWrapper>
   );
 }
 
-function SummaryCard({
+function HeroStat({
   icon,
   label,
   value,
@@ -394,26 +445,37 @@ function SummaryCard({
   value: string;
 }) {
   return (
+    <View className="flex-1 items-center px-1.5">
+      {icon}
+      <Text className="mt-1 text-center text-[10px] text-white/75" numberOfLines={1}>
+        {label}
+      </Text>
+      <Text className="mt-0.5 text-center text-xs font-bold text-white" numberOfLines={1}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+function DetailRow({
+  icon,
+  label,
+  value,
+  isLast,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  isLast?: boolean;
+}) {
+  return (
     <View
-      style={{
-        flex: 1,
-        minWidth: "45%",
-        backgroundColor: "#ffffff",
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: colors.gray[200],
-        padding: 14,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-      }}
+      className={`flex-row items-center gap-3 px-3 py-3.5 ${isLast ? "" : "border-b border-gray-100"}`}
     >
       {icon}
-      <View>
-        <Text style={{ fontSize: 11, color: colors.gray[500] }}>{label}</Text>
-        <Text
-          style={{ fontSize: 18, fontWeight: "700", color: colors.heading }}
-        >
+      <View className="flex-1">
+        <Text className="text-xs text-gray-500">{label}</Text>
+        <Text className="text-sm font-semibold text-heading" numberOfLines={1}>
           {value}
         </Text>
       </View>
