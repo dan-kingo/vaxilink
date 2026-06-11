@@ -37,7 +37,7 @@ export const resources = {
         next: "Next",
         password: "Password",
         passwordPlaceholder: "Password",
-        phone: "Phone (optional)",
+        phone: "Phone",
         phonePlaceholder: "e.g. +251911234567",
         regionLabel: "Region",
         registerStepAccount: "Account",

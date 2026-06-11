@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../../database/index.js";
+import { getSupabaseClient, createAuthClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type { AuthProfile } from "../types/auth.types.js";
 import { mapSession } from "../utils/auth.utils.js";
@@ -99,7 +99,8 @@ export async function register(input: RegisterInput) {
     throw new ApiError("employeeCode is required for HEW registration", 400);
   }
 
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+  const authClient = createAuthClient();
+  const { data: signUpData, error: signUpError } = await authClient.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
@@ -161,7 +162,8 @@ export async function register(input: RegisterInput) {
 }
 
 export async function login(input: LoginInput) {
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const authClient = createAuthClient();
+  const { data, error } = await authClient.auth.signInWithPassword({
     email: input.email,
     password: input.password,
   });
@@ -184,7 +186,8 @@ export async function login(input: LoginInput) {
 }
 
 export async function refresh(input: RefreshInput) {
-  const { data, error } = await supabase.auth.refreshSession({
+  const authClient = createAuthClient();
+  const { data, error } = await authClient.auth.refreshSession({
     refresh_token: input.refreshToken,
   });
 
@@ -206,8 +209,9 @@ export async function refresh(input: RefreshInput) {
 }
 
 export async function logout(input: LogoutInput) {
+  const authClient = createAuthClient();
   if (input.accessToken) {
-    const { error: sessionError } = await supabase.auth.setSession({
+    const { error: sessionError } = await authClient.auth.setSession({
       access_token: input.accessToken,
       refresh_token: input.refreshToken,
     });
@@ -217,7 +221,7 @@ export async function logout(input: LogoutInput) {
     }
   }
 
-  const { error } = await supabase.auth.signOut({ scope: "global" });
+  const { error } = await authClient.auth.signOut({ scope: "global" });
 
   if (error) {
     throw new ApiError(error.message, 400);
@@ -254,7 +258,8 @@ export async function changePassword(userId: string, input: { currentPassword: s
     throw new ApiError("User email not found", 400);
   }
 
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const authClient = createAuthClient();
+  const { error: signInError } = await authClient.auth.signInWithPassword({
     email,
     password: input.currentPassword,
   });
