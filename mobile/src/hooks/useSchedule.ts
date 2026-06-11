@@ -27,7 +27,7 @@ export function useSchedules(children: { id: string; first_name: string; last_na
       queryKey: ["schedule", child.id],
       queryFn: async () => {
         const response = await computeSchedule(child.id)
-        const doses = response.data.data as ComputedDose[]
+        const doses = (response.data.data ?? []) as ComputedDose[]
         return {
           childId: child.id,
           childName: [child.first_name, child.last_name].filter(Boolean).join(" "),
@@ -46,7 +46,7 @@ export function useSchedules(children: { id: string; first_name: string; last_na
     .map((r) => r.data as ChildSchedule)
 
   const allDoses = data.flatMap((cs) =>
-    cs.doses.map((d) => ({ ...d, childId: cs.childId, childName: cs.childName })),
+    (cs.doses ?? []).map((d) => ({ ...d, childId: cs.childId, childName: cs.childName })),
   )
 
   const dueDoses = allDoses.filter((d) => d.status === "due").sort(
