@@ -9,11 +9,13 @@ import {
 import MapView, { Marker } from "react-native-maps"
 import { router, useFocusEffect } from "expo-router"
 import * as Location from "expo-location"
-import { MapPin, ArrowRight, ChevronLeft, Navigation, Search } from "lucide-react-native"
+import { useTranslation } from "react-i18next"
+import { MapPin, ArrowRight, ChevronLeft, Navigation, Search, MapPinOff } from "lucide-react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 import { ScreenWrapper } from "@/components/layout"
 import { createMyHousehold } from "@/api/profiles"
 import { useToast } from "@/components/ToastProvider"
+import { ensureLocationPermission } from "@/lib/permissions"
 import { colors } from "@/constants/theme"
 
 const DEFAULT_REGION = {
@@ -24,6 +26,7 @@ const DEFAULT_REGION = {
 }
 
 export default function HouseholdOnboardingScreen() {
+  const { t } = useTranslation()
   const { showToast } = useToast()
   const mapRef = useRef<any>(null)
 
@@ -33,6 +36,7 @@ export default function HouseholdOnboardingScreen() {
   const [loading, setLoading] = useState(false)
   const [locating, setLocating] = useState(false)
   const [searching, setSearching] = useState(false)
+  const [locationDenied, setLocationDenied] = useState(false)
 
   useFocusEffect(
     useCallback(() => {
@@ -50,8 +54,12 @@ export default function HouseholdOnboardingScreen() {
   async function getUserLocation() {
     setLocating(true)
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync()
-      if (status !== "granted") return
+      const granted = await ensureLocationPermission()
+      if (!granted) {
+        setLocationDenied(true)
+        return
+      }
+      setLocationDenied(false)
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
       const coord = { latitude: loc.coords.latitude, longitude: loc.coords.longitude }
       setMarkerCoord(coord)
@@ -152,6 +160,23 @@ export default function HouseholdOnboardingScreen() {
               </Pressable>
             </View>
           </View>
+
+          {/* Location permission banner */}
+          {locationDenied && (
+            <View className="mx-4 mb-3 flex-row items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+              <MapPinOff size={20} color={colors.warning} />
+              <View className="flex-1">
+                <Text className="text-sm text-amber-900">
+                  {t("permissions.location.banner")}
+                </Text>
+                <Pressable onPress={getUserLocation} hitSlop={6} className="mt-1.5">
+                  <Text className="text-sm font-semibold text-primary">
+                    {t("permissions.location.enable")}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
 
           {/* Map */}
           <View className="mx-4 mb-3 h-105 overflow-hidden rounded-xl">

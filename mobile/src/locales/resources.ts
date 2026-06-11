@@ -95,6 +95,32 @@ export const resources = {
         registerSuccessful: "Account created",
         syncReady: "Pending changes will sync now.",
       },
+      permissions: {
+        openSettings: "Open Settings",
+        notNow: "Not now",
+        location: {
+          title: "Location access needed",
+          message:
+            "VaxiLink uses your location to place your household on the map. Without it this step won't work properly. Please enable Location access in Settings.",
+          banner: "Location is off. Enable it to pin your household automatically.",
+          enable: "Enable location",
+        },
+        camera: {
+          title: "Camera access needed",
+          message:
+            "VaxiLink needs camera access to take photos. Without it this feature won't work properly. Please enable Camera access in Settings.",
+        },
+        photoLibrary: {
+          title: "Photo access needed",
+          message:
+            "VaxiLink needs photo access to select images. Without it this feature won't work properly. Please enable Photos access in Settings.",
+        },
+        notifications: {
+          title: "Notifications are off",
+          message:
+            "VaxiLink sends vaccination reminders and updates through notifications. Enable notifications in Settings so you don't miss them.",
+        },
+      },
       onboarding: {
         permissionsTitle: "App Permissions",
         permissionsDescription: "VaxiLink needs a few permissions to work properly",
@@ -525,6 +551,32 @@ export const resources = {
         registerFailed: "መመዝገብ አልተሳካም",
         registerSuccessful: "መለያ ተፈጥሯል",
         syncReady: "የሚጠብቁ ለውጦች አሁን ይመሳሰላሉ።",
+      },
+      permissions: {
+        openSettings: "ቅንብሮችን ክፈት",
+        notNow: "አሁን አይደለም",
+        location: {
+          title: "የአካባቢ ፈቃድ ያስፈልጋል",
+          message:
+            "ቫክሲሊንክ ቤተሰብዎን በካርታ ላይ ለማስቀመጥ አካባቢዎን ይጠቀማል። ያለሱ ይህ ደረጃ በትክክል አይሰራም። እባክዎ በቅንብሮች ውስጥ የአካባቢ ፈቃድን ያብሩ።",
+          banner: "አካባቢ ጠፍቷል። ቤተሰብዎን በራስ-ሰር ለመሰካት ያብሩት።",
+          enable: "አካባቢን አብራ",
+        },
+        camera: {
+          title: "የካሜራ ፈቃድ ያስፈልጋል",
+          message:
+            "ቫክሲሊንክ ፎቶ ለማንሳት የካሜራ ፈቃድ ያስፈልገዋል። ያለሱ ይህ ባህሪ በትክክል አይሰራም። እባክዎ በቅንብሮች ውስጥ የካሜራ ፈቃድን ያብሩ።",
+        },
+        photoLibrary: {
+          title: "የፎቶ ፈቃድ ያስፈልጋል",
+          message:
+            "ቫክሲሊንክ ምስሎችን ለመምረጥ የፎቶ ፈቃድ ያስፈልገዋል። ያለሱ ይህ ባህሪ በትክክል አይሰራም። እባክዎ በቅንብሮች ውስጥ የፎቶ ፈቃድን ያብሩ።",
+        },
+        notifications: {
+          title: "ማሳወቂያዎች ጠፍተዋል",
+          message:
+            "ቫክሲሊንክ የክትባት ማስታወሻዎችን እና ዝማኔዎችን በማሳወቂያ ይልካል። እንዳያመልጥዎ በቅንብሮች ውስጥ ማሳወቂያዎችን ያብሩ።",
+        },
       },
       onboarding: {
         permissionsTitle: "የመተግበሪያ ፈቃዶች",

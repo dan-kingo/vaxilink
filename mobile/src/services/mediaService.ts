@@ -1,6 +1,5 @@
 import * as ImagePicker from "expo-image-picker"
-import { Alert } from "react-native"
-import { i18n } from "@/locales"
+import { ensureCameraPermission, ensurePhotoLibraryPermission } from "@/lib/permissions"
 import type { MediaFile } from "@/types/media"
 
 type MediaOptions = {
@@ -28,23 +27,8 @@ function toMediaFile(asset: ImagePicker.ImagePickerAsset): MediaFile {
 }
 
 export async function pickImage(options?: MediaOptions): Promise<MediaFile | null> {
-  const permission = await ImagePicker.getMediaLibraryPermissionsAsync()
-
-  if (!permission.granted && !permission.canAskAgain) {
-    Alert.alert(
-      i18n.t("status.permissionRequired"),
-      i18n.t("status.photoLibrarySettingsRequired"),
-    )
-    return null
-  }
-
-  if (!permission.granted) {
-    const result = await ImagePicker.requestMediaLibraryPermissionsAsync()
-    if (!result.granted) {
-      Alert.alert(i18n.t("status.permissionDenied"), i18n.t("status.photoLibraryAccessRequired"))
-      return null
-    }
-  }
+  const granted = await ensurePhotoLibraryPermission()
+  if (!granted) return null
 
   const result = await ImagePicker.launchImageLibraryAsync({
     ...DEFAULT_OPTIONS,
@@ -59,23 +43,8 @@ export async function pickImage(options?: MediaOptions): Promise<MediaFile | nul
 }
 
 export async function takePhoto(options?: MediaOptions): Promise<MediaFile | null> {
-  const permission = await ImagePicker.getCameraPermissionsAsync()
-
-  if (!permission.granted && !permission.canAskAgain) {
-    Alert.alert(
-      i18n.t("status.permissionRequired"),
-      i18n.t("status.cameraSettingsRequired"),
-    )
-    return null
-  }
-
-  if (!permission.granted) {
-    const result = await ImagePicker.requestCameraPermissionsAsync()
-    if (!result.granted) {
-      Alert.alert(i18n.t("status.permissionDenied"), i18n.t("status.cameraAccessRequired"))
-      return null
-    }
-  }
+  const granted = await ensureCameraPermission()
+  if (!granted) return null
 
   const result = await ImagePicker.launchCameraAsync({
     ...DEFAULT_OPTIONS,

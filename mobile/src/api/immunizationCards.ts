@@ -45,7 +45,7 @@ export type ImmunizationCardData = {
 
 export function getImmunizationCard(childId: string) {
   return client.get<ApiResponse<ImmunizationCardData>>(
-    `/immunization-cards/${childId}`,
+    `/immunization-card/${childId}`,
   );
 }
 

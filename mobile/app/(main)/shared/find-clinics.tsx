@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from "react-native";
 import * as Location from "expo-location";
+import { ensureLocationPermission } from "@/lib/permissions";
 import { useNearbyClinics } from "@/hooks/useNearbyClinics";
 import { useTranslation } from "react-i18next";
 import { ScreenWrapper } from "@/components/layout";
@@ -297,8 +298,8 @@ export default function FindClinicsScreen() {
 
   useEffect(() => {
     (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return;
+      const granted = await ensureLocationPermission();
+      if (!granted) return;
       const loc = await Location.getCurrentPositionAsync({});
       setLocation({ lat: loc.coords.latitude, lon: loc.coords.longitude });
     })();

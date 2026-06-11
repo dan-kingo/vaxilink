@@ -6,6 +6,7 @@ import { useAuthStore } from "@/store/authStore"
 import { useBootstrap } from "@/hooks/useBootstrap"
 import { initI18n } from "@/locales"
 import { ToastProvider } from "@/components/ToastProvider"
+import { PermissionDialogProvider } from "@/components/PermissionDialogProvider"
 import { Splash } from "@/components/Splash"
 
 const queryClient = new QueryClient({
@@ -72,7 +73,9 @@ export function AppProviders({ children }: AppProvidersProps) {
       <LocalizationGate>
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
-            <BootstrapGate>{children}</BootstrapGate>
+            <PermissionDialogProvider>
+              <BootstrapGate>{children}</BootstrapGate>
+            </PermissionDialogProvider>
           </ToastProvider>
         </QueryClientProvider>
       </LocalizationGate>
