@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
+import { captureRef } from "react-native-view-shot";
+import * as Sharing from "expo-sharing";
 import {
   ArrowLeft,
   Download,
@@ -30,10 +32,7 @@ import {
 import { ScreenWrapper } from "@/components/layout";
 import { useToast } from "@/components/ToastProvider";
 import { useEventStream } from "@/hooks/useEventStream";
-import {
-  getImmunizationCard,
-  downloadImmunizationCard,
-} from "@/api/immunizationCards";
+import { getImmunizationCard } from "@/api/immunizationCards";
 import { colors } from "@/constants/theme";
 
 const ICON_PALETTE = [
@@ -96,6 +95,7 @@ export default function ImmunizationCardDetailScreen() {
   const { childId } = useLocalSearchParams<{ childId: string }>();
 
   const [isDownloading, setIsDownloading] = useState(false);
+  const cardRef = useRef<View>(null);
   const { showToast } = useToast();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["immunization-card", childId],
@@ -120,20 +120,28 @@ export default function ImmunizationCardDetailScreen() {
   });
 
   const handleDownload = async () => {
-    if (!childId || isDownloading) return;
+    if (isDownloading || !data || !cardRef.current) return;
 
     try {
       setIsDownloading(true);
-      const fullName = data
-        ? `${data.child.first_name}_${data.child.last_name ?? ""}`
-        : undefined;
-      const result = await downloadImmunizationCard(childId, fullName);
-      showToast({
-        title: result.shared
-          ? t("digitalCards.downloadShared")
-          : t("digitalCards.downloadSaved"),
-        type: "success",
+      // Snapshot the rendered card exactly as shown on screen.
+      const uri = await captureRef(cardRef, {
+        format: "png",
+        quality: 1,
+        result: "tmpfile",
       });
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(uri, {
+          mimeType: "image/png",
+          UTI: "public.png",
+          dialogTitle: t("digitalCards.cardTitle"),
+        });
+        showToast({ title: t("digitalCards.downloadShared"), type: "success" });
+      } else {
+        showToast({ title: t("digitalCards.downloadSaved"), type: "success" });
+      }
     } catch (err) {
       showToast({
         title: t("common.somethingWentWrong"),
@@ -196,9 +204,19 @@ export default function ImmunizationCardDetailScreen() {
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
         >
+          <View
+            ref={cardRef}
+            collapsable={false}
+            style={{
+              backgroundColor: "#F8FAFC",
+              paddingHorizontal: 16,
+              paddingTop: 8,
+              paddingBottom: 24,
+            }}
+          >
           {/* Hero card */}
           <LinearGradient
             colors={["#2588EB", "#38BDF8"]}
@@ -369,9 +387,7 @@ export default function ImmunizationCardDetailScreen() {
                   <Text className="mt-0.5 text-sm text-gray-700">
                     {t("digitalCards.dueLabel")}: {formatDate(nextDue.due_date)}
                   </Text>
-                  <Text className="mt-1 text-xs text-gray-500">
-                    {t("digitalCards.upcomingHelper")}
-                  </Text>
+                 
                 </View>
                 <Pressable
                   onPress={() => router.push("/(main)/(caregiver)/(tabs)/schedule")}
@@ -428,6 +444,7 @@ export default function ImmunizationCardDetailScreen() {
                 {t("digitalCards.verifiedBannerBody")}
               </Text>
             </View>
+          </View>
           </View>
         </ScrollView>
       )}
