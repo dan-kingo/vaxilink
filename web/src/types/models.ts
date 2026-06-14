@@ -1,0 +1,603 @@
+// Domain models for admin-facing modules. Shapes mirror the backend module types.
+import type { Role, PaginationParams } from "./api";
+
+// --- Locations ---
+
+export type Region = { id: string; code: string; name: string; is_active: boolean };
+export type Zone = { id: string; region_id: string; code: string; name: string; is_active: boolean };
+export type Woreda = { id: string; zone_id: string; code: string; name: string; is_active: boolean };
+export type Kebele = { id: string; woreda_id: string; code: string; name: string; is_active: boolean };
+
+// --- Profiles (admin user management) ---
+
+export type Profile = {
+  id: string;
+  role: Role;
+  full_name: string;
+  phone: string | null;
+  avatar_url: string | null;
+  region_id: string;
+  zone_id: string;
+  woreda_id: string;
+  kebele_id: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProfileUpdate = {
+  full_name?: string;
+  phone?: string | null;
+  avatar_url?: string | null;
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+  kebele_id?: string;
+};
+
+export type ListProfilesParams = PaginationParams & {
+  role?: Role;
+  is_active?: boolean;
+  q?: string;
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+  kebele_id?: string;
+};
+
+// --- HEWs ---
+
+export type HewProfile = {
+  profile_id: string;
+  employee_code: string;
+  supervisor_name: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HewProfileUpdate = {
+  employee_code?: string;
+  supervisor_name?: string | null;
+  notes?: string | null;
+};
+
+export type HewKebeleAssignment = {
+  id: string;
+  hew_profile_id: string;
+  kebele_id: string;
+  is_primary: boolean;
+  starts_on: string;
+  ends_on: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HewCaregiverAssignment = {
+  id: string;
+  hew_profile_id: string;
+  caregiver_profile_id: string;
+  assigned_by_profile_id: string | null;
+  status: "active" | "inactive" | "transferred";
+  assigned_at: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// --- Caregivers ---
+
+export type CaregiverProfile = {
+  profile_id: string;
+  household_id: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  preferred_language: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CaregiverProfileUpdate = {
+  household_id?: string | null;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
+  preferred_language?: string | null;
+  notes?: string | null;
+};
+
+// --- Children ---
+
+export type Sex = "male" | "female" | "other";
+
+export type Child = {
+  id: string;
+  caregiver_profile_id: string | null;
+  household_id: string | null;
+  region_id: string;
+  zone_id: string;
+  woreda_id: string;
+  kebele_id: string;
+  first_name: string;
+  last_name: string | null;
+  sex: Sex;
+  date_of_birth: string;
+  birth_facility_id: string | null;
+  registration_source: "mobile" | "web" | "migration";
+  photo_url: string | null;
+  is_active: boolean;
+  created_by_profile_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChildCreate = {
+  caregiver_profile_id?: string | null;
+  household_id?: string | null;
+  region_id: string;
+  zone_id: string;
+  woreda_id: string;
+  kebele_id: string;
+  first_name: string;
+  last_name?: string | null;
+  sex: Sex;
+  date_of_birth: string;
+  birth_facility_id?: string | null;
+  registration_source?: "mobile" | "web" | "migration";
+  photo_url?: string | null;
+};
+
+export type ChildUpdate = {
+  first_name?: string;
+  last_name?: string | null;
+  household_id?: string | null;
+  photo_url?: string | null;
+  is_active?: boolean;
+};
+
+export type ListChildrenParams = PaginationParams & {
+  caregiver_profile_id?: string;
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+  kebele_id?: string;
+};
+
+// --- Households ---
+
+export type Household = {
+  id: string;
+  household_code: string;
+  region_id: string;
+  zone_id: string;
+  woreda_id: string;
+  kebele_id: string;
+  address_line: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HouseholdCreate = {
+  household_code: string;
+  region_id: string;
+  zone_id: string;
+  woreda_id: string;
+  kebele_id: string;
+  address_line?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+export type HouseholdUpdate = {
+  household_code?: string;
+  address_line?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+// --- Vaccines ---
+
+export type Vaccine = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type VaccineCreate = {
+  code: string;
+  name: string;
+  description?: string | null;
+};
+
+export type VaccineUpdate = {
+  code?: string;
+  name?: string;
+  description?: string | null;
+  is_active?: boolean;
+};
+
+// --- Schedule rules ---
+
+export type ScheduleRule = {
+  id: string;
+  vaccine_id: string;
+  dose_number: number;
+  recommended_age_days: number;
+  minimum_interval_days: number;
+  grace_period_days: number;
+  is_mandatory: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ScheduleRuleCreate = {
+  vaccine_id: string;
+  dose_number: number;
+  recommended_age_days: number;
+  minimum_interval_days?: number;
+  grace_period_days?: number;
+  is_mandatory?: boolean;
+  notes?: string | null;
+};
+
+export type ScheduleRuleUpdate = {
+  recommended_age_days?: number;
+  minimum_interval_days?: number;
+  grace_period_days?: number;
+  is_mandatory?: boolean;
+  notes?: string | null;
+};
+
+export type ComputedDose = {
+  vaccine_id: string;
+  vaccine_code: string;
+  vaccine_name: string;
+  dose_number: number;
+  recommended_age_days: number;
+  recommended_age_label: string;
+  due_date: string;
+  status: "given" | "due" | "upcoming";
+  given_on: string | null;
+  is_overdue: boolean;
+};
+
+// --- Clinics ---
+
+export const AVAILABLE_SERVICES = [
+  "vaccination",
+  "child_immunization",
+  "maternal_care",
+  "health_education",
+] as const;
+
+export type AvailableService = (typeof AVAILABLE_SERVICES)[number];
+
+export type WorkingTimeEntry = { day: string; open: string; close: string };
+
+export type Clinic = {
+  id: string;
+  clinic_code: string;
+  name: string;
+  region: string;
+  zone: string;
+  woreda: string;
+  facility_type: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  rating: number | null;
+  address_line: string | null;
+  working_time: WorkingTimeEntry[] | null;
+  available_services: string[] | null;
+  open_now: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  distance_km?: number;
+};
+
+export type ClinicCreate = {
+  name: string;
+  region: string;
+  zone: string;
+  woreda: string;
+  facility_type?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  rating?: number | null;
+  address_line?: string | null;
+  working_time?: WorkingTimeEntry[] | null;
+  available_services?: AvailableService[] | null;
+};
+
+export type ClinicUpdate = ClinicCreate & { is_active?: boolean };
+
+// --- Educational content ---
+
+export type ContentAudience = "caregiver" | "hew" | "admin" | "all";
+
+export type EducationalContent = {
+  id: string;
+  title: string;
+  slug: string;
+  body: string;
+  category: string | null;
+  audience: ContentAudience;
+  is_published: boolean;
+  media_type: "image" | "audio" | "video" | null;
+  media_url: string | null;
+  created_by_profile_id: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EducationalContentCreate = {
+  title: string;
+  slug: string;
+  body: string;
+  category?: string;
+  audience?: ContentAudience;
+  is_published?: boolean;
+};
+
+export type EducationalContentUpdate = Partial<EducationalContentCreate>;
+
+export type ListContentParams = PaginationParams & {
+  audience?: ContentAudience;
+  is_published?: boolean;
+  category?: string;
+  search?: string;
+};
+
+// --- Feedback ---
+
+export type FeedbackStatus = "open" | "in_review" | "resolved" | "dismissed";
+
+export type Feedback = {
+  id: string;
+  submitted_by_profile_id: string | null;
+  category: string;
+  subject: string;
+  message: string;
+  status: FeedbackStatus;
+  resolution_notes: string | null;
+  resolved_by_profile_id: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FeedbackResolve = {
+  status?: FeedbackStatus;
+  resolution_notes?: string | null;
+};
+
+export type ListFeedbackParams = PaginationParams & {
+  status?: FeedbackStatus;
+  category?: string;
+  submitted_by?: string;
+};
+
+// --- Reminders ---
+
+export type Reminder = {
+  id: string;
+  child_id: string;
+  vaccine_id: string | null;
+  due_date: string;
+  reminder_type: "upcoming" | "missed" | "follow_up";
+  channel: "push" | "sms" | "email";
+  status: "pending" | "sent" | "failed" | "cancelled";
+  scheduled_at: string;
+  sent_at: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  child?: { first_name: string; last_name: string | null } | null;
+};
+
+export type ReminderCreate = {
+  child_id: string;
+  vaccine_id?: string | null;
+  due_date: string;
+  reminder_type: "upcoming" | "missed" | "follow_up";
+  channel?: "push" | "sms" | "email";
+  payload?: Record<string, unknown>;
+};
+
+export type ReminderUpdate = {
+  status?: "pending" | "sent" | "failed" | "cancelled";
+  sent_at?: string | null;
+  payload?: Record<string, unknown>;
+};
+
+// --- Follow-ups ---
+
+export type FollowUp = {
+  id: string;
+  child_id: string;
+  hew_profile_id: string | null;
+  scheduled_for: string;
+  status: "planned" | "completed" | "missed" | "cancelled";
+  priority_rank: number;
+  notes: string | null;
+  created_by_profile_id: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  child_name?: string;
+  child_dob?: string;
+};
+
+export type FollowUpCreate = {
+  child_id: string;
+  hew_profile_id?: string | null;
+  scheduled_for: string;
+  priority_rank?: number;
+  notes?: string | null;
+};
+
+export type FollowUpUpdate = {
+  scheduled_for?: string;
+  status?: "planned" | "completed" | "missed" | "cancelled";
+  priority_rank?: number;
+  notes?: string | null;
+  completed_at?: string | null;
+};
+
+// --- Home visits ---
+
+export type HomeVisit = {
+  id: string;
+  hew_profile_id: string;
+  child_id: string | null;
+  household_id: string | null;
+  scheduled_for: string;
+  visit_purpose: string;
+  status: "planned" | "completed" | "missed" | "cancelled";
+  notes: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HomeVisitCreate = {
+  child_id?: string | null;
+  household_id?: string | null;
+  scheduled_for: string;
+  visit_purpose: string;
+  notes?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+export type HomeVisitUpdate = {
+  scheduled_for?: string;
+  visit_purpose?: string;
+  status?: "planned" | "completed" | "missed" | "cancelled";
+  notes?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  completed_at?: string | null;
+};
+
+// --- Child vaccine records ---
+
+export type ChildVaccineRecord = {
+  id: string;
+  child_id: string;
+  vaccine_id: string;
+  dose_number: number;
+  administered_on: string;
+  recorded_by_profile_id: string | null;
+  facility_id: string | null;
+  batch_number: string | null;
+  notes: string | null;
+  source: "offline" | "web" | "sync";
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChildVaccineRecordCreate = {
+  vaccine_id: string;
+  dose_number: number;
+  administered_on: string;
+  facility_id?: string | null;
+  batch_number?: string | null;
+  notes?: string | null;
+  source?: "offline" | "web" | "sync";
+};
+
+// --- Analytics ---
+
+export type OverviewStats = {
+  total_children: number;
+  active_children: number;
+  total_vaccine_records: number;
+  zero_dose_children: number;
+  pending_upcoming_reminders: number;
+  pending_missed_reminders: number;
+  total_hews: number;
+  total_caregivers: number;
+};
+
+export type AreaLevel = "region" | "zone" | "woreda" | "kebele";
+
+export type CoverageStats = {
+  area_id: string;
+  area_name: string;
+  area_level: AreaLevel;
+  total_children: number;
+  vaccinated_children: number;
+  coverage_percentage: number;
+  fully_vaccinated: number;
+};
+
+export type ZeroDoseChild = {
+  id: string;
+  first_name: string;
+  last_name: string | null;
+  sex: string;
+  date_of_birth: string;
+  age_months: number;
+  caregiver_name: string | null;
+  caregiver_phone: string | null;
+  kebele_name: string | null;
+  woreda_name: string | null;
+  zone_name: string | null;
+  region_name: string | null;
+};
+
+export type DefaulterChild = {
+  id: string;
+  first_name: string;
+  last_name: string | null;
+  date_of_birth: string;
+  age_months: number;
+  missed_vaccine: string;
+  missed_dose_number: number;
+  days_overdue: number;
+  caregiver_name: string | null;
+  caregiver_phone: string | null;
+  kebele_name: string | null;
+  woreda_name: string | null;
+};
+
+export type HeatmapPoint = {
+  area_id: string;
+  area_name: string;
+  latitude: number;
+  longitude: number;
+  zero_dose_count: number;
+  total_children: number;
+};
+
+export type CoverageParams = { level?: AreaLevel; parent_id?: string };
+
+export type ZeroDoseParams = PaginationParams & {
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+  kebele_id?: string;
+};
+
+export type DefaulterParams = PaginationParams & {
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+};
+
+export type HeatmapParams = {
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
+};
