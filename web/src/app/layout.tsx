@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import QueryProvider from "@/providers/query-provider";
 import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "VaxiLink · Health Information Portal",
+  description:
+    "Administrator portal for vaccination coverage, zero-dose monitoring, and health-worker activity.",
+  icons: { icon: "/vaxilink-logo.png" },
+};
 
 const poppins = Poppins({
   subsets: ["latin"],
