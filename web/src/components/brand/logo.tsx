@@ -10,25 +10,28 @@ type LogoProps = {
   href?: string;
   /** Pixel height of the logo mark. Width scales to the logo's aspect ratio. */
   size?: number;
+  /** Render only the square brand mark (no wordmark) — used for the collapsed rail. */
+  iconOnly?: boolean;
   className?: string;
 };
 
 /**
- * VaxiLink brand logo. The PNG already contains the "VaxiLink" wordmark, so we
- * render the image at a fixed height and let the width scale automatically.
+ * VaxiLink brand logo. The default PNG contains the "VaxiLink" wordmark; the
+ * `iconOnly` variant renders just the square brand mark for compact contexts.
  */
 export function Logo({
   showSubtitle = false,
   href,
   size = 32,
+  iconOnly = false,
   className,
 }: LogoProps) {
   const mark = (
     <span className="flex items-center gap-2">
       <Image
-        src="/vaxilink-logo.png"
+        src={iconOnly ? "/vaxilink-mark.png" : "/vaxilink-logo.png"}
         alt="VaxiLink"
-        width={Math.round(size * 3.2)}
+        width={iconOnly ? size : Math.round(size * 3.2)}
         height={size}
         priority
       />

@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronDown, Download, LogOut, Menu, Settings, User } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  LogOut,
+  Menu,
+  PanelLeft,
+  Settings,
+  User,
+} from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,6 +24,7 @@ import {
 import { useLogout } from "@/hooks/use-auth";
 import { useAuthStore } from "@/store/authStore";
 import { useDashboardStore } from "@/store/dashboardStore";
+import { useSidebarStore } from "@/store/sidebarStore";
 
 type TopbarProps = {
   /** Opens the mobile navigation drawer. */
@@ -38,6 +47,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   const subtitle = useDashboardStore((s) => s.subtitle);
   const profile = useAuthStore((s) => s.profile);
   const email = useAuthStore((s) => s.user?.email);
+  const toggleSidebar = useSidebarStore((s) => s.toggle);
   const { mutate: logout, isPending } = useLogout();
 
   const handleLogout = () => {
@@ -48,7 +58,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 md:px-6">
-      {/* Mobile menu */}
+      {/* Mobile menu (opens drawer) */}
       <Button
         variant="ghost"
         size="icon"
@@ -57,6 +67,17 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         aria-label="Open navigation"
       >
         <Menu className="size-5" />
+      </Button>
+
+      {/* Desktop collapse toggle */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="hidden lg:inline-flex"
+        onClick={toggleSidebar}
+        aria-label="Toggle sidebar"
+      >
+        <PanelLeft className="size-5" />
       </Button>
 
       {/* Title */}

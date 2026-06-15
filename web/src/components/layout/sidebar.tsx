@@ -2,34 +2,82 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronsLeft, PanelLeftOpen } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-config";
 
 type SidebarNavProps = {
   /** Called after a nav link is clicked — used to close the mobile drawer. */
   onNavigate?: () => void;
+  /** Render the compact icon-only rail (desktop only). */
+  collapsed?: boolean;
+  /** Toggle handler for the in-sidebar collapse button. */
+  onToggle?: () => void;
   className?: string;
 };
 
 /**
- * Reusable dashboard sidebar. Rendered as a fixed rail on desktop and inside a
- * slide-over Sheet on mobile, so the markup lives here once and is shared.
+ * Reusable dashboard sidebar. Rendered as a fixed rail on desktop (expandable or
+ * collapsed to icons) and inside a slide-over Sheet on mobile, so the markup
+ * lives here once and is shared.
  */
-export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
+export function SidebarNav({
+  onNavigate,
+  collapsed = false,
+  onToggle,
+  className,
+}: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
     <div
       className={cn(
-        "flex h-full w-64 flex-col border-r border-sidebar-border bg-sidebar",
+        "flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200",
+        collapsed ? "w-16" : "w-64",
         className,
       )}
     >
       {/* Brand */}
-      <div className="flex h-16 items-center border-b border-sidebar-border px-5">
-        <Logo href="/dashboard" showSubtitle size={26} />
+      <div
+        className={cn(
+          "flex h-16 items-center border-b border-sidebar-border",
+          collapsed ? "justify-center px-2" : "justify-between px-5",
+        )}
+      >
+        {collapsed ? (
+          // The compact mark doubles as the expand control when collapsed, so
+          // there's always an in-rail way to reopen the sidebar.
+          onToggle ? (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="group/expand relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-sidebar-accent/60"
+            >
+              <Logo iconOnly size={28} className="group-hover/expand:opacity-0" />
+              <PanelLeftOpen className="absolute size-5 text-sidebar-primary opacity-0 transition-opacity group-hover/expand:opacity-100" />
+            </button>
+          ) : (
+            <Logo href="/dashboard" iconOnly size={28} />
+          )
+        ) : (
+          <Logo href="/dashboard" showSubtitle size={26} />
+        )}
+        {onToggle && !collapsed ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggle}
+            aria-label="Collapse sidebar"
+            className="text-muted-foreground"
+          >
+            <ChevronsLeft className="size-4" />
+          </Button>
+        ) : null}
       </div>
 
       {/* Navigation */}
@@ -45,26 +93,39 @@ export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
+              title={collapsed ? item.label : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "group flex items-center rounded-lg text-sm font-medium transition-colors",
+                collapsed ? "justify-center px-0 py-2.5" : "gap-3 px-3 py-2.5",
                 active
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
                   : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
-              <Icon
-                className={cn(
-                  "size-5 shrink-0",
-                  active
-                    ? "text-sidebar-primary"
-                    : "text-muted-foreground group-hover:text-sidebar-primary",
-                )}
-              />
-              <span className="flex-1 truncate">{item.label}</span>
-              {item.badge ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-white">
-                  {item.badge}
-                </span>
+              <span className="relative flex shrink-0">
+                <Icon
+                  className={cn(
+                    "size-5",
+                    active
+                      ? "text-sidebar-primary"
+                      : "text-muted-foreground group-hover:text-sidebar-primary",
+                  )}
+                />
+                {/* Collapsed: badge becomes a dot on the icon */}
+                {collapsed && item.badge ? (
+                  <span className="absolute -top-1 -right-1 size-2 rounded-full bg-destructive ring-2 ring-sidebar" />
+                ) : null}
+              </span>
+
+              {!collapsed ? (
+                <>
+                  <span className="flex-1 truncate">{item.label}</span>
+                  {item.badge ? (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </>
               ) : null}
             </Link>
           );
@@ -73,24 +134,33 @@ export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
 
       {/* System status */}
       <div className="border-t border-sidebar-border p-4">
-        <div className="rounded-lg bg-muted/60 p-3">
-          <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            System Status
-          </p>
-          <ul className="space-y-1.5 text-xs">
-            <li className="flex items-center gap-2 text-sidebar-foreground">
-              <span className="size-2 rounded-full bg-success" />
-              All Systems Operational
-            </li>
-            <li className="flex items-center justify-between text-muted-foreground">
-              <span className="flex items-center gap-2">
+        {collapsed ? (
+          <div
+            className="flex justify-center"
+            title="All systems operational · 99.9%"
+          >
+            <span className="size-2.5 rounded-full bg-success" />
+          </div>
+        ) : (
+          <div className="rounded-lg bg-muted/60 p-3">
+            <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              System Status
+            </p>
+            <ul className="space-y-1.5 text-xs">
+              <li className="flex items-center gap-2 text-sidebar-foreground">
                 <span className="size-2 rounded-full bg-success" />
-                Sync Health
-              </span>
-              <span>99.9%</span>
-            </li>
-          </ul>
-        </div>
+                All Systems Operational
+              </li>
+              <li className="flex items-center justify-between text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-success" />
+                  Sync Health
+                </span>
+                <span>99.9%</span>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
