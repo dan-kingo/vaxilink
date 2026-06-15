@@ -102,6 +102,27 @@ api.interceptors.response.use(
   },
 );
 
+/**
+ * Returns a user-facing message from any error thrown by the API layer.
+ *
+ * The response interceptor already rejects with a normalized {@link ApiError},
+ * so React Query hands callers that object — not a raw AxiosError. Calling
+ * {@link normalizeError} on an already-normalized error would hit the
+ * "no response" branch and wrongly report a network error, so detect the
+ * normalized shape first and fall back to normalizing raw errors.
+ */
+export function getErrorMessage(error: unknown): string {
+  if (
+    error &&
+    typeof error === "object" &&
+    "error" in error &&
+    typeof (error as ApiError).error === "string"
+  ) {
+    return (error as ApiError).error;
+  }
+  return normalizeError(error).error;
+}
+
 export function normalizeError(error: unknown): ApiError {
   const axiosError = error as AxiosError<ApiError>;
 

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/hooks/use-auth";
 import { useAuthStore } from "@/store/authStore";
-import { normalizeError } from "@/lib/axios";
+import { getErrorMessage } from "@/lib/axios";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -51,7 +51,7 @@ export default function LoginPage() {
         router.replace("/dashboard");
       },
       onError: (error) => {
-        setFormError(normalizeError(error).error);
+        setFormError(getErrorMessage(error));
       },
     });
   };
