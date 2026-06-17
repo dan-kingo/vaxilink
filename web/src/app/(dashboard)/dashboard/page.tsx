@@ -1,206 +1,322 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ShieldCheck, Syringe, Target, Users } from "lucide-react";
+  AlertTriangle,
+  Baby,
+  BarChart3,
+  ChevronRight,
+  Info,
+  ShieldCheck,
+  UserPlus,
+  Users,
+} from "lucide-react";
 
-import { StatCard } from "@/components/dashboard/stat-card";
+import { CoverageTrendChart } from "@/components/dashboard/coverage-trend-chart";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  COVERAGE_LEGEND,
+  PERIOD_OPTIONS,
+  TONE_COLOR,
+  coverageTrend,
+  recentActivity,
+  type ActivityItem,
+  type Tone,
+} from "@/components/dashboard/dashboard-data";
+import { EthiopiaMap } from "@/components/dashboard/ethiopia-map";
+import { Sparkline } from "@/components/dashboard/sparkline";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { useDashboardData } from "@/components/dashboard/use-dashboard-data";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { cn } from "@/lib/utils";
 
-const coverageTrend = [
-  { month: "Jan", coverage: 78 },
-  { month: "Feb", coverage: 80 },
-  { month: "Mar", coverage: 82 },
-  { month: "Apr", coverage: 81 },
-  { month: "May", coverage: 85 },
-  { month: "Jun", coverage: 86 },
-];
+const activityIcon: Record<ActivityItem["icon"], typeof Baby> = {
+  child: Baby,
+  hew: UserPlus,
+  coverage: BarChart3,
+  alert: AlertTriangle,
+};
 
-const regions = [
-  { name: "Addis Ababa", coverage: 94, children: "24,512" },
-  { name: "Oromia", coverage: 88, children: "41,203" },
-  { name: "Amhara", coverage: 85, children: "33,870" },
-  { name: "Tigray", coverage: 79, children: "12,440" },
-  { name: "SNNPR", coverage: 72, children: "18,905" },
-];
+const toneBg: Record<Tone, string> = {
+  primary: "bg-primary/10 text-primary",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  destructive: "bg-destructive/10 text-destructive",
+};
 
-const activity = [
-  { title: "New child registered", meta: "Addis Ababa · 5 min ago", tone: "bg-primary" },
-  { title: "HEW activity completed", meta: "Oromia · 22 min ago", tone: "bg-success" },
-  { title: "Coverage report exported", meta: "Amhara · 1 hr ago", tone: "bg-warning" },
-  { title: "Zero-dose child flagged", meta: "Tigray · 2 hr ago", tone: "bg-destructive" },
-];
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-1.5 text-base font-semibold text-foreground">
+      {children}
+      <Info className="size-3.5 text-muted-foreground/60" />
+    </h2>
+  );
+}
 
 export default function DashboardPage() {
   usePageHeader(
     "National Vaccination Dashboard",
-    "Overview of vaccination coverage and child-health indicators",
+    "Overview of vaccination coverage and child health indicators",
   );
+
+  const { stats, regionCoverage, ranking, nationalAverage } = useDashboardData();
 
   return (
     <div className="space-y-6">
+      {/* Period selector row */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <Select defaultValue={PERIOD_OPTIONS[0]}>
+          <SelectTrigger className="w-full bg-card sm:w-56">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PERIOD_OPTIONS.map((p) => (
+              <SelectItem key={p} value={p}>
+                {p}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Registered Children"
-          value="125,482"
+          value={stats.totalChildren}
           icon={Users}
           tone="primary"
           change={4.2}
+          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Vaccination Coverage"
-          value="86%"
+          value={stats.coverage}
           icon={ShieldCheck}
           tone="success"
-          change={2.1}
+          change={3.8}
+          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Zero-Dose Children"
-          value="3,245"
-          icon={Target}
+          value={stats.zeroDose}
+          icon={Baby}
           tone="warning"
-          change={-1.4}
+          change={-6.1}
+          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Defaulters"
-          value="5,420"
-          icon={Syringe}
+          value={stats.defaulters}
+          icon={AlertTriangle}
           tone="destructive"
-          change={-0.8}
+          change={-2.3}
+          changeLabel="vs Apr 1 – Apr 30"
         />
       </div>
 
-      {/* Trend + regional */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Vaccination Coverage Trend</CardTitle>
-            <CardDescription>Monthly national coverage rate</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={coverageTrend}
-                  margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="coverageFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="5%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0.35}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="var(--color-border)"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
-                  />
-                  <YAxis
-                    domain={[60, 100]}
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
-                    tickFormatter={(v) => `${v}%`}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "1px solid var(--color-border)",
-                      fontSize: 12,
-                    }}
-                    formatter={(value) => [`${value}%`, "Coverage"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="coverage"
-                    stroke="var(--color-primary)"
-                    strokeWidth={2.5}
-                    fill="url(#coverageFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+      {/* Trend + regional map */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        {/* Coverage trend */}
+        <Card className="lg:col-span-3">
+          <CardContent className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle>Vaccination Coverage Trend</SectionTitle>
+              <Select defaultValue="Monthly">
+                <SelectTrigger className="w-32" size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Monthly">Monthly</SelectItem>
+                  <SelectItem value="Quarterly">Quarterly</SelectItem>
+                  <SelectItem value="Yearly">Yearly</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+            <CoverageTrendChart data={coverageTrend} />
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Regional Performance</CardTitle>
-            <CardDescription>Coverage by region</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {regions.map((region) => (
-              <div key={region.name} className="space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-foreground">
-                    {region.name}
-                  </span>
-                  <span className="text-muted-foreground">{region.coverage}%</span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${region.coverage}%` }}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {region.children} children
-                </p>
+        {/* Regional coverage performance map */}
+        <Card className="lg:col-span-2">
+          <CardContent className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle>Regional Coverage Performance</SectionTitle>
+              <Select defaultValue="Coverage (%)">
+                <SelectTrigger className="w-36" size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Coverage (%)">Coverage (%)</SelectItem>
+                  <SelectItem value="Zero-Dose">Zero-Dose</SelectItem>
+                  <SelectItem value="Defaulters">Defaulters</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <EthiopiaMap coverage={regionCoverage} />
               </div>
-            ))}
+
+              <div className="shrink-0 space-y-2.5">
+                {COVERAGE_LEGEND.map((bucket) => (
+                  <div key={bucket.label} className="flex items-center gap-2">
+                    <span
+                      className="size-3 rounded-full"
+                      style={{ backgroundColor: bucket.color }}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      {bucket.label}
+                    </span>
+                  </div>
+                ))}
+                <div className="pt-2">
+                  <p className="text-xs text-muted-foreground">National Average</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {nationalAverage}%
+                  </p>
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Recent activity */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
-          <CardDescription>Latest events across regions</CardDescription>
-        </CardHeader>
-        <CardContent className="divide-y divide-border">
-          {activity.map((item) => (
-            <div key={item.title} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <span className={`size-2.5 shrink-0 rounded-full ${item.tone}`} />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">
-                  {item.title}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{item.meta}</p>
-              </div>
+      {/* Ranking + recent activity */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        {/* Regional performance ranking */}
+        <Card className="lg:col-span-3">
+          <CardContent className="space-y-4 p-5">
+            <SectionTitle>Regional Performance Ranking</SectionTitle>
+
+            <div className="-mx-2 overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="w-8">#</TableHead>
+                    <TableHead>Region</TableHead>
+                    <TableHead className="min-w-40">
+                      Vaccination Coverage %
+                    </TableHead>
+                    <TableHead className="text-right">Zero-Dose Count</TableHead>
+                    <TableHead className="text-right">Defaulters</TableHead>
+                    <TableHead className="text-right">Trend</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {ranking.map((row) => (
+                    <TableRow key={row.region}>
+                      <TableCell className="text-muted-foreground">
+                        {row.rank}
+                      </TableCell>
+                      <TableCell className="font-medium text-foreground">
+                        {row.region}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <span className="w-9 shrink-0 text-sm font-medium text-foreground">
+                            {row.coverage}%
+                          </span>
+                          <div className="h-2 w-full max-w-28 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${row.coverage}%`,
+                                backgroundColor: TONE_COLOR[row.trendTone],
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right text-foreground">
+                        {row.zeroDose.toLocaleString("en-US")}
+                      </TableCell>
+                      <TableCell className="text-right text-foreground">
+                        {row.defaulters.toLocaleString("en-US")}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex justify-end">
+                          <Sparkline
+                            points={row.trend}
+                            tone={row.trendTone}
+                          />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
-          ))}
-        </CardContent>
-      </Card>
+
+            <button className="flex w-full items-center justify-center gap-1 text-sm font-medium text-primary hover:underline">
+              View All Regions <ChevronRight className="size-4" />
+            </button>
+          </CardContent>
+        </Card>
+
+        {/* Recent activity */}
+        <Card className="lg:col-span-2">
+          <CardContent className="space-y-4 p-5">
+            <div className="flex items-center justify-between">
+              <SectionTitle>Recent Activity</SectionTitle>
+              <button className="text-sm font-medium text-primary hover:underline">
+                View All
+              </button>
+            </div>
+
+            <div className="space-y-1">
+              {recentActivity.map((item) => {
+                const Icon = activityIcon[item.icon];
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-3 rounded-lg py-2.5"
+                  >
+                    <span
+                      className={cn(
+                        "flex size-9 shrink-0 items-center justify-center rounded-full",
+                        toneBg[item.tone],
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground">
+                        {item.title}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {item.detail}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {item.time}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <button className="flex w-full items-center justify-center gap-1 text-sm font-medium text-primary hover:underline">
+              View All Activities <ChevronRight className="size-4" />
+            </button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
