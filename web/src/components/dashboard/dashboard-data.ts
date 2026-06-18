@@ -1,5 +1,5 @@
-// Static dashboard figures mirroring the product design. Swap these for the
-// analytics hooks (use-analytics) once the endpoints are wired.
+// Static fallback data for the dashboard. These are swapped out by the live
+// analytics hooks (use-dashboard-data) when the backend API is available.
 
 export type Tone = "primary" | "success" | "warning" | "destructive";
 
@@ -90,7 +90,7 @@ export const regionRanking: RegionRow[] = [
   { rank: 4, region: "SNNPR", coverage: 81, zeroDose: 578, defaulters: 945, trend: [68, 71, 74, 77, 79, 81], trendTone: "success" },
   { rank: 5, region: "Afar", coverage: 74, zeroDose: 289, defaulters: 512, trend: [70, 71, 73, 72, 74, 74], trendTone: "warning" },
   { rank: 6, region: "Somali", coverage: 48, zeroDose: 365, defaulters: 716, trend: [60, 56, 53, 51, 49, 48], trendTone: "destructive" },
-  { rank: 7, region: "Benishangul Gumuz", coverage: 77, zeroDose: 186, defaulters: 345, trend: [68, 70, 72, 74, 76, 77], trendTone: "success" },
+  { rank: 7, region: "Benishangul-Gumuz", coverage: 77, zeroDose: 186, defaulters: 345, trend: [68, 70, 72, 74, 76, 77], trendTone: "success" },
   { rank: 8, region: "Gambela", coverage: 71, zeroDose: 148, defaulters: 255, trend: [66, 67, 68, 70, 70, 71], trendTone: "warning" },
   { rank: 9, region: "Harari", coverage: 90, zeroDose: 66, defaulters: 98, trend: [80, 83, 85, 87, 89, 90], trendTone: "success" },
 ];

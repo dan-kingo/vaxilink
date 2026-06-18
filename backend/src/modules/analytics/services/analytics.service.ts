@@ -1,12 +1,14 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type {
-  OverviewStats,
+  ActivityItem,
   CoverageStats,
-  ZeroDoseChild,
-  ZeroDoseParams,
+  CoverageTrendItem,
   DefaulterChild,
   DefaulterParams,
+  OverviewStats,
+  ZeroDoseChild,
+  ZeroDoseParams,
 } from "../types/analytics.types.js";
 
 const supabase = getSupabaseClient();
@@ -579,6 +581,188 @@ export async function getAreaTree(): Promise<Record<string, unknown>[]> {
     });
   }
 
+  setCache(cacheKey, result);
+  return result;
+}
+
+// --- Helpers ---
+
+function getTimeAgo(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHr = Math.floor(diffMin / 60);
+  const diffDays = Math.floor(diffHr / 24);
+
+  if (diffSec < 60) return "Just now";
+  if (diffMin < 60) return `${diffMin} min${diffMin === 1 ? "" : "s"} ago`;
+  if (diffHr < 24) return `${diffHr} hour${diffHr === 1 ? "" : "s"} ago`;
+  if (diffDays < 30) return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// --- Coverage trend ---
+
+export async function getCoverageTrend(
+  period: string = "monthly",
+): Promise<CoverageTrendItem[]> {
+  const cacheKey = buildCacheKey("coverage_trend", { period });
+  const cached = getCached<CoverageTrendItem[]>(cacheKey);
+  if (cached) return cached;
+
+  const { count: totalChildren } = await supabase
+    .from("children")
+    .select("*", { count: "exact", head: true })
+    .eq("is_active", true);
+
+  const total = totalChildren ?? 1;
+
+  const { data: records, error } = await supabase
+    .from("child_vaccine_records")
+    .select("child_id, administered_on")
+    .not("administered_on", "is", null)
+    .order("administered_on", { ascending: true });
+
+  if (error) throw new ApiError(error.message, 500);
+  if (!records || records.length === 0) return [];
+
+  const monthlyMap = new Map<string, Set<string>>();
+
+  for (const record of records) {
+    const d = new Date(record.administered_on);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    if (!monthlyMap.has(key)) monthlyMap.set(key, new Set());
+    monthlyMap.get(key)!.add(record.child_id);
+  }
+
+  const sortedMonths = [...monthlyMap.keys()].sort();
+  const cumulativeVaccinated = new Set<string>();
+  const result: CoverageTrendItem[] = [];
+
+  for (const month of sortedMonths) {
+    for (const childId of monthlyMap.get(month)!) {
+      cumulativeVaccinated.add(childId);
+    }
+    const coverage = Math.round((cumulativeVaccinated.size / total) * 100);
+    const parts = month.split("-");
+    const year = parseInt(parts[0] ?? "0", 10);
+    const monthNum = parseInt(parts[1] ?? "1", 10);
+    const d = new Date(year, monthNum - 1);
+    const label = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    result.push({ month: label, coverage });
+  }
+
+  setCache(cacheKey, result);
+  return result;
+}
+
+// --- Recent activity ---
+
+export async function getRecentActivity(limit: number = 10): Promise<ActivityItem[]> {
+  const cacheKey = buildCacheKey("recent_activity", { limit });
+  const cached = getCached<ActivityItem[]>(cacheKey);
+  if (cached) return cached;
+
+  const activities: (ActivityItem & { created_at: string })[] = [];
+
+  // New child registrations
+  const { data: recentChildren } = await supabase
+    .from("children")
+    .select("id, first_name, last_name, created_at, kebele_id, woreda_id, zone_id, region_id")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (recentChildren) {
+    for (const child of recentChildren) {
+      activities.push({
+        id: `child-${child.id}`,
+        title: `New child registered: ${child.first_name}${child.last_name ? ` ${child.last_name}` : ""}`,
+        detail: child.kebele_id ?? child.woreda_id ?? child.zone_id ?? child.region_id ?? "",
+        time: getTimeAgo(new Date(child.created_at)),
+        tone: "primary",
+        icon: "child",
+        created_at: child.created_at,
+      });
+    }
+  }
+
+  // Completed home visits (HEW activity)
+  const { data: recentVisits } = await supabase
+    .from("home_visits")
+    .select("id, hew_profile_id, child_id, visit_purpose, created_at")
+    .eq("status", "completed")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (recentVisits) {
+    const hewProfileIds = recentVisits
+      .map((v) => v.hew_profile_id)
+      .filter(Boolean) as string[];
+
+    const hewMap = new Map<string, string>();
+    if (hewProfileIds.length > 0) {
+      const { data: hews } = await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", hewProfileIds);
+
+      if (hews) {
+        for (const h of hews) hewMap.set(h.id, h.full_name);
+      }
+    }
+
+    for (const visit of recentVisits) {
+      const hewName = visit.hew_profile_id ? hewMap.get(visit.hew_profile_id) : null;
+      activities.push({
+        id: `visit-${visit.id}`,
+        title: `HEW activity completed`,
+        detail: hewName
+          ? `${hewName} completed a home visit`
+          : "A home visit was completed",
+        time: getTimeAgo(new Date(visit.created_at)),
+        tone: "success",
+        icon: "hew",
+        created_at: visit.created_at,
+      });
+    }
+  }
+
+  // Recent notifications (coverage updates, alerts)
+  const { data: recentNotifications } = await supabase
+    .from("notifications")
+    .select("id, title, body, created_at")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (recentNotifications) {
+    for (const notif of recentNotifications) {
+      const tone = notif.title.toLowerCase().includes("alert") ? "destructive"
+        : notif.title.toLowerCase().includes("coverage") ? "warning"
+        : "primary";
+
+      const icon = notif.title.toLowerCase().includes("alert") ? "alert"
+        : notif.title.toLowerCase().includes("coverage") ? "coverage"
+        : "child";
+
+      activities.push({
+        id: `notif-${notif.id}`,
+        title: notif.title,
+        detail: notif.body ?? "",
+        time: getTimeAgo(new Date(notif.created_at)),
+        tone,
+        icon: icon as ActivityItem["icon"],
+        created_at: notif.created_at,
+      });
+    }
+  }
+
+  // Sort by created_at descending, take limit, strip created_at
+  activities.sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
+
+  const result = activities.slice(0, limit).map(({ created_at: _, ...rest }) => rest);
   setCache(cacheKey, result);
   return result;
 }

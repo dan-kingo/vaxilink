@@ -10,6 +10,8 @@ export const queryKeys = {
     defaulters: (params?: unknown) => ["analytics", "defaulters", params] as const,
     areaTree: ["analytics", "area-tree"] as const,
     heatmap: (params?: unknown) => ["analytics", "heatmap", params] as const,
+    coverageTrend: (params?: unknown) => ["analytics", "coverage-trend", params] as const,
+    recentActivity: (params?: unknown) => ["analytics", "recent-activity", params] as const,
   },
 
   locations: {

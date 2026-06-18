@@ -48,3 +48,14 @@ export const sseQuerySchema = z.object({
     .optional()
     .transform((val) => (val ? val.split(",") : ["*"])),
 });
+
+export const coverageTrendQuerySchema = z.object({
+  period: z.enum(["monthly", "quarterly", "yearly"]).default("monthly"),
+});
+
+export const activityQuerySchema = z.object({
+  limit: z
+    .string()
+    .optional()
+    .transform((val) => (val ? parseInt(val, 10) : 10)),
+});

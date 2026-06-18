@@ -4,13 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getAreaTree,
   getCoverage,
+  getCoverageTrend,
   getDefaulters,
   getHeatmap,
   getOverview,
+  getRecentActivity,
   getZeroDose,
 } from "@/services/analytics.service";
 import type {
+  ActivityParams,
   CoverageParams,
+  CoverageTrendParams,
   DefaulterParams,
   HeatmapParams,
   ZeroDoseParams,
@@ -56,5 +60,19 @@ export function useHeatmap(params: HeatmapParams = {}) {
   return useQuery({
     queryKey: queryKeys.analytics.heatmap(params),
     queryFn: () => getHeatmap(params),
+  });
+}
+
+export function useCoverageTrend(params: CoverageTrendParams = {}) {
+  return useQuery({
+    queryKey: queryKeys.analytics.coverageTrend(params),
+    queryFn: () => getCoverageTrend(params),
+  });
+}
+
+export function useRecentActivity(params: ActivityParams = {}) {
+  return useQuery({
+    queryKey: queryKeys.analytics.recentActivity(params),
+    queryFn: () => getRecentActivity(params),
   });
 }

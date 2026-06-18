@@ -601,3 +601,16 @@ export type HeatmapParams = {
   zone_id?: string;
   woreda_id?: string;
 };
+
+export type CoverageTrendPoint = {
+  month: string;
+  coverage: number;
+};
+
+export type CoverageTrendParams = {
+  period?: "monthly" | "quarterly" | "yearly";
+};
+
+export type ActivityParams = {
+  limit?: number;
+};

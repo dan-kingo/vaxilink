@@ -2,13 +2,16 @@
 
 import { useMemo } from "react";
 
-import { useCoverage, useOverview } from "@/hooks/use-analytics";
+import { useCoverage, useCoverageTrend, useOverview, useRecentActivity } from "@/hooks/use-analytics";
 import type { CoverageStats } from "@/types/models";
 import {
   NATIONAL_AVERAGE,
   coverageTone,
+  coverageTrend as fallbackCoverageTrend,
+  recentActivity as fallbackRecentActivity,
   regionCoverage as fallbackRegionCoverage,
   regionRanking as fallbackRanking,
+  type ActivityItem,
   type RegionRow,
 } from "./dashboard-data";
 
@@ -24,8 +27,10 @@ function formatNumber(n: number): string {
 export function useDashboardData() {
   const overview = useOverview();
   const coverage = useCoverage({ level: "region" });
+  const coverageTrend = useCoverageTrend({ period: "monthly" });
+  const recentActivity = useRecentActivity({ limit: 5 });
 
-  const isLoading = overview.isLoading || coverage.isLoading;
+  const isLoading = overview.isLoading || coverage.isLoading || coverageTrend.isLoading || recentActivity.isLoading;
 
   // --- Stat cards ---
   const stats = useMemo(() => {
@@ -97,6 +102,19 @@ export function useDashboardData() {
     );
   }, [coverage.data]);
 
+  // --- Coverage trend ---
+  const trend = useMemo(() => {
+    if (coverageTrend.data && coverageTrend.data.length > 0) return coverageTrend.data;
+    return fallbackCoverageTrend;
+  }, [coverageTrend.data]);
+
+  // --- Recent activity ---
+  const activity = useMemo<ActivityItem[]>(() => {
+    if (recentActivity.data && recentActivity.data.length > 0)
+      return recentActivity.data as ActivityItem[];
+    return fallbackRecentActivity;
+  }, [recentActivity.data]);
+
   return {
     isLoading,
     isError: overview.isError && coverage.isError,
@@ -104,5 +122,7 @@ export function useDashboardData() {
     regionCoverage,
     ranking,
     nationalAverage,
+    coverageTrend: trend,
+    recentActivity: activity,
   };
 }

@@ -16,8 +16,6 @@ import {
   COVERAGE_LEGEND,
   PERIOD_OPTIONS,
   TONE_COLOR,
-  coverageTrend,
-  recentActivity,
   type ActivityItem,
   type Tone,
 } from "@/components/dashboard/dashboard-data";
@@ -73,7 +71,7 @@ export default function DashboardPage() {
     "Overview of vaccination coverage and child health indicators",
   );
 
-  const { stats, regionCoverage, ranking, nationalAverage } = useDashboardData();
+  const { stats, regionCoverage, ranking, nationalAverage, coverageTrend, recentActivity } = useDashboardData();
 
   return (
     <div className="space-y-6">

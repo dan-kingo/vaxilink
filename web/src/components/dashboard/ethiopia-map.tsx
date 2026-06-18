@@ -19,6 +19,8 @@ type HoverState = {
   y: number;
 };
 
+type FetchState = "loading" | "success" | "error";
+
 /**
  * Ethiopia regional choropleth. Reads `public/ethiopia-regions.geojson` and
  * fills each region by its coverage percentage. `coverage` is keyed by region
@@ -32,18 +34,25 @@ export function EthiopiaMap({
   className?: string;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [fetchState, setFetchState] = useState<FetchState>("loading");
   const [hover, setHover] = useState<HoverState | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
     fetch("/ethiopia-regions.geojson")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data: FeatureCollection) => {
-        if (active) setGeo(data);
+        if (active) {
+          setGeo(data);
+          setFetchState("success");
+        }
       })
       .catch(() => {
-        /* map quietly disappears if the asset is missing */
+        if (active) setFetchState("error");
       });
     return () => {
       active = false;
@@ -84,9 +93,11 @@ export function EthiopiaMap({
 
   return (
     <div ref={wrapRef} className={cn("relative w-full", className)}>
-      {shapes.length === 0 ? (
+      {fetchState === "loading" || shapes.length === 0 ? (
         <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-          Loading map…
+          {fetchState === "error"
+            ? "Map unavailable."
+            : "Loading map…"}
         </div>
       ) : (
         <svg

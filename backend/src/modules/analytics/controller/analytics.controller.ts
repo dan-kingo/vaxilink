@@ -1,18 +1,22 @@
 import type { Request, Response, NextFunction } from "express";
 import { sendSuccess } from "../../../utils/response.js";
 import {
-  getOverview,
-  getCoverage,
-  getZeroDoseChildren,
-  getDefaulters,
   getAreaTree,
+  getCoverage,
+  getCoverageTrend,
+  getDefaulters,
+  getOverview,
+  getRecentActivity,
+  getZeroDoseChildren,
 } from "../services/analytics.service.js";
 import { getZeroDoseHeatmap } from "../services/heatmap.service.js";
 import {
+  activityQuerySchema,
   coverageQuerySchema,
-  zeroDoseQuerySchema,
+  coverageTrendQuerySchema,
   defaulterQuerySchema,
   heatmapQuerySchema,
+  zeroDoseQuerySchema,
 } from "../schema/analytics.schema.js";
 
 export async function overviewController(
@@ -91,6 +95,34 @@ export async function heatmapController(
   try {
     const { region_id, zone_id, woreda_id } = heatmapQuerySchema.parse(req.query);
     const data = await getZeroDoseHeatmap(region_id, zone_id, woreda_id);
+    return sendSuccess(res, data);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function coverageTrendController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { period } = coverageTrendQuerySchema.parse(req.query);
+    const data = await getCoverageTrend(period);
+    return sendSuccess(res, data);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function recentActivityController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { limit } = activityQuerySchema.parse(req.query);
+    const data = await getRecentActivity(limit);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);

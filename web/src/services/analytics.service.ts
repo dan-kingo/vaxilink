@@ -1,8 +1,11 @@
 import { api } from "@/lib/axios";
 import type { ApiSuccess, PaginatedData } from "@/types/api";
 import type {
+  ActivityParams,
   CoverageParams,
   CoverageStats,
+  CoverageTrendParams,
+  CoverageTrendPoint,
   DefaulterChild,
   DefaulterParams,
   HeatmapParams,
@@ -47,5 +50,21 @@ export async function getAreaTree(): Promise<Record<string, unknown>[]> {
 
 export async function getHeatmap(params: HeatmapParams = {}): Promise<HeatmapPoint[]> {
   const res = await api.get<ApiSuccess<HeatmapPoint[]>>("/analytics/heatmap", { params });
+  return res.data.data;
+}
+
+export async function getCoverageTrend(
+  params: CoverageTrendParams = {},
+): Promise<CoverageTrendPoint[]> {
+  const res = await api.get<ApiSuccess<CoverageTrendPoint[]>>("/analytics/coverage-trend", {
+    params,
+  });
+  return res.data.data;
+}
+
+export async function getRecentActivity(
+  params: ActivityParams = {},
+): Promise<{ id: string; title: string; detail: string; time: string; tone: string; icon: string }[]> {
+  const res = await api.get<ApiSuccess<{ id: string; title: string; detail: string; time: string; tone: string; icon: string }[]>>("/analytics/recent-activity", { params });
   return res.data.data;
 }

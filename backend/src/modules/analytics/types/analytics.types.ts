@@ -70,3 +70,17 @@ export type DefaulterParams = {
   zone_id?: string | undefined;
   woreda_id?: string | undefined;
 };
+
+export type CoverageTrendItem = {
+  month: string;
+  coverage: number;
+};
+
+export type ActivityItem = {
+  id: string;
+  title: string;
+  detail: string;
+  time: string;
+  tone: "primary" | "success" | "warning" | "destructive";
+  icon: "child" | "hew" | "coverage" | "alert";
+};
