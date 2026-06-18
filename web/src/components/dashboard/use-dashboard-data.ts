@@ -50,10 +50,18 @@ export function useDashboardData(period?: string) {
           )
         : NATIONAL_AVERAGE;
 
+    // Derive zero-dose from per-region data so the card and ranking table
+    // are always consistent. Fall back to the overview endpoint when no
+    // coverage data is available.
+    const totalZeroDose =
+      regions.length > 0
+        ? regions.reduce((sum, r) => sum + r.zero_dose_children, 0)
+        : (o?.zero_dose_children ?? 3245);
+
     return {
       totalChildren: o ? formatNumber(o.total_children) : "125,482",
       coverage: `${nationalCoverage}%`,
-      zeroDose: o ? formatNumber(o.zero_dose_children) : "3,245",
+      zeroDose: formatNumber(totalZeroDose),
       defaulters: o ? formatNumber(o.pending_missed_reminders) : "5,420",
     };
   }, [overview.data, coverage.data]);
@@ -85,7 +93,7 @@ export function useDashboardData(period?: string) {
           rank: i + 1,
           region: r.area_name,
           coverage: pct,
-          zeroDose: Math.max(0, r.total_children - r.fully_vaccinated),
+          zeroDose: Math.max(0, r.zero_dose_children),
           defaulters: Math.max(0, unvaccinated),
           // No historical series from the API yet — render a flat-ish line that
           // ends at the current coverage so the column still reads as a trend.

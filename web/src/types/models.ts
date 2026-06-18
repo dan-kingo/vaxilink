@@ -540,6 +540,7 @@ export type CoverageStats = {
   vaccinated_children: number;
   coverage_percentage: number;
   fully_vaccinated: number;
+  zero_dose_children: number;
 };
 
 export type ZeroDoseChild = {

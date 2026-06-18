@@ -199,6 +199,7 @@ export async function getCoverage(
         vaccinated_children: 0,
         coverage_percentage: 0,
         fully_vaccinated: 0,
+        zero_dose_children: 0,
       });
       continue;
     }
@@ -218,6 +219,7 @@ export async function getCoverage(
         vaccinated_children: 0,
         coverage_percentage: 0,
         fully_vaccinated: 0,
+        zero_dose_children: 0,
       });
       continue;
     }
@@ -240,25 +242,8 @@ export async function getCoverage(
     }
 
     const vaccinatedChildren = vaccinatedSet.size;
+    const zeroDoseChildren = totalChildren - vaccinatedChildren;
     const coveragePercentage = Math.round((vaccinatedChildren / totalChildren) * 100 * 100) / 100;
-
-    let fullyVaxRecordsQuery = supabase
-      .from("child_vaccine_records")
-      .select("child_id")
-      .in("child_id", childIds);
-    if (startDate) fullyVaxRecordsQuery = fullyVaxRecordsQuery.gte("administered_on", startDate);
-    if (endDate) fullyVaxRecordsQuery = fullyVaxRecordsQuery.lte("administered_on", endDate);
-
-    const fullyVaxChildIds = (await fullyVaxRecordsQuery).data?.map(
-      (r: { child_id: string }) => r.child_id,
-    ) ?? [];
-
-    const { count: fullyVaccinated } = await supabase
-      .from("children")
-      .select("*", { count: "exact", head: true })
-      .eq(areaField, areaId)
-      .eq("is_active", true)
-      .not("id", "in", `(${fullyVaxChildIds.join(",")})`);
 
     results.push({
       area_id: areaId,
@@ -267,7 +252,8 @@ export async function getCoverage(
       total_children: totalChildren,
       vaccinated_children: vaccinatedChildren,
       coverage_percentage: coveragePercentage,
-      fully_vaccinated: totalChildren - (fullyVaccinated ?? 0),
+      fully_vaccinated: vaccinatedChildren,
+      zero_dose_children: zeroDoseChildren,
     });
   }
 
