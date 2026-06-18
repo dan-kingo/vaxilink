@@ -15,16 +15,17 @@ import type {
   ActivityParams,
   CoverageParams,
   CoverageTrendParams,
+  DateRangeParams,
   DefaulterParams,
   HeatmapParams,
   ZeroDoseParams,
 } from "@/types/models";
 import { queryKeys } from "./query-keys";
 
-export function useOverview() {
+export function useOverview(params: DateRangeParams = {}) {
   return useQuery({
     queryKey: queryKeys.analytics.overview,
-    queryFn: getOverview,
+    queryFn: () => getOverview(params),
   });
 }
 

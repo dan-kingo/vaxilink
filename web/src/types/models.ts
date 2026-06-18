@@ -581,22 +581,27 @@ export type HeatmapPoint = {
   total_children: number;
 };
 
-export type CoverageParams = { level?: AreaLevel; parent_id?: string };
+export type DateRangeParams = {
+  start_date?: string;
+  end_date?: string;
+};
 
-export type ZeroDoseParams = PaginationParams & {
+export type CoverageParams = DateRangeParams & { level?: AreaLevel; parent_id?: string };
+
+export type ZeroDoseParams = PaginationParams & DateRangeParams & {
   region_id?: string;
   zone_id?: string;
   woreda_id?: string;
   kebele_id?: string;
 };
 
-export type DefaulterParams = PaginationParams & {
+export type DefaulterParams = PaginationParams & DateRangeParams & {
   region_id?: string;
   zone_id?: string;
   woreda_id?: string;
 };
 
-export type HeatmapParams = {
+export type HeatmapParams = DateRangeParams & {
   region_id?: string;
   zone_id?: string;
   woreda_id?: string;
@@ -607,10 +612,10 @@ export type CoverageTrendPoint = {
   coverage: number;
 };
 
-export type CoverageTrendParams = {
+export type CoverageTrendParams = DateRangeParams & {
   period?: "monthly" | "quarterly" | "yearly";
 };
 
-export type ActivityParams = {
+export type ActivityParams = DateRangeParams & {
   limit?: number;
 };

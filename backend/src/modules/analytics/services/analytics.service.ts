@@ -45,39 +45,71 @@ function buildCacheKey(prefix: string, params?: Record<string, unknown>): string
 
 // --- Overview ---
 
-export async function getOverview(): Promise<OverviewStats> {
-  const cacheKey = buildCacheKey("overview");
+export async function getOverview(
+  startDate?: string,
+  endDate?: string,
+): Promise<OverviewStats> {
+  const cacheKey = buildCacheKey("overview", { start_date: startDate, end_date: endDate });
   const cached = getCached<OverviewStats>(cacheKey);
   if (cached) return cached;
 
-  const [childrenResult, recordsResult, remindersUpcoming, remindersMissed, hewsResult, caregiversResult] =
+  let childrenQuery = supabase.from("children").select("*", { count: "exact", head: true });
+  if (startDate) childrenQuery = childrenQuery.gte("created_at", startDate);
+  if (endDate) childrenQuery = childrenQuery.lte("created_at", endDate);
+
+  let recordsQuery = supabase.from("child_vaccine_records").select("*", { count: "exact", head: true });
+  if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
+  if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
+
+  let remindersUpcomingQuery = supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "upcoming");
+  if (startDate) remindersUpcomingQuery = remindersUpcomingQuery.gte("due_date", startDate);
+  if (endDate) remindersUpcomingQuery = remindersUpcomingQuery.lte("due_date", endDate);
+
+  let remindersMissedQuery = supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "missed");
+  if (startDate) remindersMissedQuery = remindersMissedQuery.gte("due_date", startDate);
+  if (endDate) remindersMissedQuery = remindersMissedQuery.lte("due_date", endDate);
+
+  const hewsResult = await supabase.from("hew_profiles").select("*", { count: "exact", head: true });
+  const caregiversResult = await supabase.from("caregiver_profiles").select("*", { count: "exact", head: true });
+
+  const [childrenResult, recordsResult, remindersUpcoming, remindersMissed] =
     await Promise.all([
-      supabase.from("children").select("*", { count: "exact", head: true }),
-      supabase.from("child_vaccine_records").select("*", { count: "exact", head: true }),
-      supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "upcoming"),
-      supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "missed"),
-      supabase.from("hew_profiles").select("*", { count: "exact", head: true }),
-      supabase.from("caregiver_profiles").select("*", { count: "exact", head: true }),
+      childrenQuery,
+      recordsQuery,
+      remindersUpcomingQuery,
+      remindersMissedQuery,
     ]);
 
-  const activeResult = await supabase
+  let activeQuery = supabase
     .from("children")
     .select("*", { count: "exact", head: true })
     .eq("is_active", true);
+  if (startDate) activeQuery = activeQuery.gte("created_at", startDate);
+  if (endDate) activeQuery = activeQuery.lte("created_at", endDate);
 
-  const zeroDoseResult = await supabase
+  const activeResult = await activeQuery;
+
+  const zeroDoseQuery = supabase.from("child_vaccine_records").select("child_id");
+  const { data: allRecords } = await zeroDoseQuery;
+  const excludeIds = allRecords?.map((r: { child_id: string }) => r.child_id) ?? [];
+
+  let zeroDoseChildrenQuery = supabase
     .from("children")
     .select("id", { count: "exact", head: true })
-    .eq("is_active", true)
-    .not("id", "in", (
-      await supabase.from("child_vaccine_records").select("child_id")
-    ).data?.map((r: { child_id: string }) => r.child_id) ?? []);
+    .eq("is_active", true);
+  if (excludeIds.length > 0) {
+    zeroDoseChildrenQuery = zeroDoseChildrenQuery.not("id", "in", `(${excludeIds.join(",")})`);
+  }
+  if (startDate) zeroDoseChildrenQuery = zeroDoseChildrenQuery.gte("created_at", startDate);
+  if (endDate) zeroDoseChildrenQuery = zeroDoseChildrenQuery.lte("created_at", endDate);
+
+  const { count: zeroDoseCount } = await zeroDoseChildrenQuery;
 
   const stats: OverviewStats = {
     total_children: childrenResult.count ?? 0,
     active_children: activeResult.count ?? 0,
     total_vaccine_records: recordsResult.count ?? 0,
-    zero_dose_children: zeroDoseResult.count ?? 0,
+    zero_dose_children: zeroDoseCount ?? 0,
     pending_upcoming_reminders: remindersUpcoming.count ?? 0,
     pending_missed_reminders: remindersMissed.count ?? 0,
     total_hews: hewsResult.count ?? 0,
@@ -93,8 +125,10 @@ export async function getOverview(): Promise<OverviewStats> {
 export async function getCoverage(
   level: string,
   parentId?: string | undefined,
+  startDate?: string,
+  endDate?: string,
 ): Promise<CoverageStats[]> {
-  const cacheKey = buildCacheKey("coverage", { level, parent_id: parentId });
+  const cacheKey = buildCacheKey("coverage", { level, parent_id: parentId, start_date: startDate, end_date: endDate });
   const cached = getCached<CoverageStats[]>(cacheKey);
   if (cached) return cached;
 
@@ -190,10 +224,13 @@ export async function getCoverage(
 
     const childIds = children.map((c: { id: string }) => c.id);
 
-    const { data: records } = await supabase
+    let recordsQuery = supabase
       .from("child_vaccine_records")
       .select("child_id")
       .in("child_id", childIds);
+    if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
+    if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
+    const { data: records } = await recordsQuery;
 
     const vaccinatedSet = new Set<string>();
     if (records) {
@@ -205,17 +242,23 @@ export async function getCoverage(
     const vaccinatedChildren = vaccinatedSet.size;
     const coveragePercentage = Math.round((vaccinatedChildren / totalChildren) * 100 * 100) / 100;
 
+    let fullyVaxRecordsQuery = supabase
+      .from("child_vaccine_records")
+      .select("child_id")
+      .in("child_id", childIds);
+    if (startDate) fullyVaxRecordsQuery = fullyVaxRecordsQuery.gte("administered_on", startDate);
+    if (endDate) fullyVaxRecordsQuery = fullyVaxRecordsQuery.lte("administered_on", endDate);
+
+    const fullyVaxChildIds = (await fullyVaxRecordsQuery).data?.map(
+      (r: { child_id: string }) => r.child_id,
+    ) ?? [];
+
     const { count: fullyVaccinated } = await supabase
       .from("children")
       .select("*", { count: "exact", head: true })
       .eq(areaField, areaId)
       .eq("is_active", true)
-      .not("id", "in", (
-        await supabase
-          .from("child_vaccine_records")
-          .select("child_id")
-          .in("child_id", childIds)
-      ).data?.map((r: { child_id: string }) => r.child_id) ?? []);
+      .not("id", "in", `(${fullyVaxChildIds.join(",")})`);
 
     results.push({
       area_id: areaId,
@@ -606,8 +649,10 @@ function getTimeAgo(date: Date): string {
 
 export async function getCoverageTrend(
   period: string = "monthly",
+  startDate?: string,
+  endDate?: string,
 ): Promise<CoverageTrendItem[]> {
-  const cacheKey = buildCacheKey("coverage_trend", { period });
+  const cacheKey = buildCacheKey("coverage_trend", { period, start_date: startDate, end_date: endDate });
   const cached = getCached<CoverageTrendItem[]>(cacheKey);
   if (cached) return cached;
 
@@ -618,11 +663,15 @@ export async function getCoverageTrend(
 
   const total = totalChildren ?? 1;
 
-  const { data: records, error } = await supabase
+  let trendRecordsQuery = supabase
     .from("child_vaccine_records")
     .select("child_id, administered_on")
     .not("administered_on", "is", null)
     .order("administered_on", { ascending: true });
+  if (startDate) trendRecordsQuery = trendRecordsQuery.gte("administered_on", startDate);
+  if (endDate) trendRecordsQuery = trendRecordsQuery.lte("administered_on", endDate);
+
+  const { data: records, error } = await trendRecordsQuery;
 
   if (error) throw new ApiError(error.message, 500);
   if (!records || records.length === 0) return [];
@@ -659,19 +708,26 @@ export async function getCoverageTrend(
 
 // --- Recent activity ---
 
-export async function getRecentActivity(limit: number = 10): Promise<ActivityItem[]> {
-  const cacheKey = buildCacheKey("recent_activity", { limit });
+export async function getRecentActivity(
+  limit: number = 10,
+  startDate?: string,
+  endDate?: string,
+): Promise<ActivityItem[]> {
+  const cacheKey = buildCacheKey("recent_activity", { limit, start_date: startDate, end_date: endDate });
   const cached = getCached<ActivityItem[]>(cacheKey);
   if (cached) return cached;
 
   const activities: (ActivityItem & { created_at: string })[] = [];
 
   // New child registrations
-  const { data: recentChildren } = await supabase
+  let childrenQuery = supabase
     .from("children")
     .select("id, first_name, last_name, created_at, kebele_id, woreda_id, zone_id, region_id")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (startDate) childrenQuery = childrenQuery.gte("created_at", startDate);
+  if (endDate) childrenQuery = childrenQuery.lte("created_at", endDate);
+  const { data: recentChildren } = await childrenQuery;
 
   if (recentChildren) {
     for (const child of recentChildren) {
@@ -688,12 +744,15 @@ export async function getRecentActivity(limit: number = 10): Promise<ActivityIte
   }
 
   // Completed home visits (HEW activity)
-  const { data: recentVisits } = await supabase
+  let visitsQuery = supabase
     .from("home_visits")
     .select("id, hew_profile_id, child_id, visit_purpose, created_at")
     .eq("status", "completed")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (startDate) visitsQuery = visitsQuery.gte("created_at", startDate);
+  if (endDate) visitsQuery = visitsQuery.lte("created_at", endDate);
+  const { data: recentVisits } = await visitsQuery;
 
   if (recentVisits) {
     const hewProfileIds = recentVisits
@@ -729,11 +788,14 @@ export async function getRecentActivity(limit: number = 10): Promise<ActivityIte
   }
 
   // Recent notifications (coverage updates, alerts)
-  const { data: recentNotifications } = await supabase
+  let notificationsQuery = supabase
     .from("notifications")
     .select("id, title, body, created_at")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (startDate) notificationsQuery = notificationsQuery.gte("created_at", startDate);
+  if (endDate) notificationsQuery = notificationsQuery.lte("created_at", endDate);
+  const { data: recentNotifications } = await notificationsQuery;
 
   if (recentNotifications) {
     for (const notif of recentNotifications) {

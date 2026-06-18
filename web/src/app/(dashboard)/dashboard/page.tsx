@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   AlertTriangle,
   Baby,
@@ -14,8 +16,8 @@ import {
 import { CoverageTrendChart } from "@/components/dashboard/coverage-trend-chart";
 import {
   COVERAGE_LEGEND,
-  PERIOD_OPTIONS,
   TONE_COLOR,
+  getPeriodOptions,
   type ActivityItem,
   type Tone,
 } from "@/components/dashboard/dashboard-data";
@@ -71,18 +73,20 @@ export default function DashboardPage() {
     "Overview of vaccination coverage and child health indicators",
   );
 
-  const { stats, regionCoverage, ranking, nationalAverage, coverageTrend, recentActivity } = useDashboardData();
+  const periodOptions = getPeriodOptions();
+  const [period, setPeriod] = useState(periodOptions[0]);
+  const { stats, regionCoverage, ranking, nationalAverage, coverageTrend, recentActivity } = useDashboardData(period);
 
   return (
     <div className="space-y-6">
       {/* Period selector row */}
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Select defaultValue={PERIOD_OPTIONS[0]}>
+        <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-full bg-card sm:w-56">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {PERIOD_OPTIONS.map((p) => (
+            {periodOptions.map((p) => (
               <SelectItem key={p} value={p}>
                 {p}
               </SelectItem>

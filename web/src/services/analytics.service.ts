@@ -6,6 +6,7 @@ import type {
   CoverageStats,
   CoverageTrendParams,
   CoverageTrendPoint,
+  DateRangeParams,
   DefaulterChild,
   DefaulterParams,
   HeatmapParams,
@@ -15,8 +16,8 @@ import type {
   ZeroDoseParams,
 } from "@/types/models";
 
-export async function getOverview(): Promise<OverviewStats> {
-  const res = await api.get<ApiSuccess<OverviewStats>>("/analytics/overview");
+export async function getOverview(params: DateRangeParams = {}): Promise<OverviewStats> {
+  const res = await api.get<ApiSuccess<OverviewStats>>("/analytics/overview", { params });
   return res.data.data;
 }
 

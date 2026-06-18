@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
-  Download,
   LogOut,
   Menu,
   PanelLeft,
@@ -94,11 +93,6 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
       {/* Actions */}
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-          <Download className="size-4" />
-          Export Report
-        </Button>
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted">

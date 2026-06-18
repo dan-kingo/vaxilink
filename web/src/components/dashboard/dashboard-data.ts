@@ -1,15 +1,83 @@
 // Static fallback data for the dashboard. These are swapped out by the live
 // analytics hooks (use-dashboard-data) when the backend API is available.
 
+/** Parse a period label like "May 1 – May 31, 2025" into ISO date strings. */
+export function parsePeriodRange(period: string): { start_date: string; end_date: string } | null {
+  // Handle "Q1 2025 (Jan – Mar)" style
+  const quarterMatch = period.match(/^Q([1-4])\s+(\d{4})/);
+  if (quarterMatch) {
+    const year = parseInt(quarterMatch[2], 10);
+    const q = parseInt(quarterMatch[1], 10);
+    const startMonth = (q - 1) * 3;
+    const endMonth = startMonth + 2;
+    const start = new Date(year, startMonth, 1);
+    const end = new Date(year, endMonth + 1, 0, 23, 59, 59);
+    return { start_date: start.toISOString(), end_date: end.toISOString() };
+  }
+
+  // Handle "Year 2025" style
+  const yearMatch = period.match(/^Year\s+(\d{4})$/);
+  if (yearMatch) {
+    const year = parseInt(yearMatch[1], 10);
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31, 23, 59, 59);
+    return { start_date: start.toISOString(), end_date: end.toISOString() };
+  }
+
+  // Handle "May 1 – May 31, 2025" style
+  const rangeMatch = period.match(
+    /^(\w+)\s+(\d+)\s*–\s*(\w+)\s+(\d+),\s*(\d{4})$/,
+  );
+  if (rangeMatch) {
+    const [, startMonth,, _endMonthLabel, endDay, yearStr] = rangeMatch;
+    const year = parseInt(yearStr, 10);
+    const start = new Date(`${startMonth} 1, ${year}`);
+    const end = new Date(`${startMonth} ${endDay}, ${year}`);
+    end.setHours(23, 59, 59);
+    if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+      return { start_date: start.toISOString(), end_date: end.toISOString() };
+    }
+  }
+
+  return null;
+}
+
 export type Tone = "primary" | "success" | "warning" | "destructive";
 
-export const PERIOD_OPTIONS = [
-  "May 1 – May 31, 2025",
-  "Apr 1 – Apr 30, 2025",
-  "Mar 1 – Mar 31, 2025",
-  "Q1 2025 (Jan – Mar)",
-  "Year 2025",
-];
+/** Generate period options dynamically based on the current date. */
+export function getPeriodOptions(): string[] {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0-indexed
+
+  const monthName = (month: number) =>
+    new Date(y, month).toLocaleString("en-US", { month: "short" });
+
+  const curMonth = monthName(m);
+  const prevMonth = monthName(m - 1);
+  const prevPrevMonth = monthName(m - 2);
+  const daysInMonth = (month: number) => new Date(y, month + 1, 0).getDate();
+
+  const curDays = daysInMonth(m);
+  const prevDays = daysInMonth(m - 1);
+  const prevPrevDays = daysInMonth(m - 2);
+
+  const curQ = Math.floor(m / 3) + 1;
+  const curQStartMonth = (curQ - 1) * 3;
+  const curQStartLabel = monthName(curQStartMonth);
+  const curQEndLabel = monthName(curQStartMonth + 2);
+
+  return [
+    `${curMonth} 1 – ${curMonth} ${curDays}, ${y}`,
+    `${prevMonth} 1 – ${prevMonth} ${prevDays}, ${y}`,
+    `${prevPrevMonth} 1 – ${prevPrevMonth} ${prevPrevDays}, ${y}`,
+    `Q${curQ} ${y} (${curQStartLabel} – ${curQEndLabel})`,
+    `Year ${y}`,
+  ];
+}
+
+/** Static alias for backwards compatibility (deprecated). */
+export const PERIOD_OPTIONS = getPeriodOptions();
 
 export const coverageTrend = [
   { month: "Dec 2024", coverage: 72 },

@@ -16,16 +16,18 @@ import {
   coverageTrendQuerySchema,
   defaulterQuerySchema,
   heatmapQuerySchema,
+  overviewQuerySchema,
   zeroDoseQuerySchema,
 } from "../schema/analytics.schema.js";
 
 export async function overviewController(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
   try {
-    const stats = await getOverview();
+    const { start_date, end_date } = overviewQuerySchema.parse(req.query);
+    const stats = await getOverview(start_date, end_date);
     return sendSuccess(res, stats);
   } catch (err) {
     return next(err);
@@ -38,8 +40,8 @@ export async function coverageController(
   next: NextFunction,
 ) {
   try {
-    const { level, parent_id } = coverageQuerySchema.parse(req.query);
-    const coverage = await getCoverage(level, parent_id);
+    const { level, parent_id, start_date, end_date } = coverageQuerySchema.parse(req.query);
+    const coverage = await getCoverage(level, parent_id, start_date, end_date);
     return sendSuccess(res, coverage);
   } catch (err) {
     return next(err);
@@ -107,8 +109,8 @@ export async function coverageTrendController(
   next: NextFunction,
 ) {
   try {
-    const { period } = coverageTrendQuerySchema.parse(req.query);
-    const data = await getCoverageTrend(period);
+    const { period, start_date, end_date } = coverageTrendQuerySchema.parse(req.query);
+    const data = await getCoverageTrend(period, start_date, end_date);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);
@@ -121,8 +123,8 @@ export async function recentActivityController(
   next: NextFunction,
 ) {
   try {
-    const { limit } = activityQuerySchema.parse(req.query);
-    const data = await getRecentActivity(limit);
+    const { limit, start_date, end_date } = activityQuerySchema.parse(req.query);
+    const data = await getRecentActivity(limit, start_date, end_date);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);

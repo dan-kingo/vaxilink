@@ -8,6 +8,7 @@ import {
   NATIONAL_AVERAGE,
   coverageTone,
   coverageTrend as fallbackCoverageTrend,
+  parsePeriodRange,
   recentActivity as fallbackRecentActivity,
   regionCoverage as fallbackRegionCoverage,
   regionRanking as fallbackRanking,
@@ -23,12 +24,17 @@ function formatNumber(n: number): string {
  * Pulls the live analytics endpoints and reshapes them into the structures the
  * dashboard renders. Falls back to the static design data whenever an endpoint
  * is still loading or returns nothing, so the page never renders empty.
+ *
+ * @param period  A period label from PERIOD_OPTIONS, or undefined to use all data.
  */
-export function useDashboardData() {
-  const overview = useOverview();
-  const coverage = useCoverage({ level: "region" });
-  const coverageTrend = useCoverageTrend({ period: "monthly" });
-  const recentActivity = useRecentActivity({ limit: 5 });
+export function useDashboardData(period?: string) {
+  const dateRange = useMemo(() => (period ? parsePeriodRange(period) ?? undefined : undefined), [period]);
+  const dateParams = dateRange ? { start_date: dateRange.start_date, end_date: dateRange.end_date } : undefined;
+
+  const overview = useOverview(dateParams);
+  const coverage = useCoverage({ level: "region", ...dateParams });
+  const coverageTrend = useCoverageTrend({ period: "monthly", ...dateParams });
+  const recentActivity = useRecentActivity({ limit: 5, ...dateParams });
 
   const isLoading = overview.isLoading || coverage.isLoading || coverageTrend.isLoading || recentActivity.isLoading;
 
@@ -56,9 +62,12 @@ export function useDashboardData() {
   const regionCoverage = useMemo<Record<string, number>>(() => {
     const regions = coverage.data;
     if (!regions || regions.length === 0) return fallbackRegionCoverage;
-    return Object.fromEntries(
-      regions.map((r) => [r.area_name, Math.round(r.coverage_percentage)]),
-    );
+
+    const entries = regions.map((r) => [r.area_name, Math.round(r.coverage_percentage)] as const);
+    const allZero = entries.every(([, v]) => v === 0);
+    if (allZero) return fallbackRegionCoverage;
+
+    return Object.fromEntries(entries);
   }, [coverage.data]);
 
   // --- Regional performance ranking table ---
