@@ -385,6 +385,59 @@ export type ListFeedbackParams = PaginationParams & {
   submitted_by?: string;
 };
 
+// --- Notifications (admin Notifications Center) ---
+
+export type NotificationCategory = "coverage" | "zero_dose" | "feedback" | "system";
+export type NotificationPriority = "high" | "medium" | "low";
+
+export type Notification = {
+  id: string;
+  profile_id: string;
+  category: NotificationCategory;
+  priority: NotificationPriority;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+  is_read: boolean;
+  is_resolved: boolean;
+  read_at: string | null;
+  resolved_at: string | null;
+  created_at: string;
+};
+
+export type NotificationReadFilter = "all" | "read" | "unread";
+export type NotificationResolvedFilter = "all" | "resolved" | "unresolved";
+export type NotificationSort = "newest" | "oldest" | "priority";
+
+export type ListNotificationsParams = PaginationParams & {
+  category?: NotificationCategory;
+  priority?: NotificationPriority;
+  read?: NotificationReadFilter;
+  resolved?: NotificationResolvedFilter;
+  sort?: NotificationSort;
+  start_date?: string;
+  end_date?: string;
+};
+
+export type NotificationStats = {
+  total: number;
+  unread: number;
+  high_priority: number;
+  resolved: number;
+  categories: {
+    all: number;
+    coverage: number;
+    zero_dose: number;
+    feedback: number;
+    system: number;
+  };
+};
+
+export type NotificationStatsParams = {
+  start_date?: string;
+  end_date?: string;
+};
+
 // --- Reminders ---
 
 export type Reminder = {

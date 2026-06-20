@@ -31,6 +31,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "HEW Management", href: "/hews", icon: UserCog },
   { label: "Education Content", href: "/education", icon: BookOpen },
   { label: "Feedback", href: "/feedback", icon: MessageSquare, badge: 12 },
-  { label: "Notifications", href: "/notifications", icon: Bell, badge: 5 },
+  { label: "Notifications", href: "/notifications", icon: Bell },
   { label: "Settings", href: "/settings", icon: Settings },
 ];

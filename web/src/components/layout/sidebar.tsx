@@ -6,6 +6,7 @@ import { ChevronsLeft, PanelLeftOpen } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { useUnreadNotificationCount } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-config";
 
@@ -31,6 +32,7 @@ export function SidebarNav({
   className,
 }: SidebarNavProps) {
   const pathname = usePathname();
+  const { data: unreadCount } = useUnreadNotificationCount();
 
   return (
     <div
@@ -86,6 +88,9 @@ export function SidebarNav({
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
+          // The Notifications badge reflects the live unread count.
+          const badge =
+            item.href === "/notifications" ? unreadCount : item.badge;
 
           return (
             <Link
@@ -112,7 +117,7 @@ export function SidebarNav({
                   )}
                 />
                 {/* Collapsed: badge becomes a dot on the icon */}
-                {collapsed && item.badge ? (
+                {collapsed && badge ? (
                   <span className="absolute -top-1 -right-1 size-2 rounded-full bg-destructive ring-2 ring-sidebar" />
                 ) : null}
               </span>
@@ -120,9 +125,9 @@ export function SidebarNav({
               {!collapsed ? (
                 <>
                   <span className="flex-1 truncate">{item.label}</span>
-                  {item.badge ? (
+                  {badge ? (
                     <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-white">
-                      {item.badge}
+                      {badge}
                     </span>
                   ) : null}
                 </>

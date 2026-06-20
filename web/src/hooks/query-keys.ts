@@ -103,4 +103,11 @@ export const queryKeys = {
     list: (params?: unknown) => ["feedback", "list", params] as const,
     detail: (id: string) => ["feedback", "detail", id] as const,
   },
+
+  notifications: {
+    all: ["notifications"] as const,
+    list: (params?: unknown) => ["notifications", "list", params] as const,
+    stats: (params?: unknown) => ["notifications", "stats", params] as const,
+    unreadCount: ["notifications", "unread-count"] as const,
+  },
 };

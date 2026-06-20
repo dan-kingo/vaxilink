@@ -12,6 +12,7 @@ export * from "./use-vaccines";
 export * from "./use-schedules";
 export * from "./use-clinics";
 export * from "./use-reminders";
+export * from "./use-notifications";
 export * from "./use-follow-ups";
 export * from "./use-educational-content";
 export * from "./use-feedback";

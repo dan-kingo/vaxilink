@@ -9,7 +9,10 @@ export {
   sendInAppNotification,
   sendInAppBulk,
   getNotifications,
+  getNotificationStats,
   markNotificationRead,
   markAllNotificationsRead,
+  resolveNotification,
+  deleteNotification,
   getUnreadCount,
 } from "./in-app.service.js";
