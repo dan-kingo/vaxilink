@@ -120,9 +120,25 @@ export function coverageTone(pct: number): Tone {
   return "destructive";
 }
 
+// The DB (backend/supabase/seeds/01_regions.sql) and the map GeoJSON
+// (public/ethiopia-regions.geojson) spell several regions differently. Map each
+// normalised DB spelling onto the normalised GeoJSON spelling so coverage data
+// lines up with the right shape. Keys/values are already normalised (lowercase,
+// alphanumerics only).
+const REGION_ALIASES: Record<string, string> = {
+  oromiya: "oromia",
+  somale: "somali",
+  somalekillil: "somali",
+  snnp: "snnpr",
+  gambella: "gambela",
+  addisabeba: "addisababa",
+  dredewa: "diredawa",
+};
+
 /** Normalises a region name for matching API names against the GeoJSON. */
 export function normalizeRegion(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const base = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return REGION_ALIASES[base] ?? base;
 }
 
 // Coverage per region, keyed by the `name` in public/ethiopia-regions.geojson.
