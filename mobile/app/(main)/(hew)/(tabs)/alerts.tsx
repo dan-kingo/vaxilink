@@ -29,7 +29,7 @@ import {
 } from "@/api/notifications";
 import type { NotificationItem } from "@/api/notifications";
 
-const bellImage = require("../../../assets/svgs/notification screen bell.png");
+const bellImage = require("../../../../assets/svgs/notification screen bell.png");
 
 const NOTIF_ICONS: Record<string, React.ReactNode> = {
   reminder: <Syringe size={20} color="#2563eb" />,

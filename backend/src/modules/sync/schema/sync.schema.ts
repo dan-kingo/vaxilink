@@ -46,6 +46,21 @@ const followUpSyncPayloadSchema = z.object({
   updated_at: z.string().datetime().optional(),
 });
 
+const homeVisitSyncPayloadSchema = z.object({
+  id: z.string().uuid().optional(),
+  hew_profile_id: z.string().uuid().nullish(),
+  child_id: z.string().min(1).nullish(),
+  household_id: z.string().uuid().nullish(),
+  scheduled_for: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  visit_purpose: z.string().min(1).max(500),
+  status: z.enum(["planned", "completed", "missed", "cancelled"]).optional(),
+  notes: z.string().max(2000).nullish(),
+  latitude: z.number().min(-90).max(90).nullish(),
+  longitude: z.number().min(-180).max(180).nullish(),
+  completed_at: z.string().datetime().nullish(),
+  updated_at: z.string().datetime().optional(),
+});
+
 const syncChangeSchema = <T extends z.ZodTypeAny>(payloadSchema: T) =>
   z.object({
     local_id: z.string().min(1),
@@ -58,5 +73,6 @@ export const syncRequestSchema = z.object({
     children: z.array(syncChangeSchema(childSyncPayloadSchema)).optional(),
     vaccine_records: z.array(syncChangeSchema(vaccineRecordSyncPayloadSchema)).optional(),
     follow_ups: z.array(syncChangeSchema(followUpSyncPayloadSchema)).optional(),
+    home_visits: z.array(syncChangeSchema(homeVisitSyncPayloadSchema)).optional(),
   }),
 });

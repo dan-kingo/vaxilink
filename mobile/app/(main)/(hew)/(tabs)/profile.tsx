@@ -107,19 +107,19 @@ export default function HewProfileScreen() {
       id: "my-assignments",
       label: t("hew.myAssignments"),
       icon: <ClipboardList size={iconSize} color={iconColor} />,
-      onPress: () => router.push("my-assignments"),
+      onPress: () => router.push("/(main)/(hew)/my-assignments"),
     },
     {
       id: "my-kebeles",
       label: t("hew.myKebeles"),
       icon: <MapPin size={iconSize} color={iconColor} />,
-      onPress: () => router.push("my-kebeles"),
+      onPress: () => router.push("/(main)/(hew)/my-kebeles"),
     },
     {
       id: "activity-log",
       label: t("hew.activityLog"),
       icon: <Activity size={iconSize} color={iconColor} />,
-      onPress: () => router.push("activity-log"),
+      onPress: () => router.push("/(main)/(hew)/activity-log"),
     },
     {
       id: "change-password",

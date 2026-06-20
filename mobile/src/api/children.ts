@@ -1,10 +1,14 @@
 import { client } from "./client"
-import type { ApiSuccess } from "@/types/api"
+import type { ApiSuccess, PaginatedResponse } from "@/types/api"
 
 export type Child = {
   id: string
   caregiver_profile_id: string | null
   household_id: string | null
+  region_id?: string
+  zone_id?: string
+  woreda_id?: string
+  kebele_id?: string
   first_name: string
   last_name: string | null
   sex: "male" | "female" | "other"
@@ -31,6 +35,19 @@ export type ChildCreate = {
 
 export function getMyChildren() {
   return client.get<ApiSuccess<Child[]>>("/children/me")
+}
+
+/** Area-scoped paginated list — used by HEWs to browse children in their kebele(s). */
+export function listChildren(params: {
+  page?: number
+  limit?: number
+  caregiver_profile_id?: string
+  region_id?: string
+  zone_id?: string
+  woreda_id?: string
+  kebele_id?: string
+}) {
+  return client.get<PaginatedResponse<Child>>("/children", { params })
 }
 
 export function getChild(id: string) {

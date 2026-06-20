@@ -2,6 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import * as authApi from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
+import { useSyncStore } from "@/store/syncStore"
+import { useNetworkStore } from "@/store/networkStore"
+import { flushQueue } from "@/offline/syncEngine"
 import { persistSession, clearSession, persistCredentials, loadCredentials, loadSession, clearCredentials } from "@/services/sessionService"
 import { syncCaregiverOnboarding } from "@/services/onboardingService"
 import { useToast } from "@/components/ToastProvider"
@@ -169,7 +172,15 @@ export function useLogout() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
+      // Best-effort: push any queued offline changes before signing out so they
+      // aren't stranded. The queue persists regardless, but flushing while we
+      // still hold a valid session avoids leaving work for the next login.
+      const { queue } = useSyncStore.getState()
+      const hasPending = queue.some((i) => i.status === "pending" || i.status === "failed")
+      if (hasPending && useNetworkStore.getState().isConnected) {
+        await flushQueue()
+      }
       const { session } = useAuthStore.getState()
       return authApi.logout(session?.refreshToken)
     },

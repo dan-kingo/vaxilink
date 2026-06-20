@@ -1,26 +1,14 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { View } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { queryClient } from "@/lib/queryClient"
 import { useAuthStore } from "@/store/authStore"
 import { useBootstrap } from "@/hooks/useBootstrap"
 import { initI18n } from "@/locales"
 import { ToastProvider } from "@/components/ToastProvider"
 import { PermissionDialogProvider } from "@/components/PermissionDialogProvider"
 import { Splash } from "@/components/Splash"
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 2,
-      staleTime: 30 * 1000,
-      refetchOnWindowFocus: false,
-    },
-    mutations: {
-      retry: 1,
-    },
-  },
-})
 
 type AppProvidersProps = {
   children: ReactNode

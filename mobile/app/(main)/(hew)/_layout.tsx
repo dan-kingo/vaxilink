@@ -1,50 +1,19 @@
-import { Tabs } from "expo-router"
-import { CustomTabBar } from "@/components/navigation/CustomTabBar"
-import { LayoutDashboard, Baby, Activity, Bell, User } from "lucide-react-native"
+import { Stack } from "expo-router"
 
 export default function HewLayout() {
+  // Stack mirrors the caregiver structure: the (tabs) group holds the 5 tab
+  // screens; detail/form screens are pushed on top. Keeping these out of the
+  // Tabs navigator prevents them from rendering as stray tab bar items.
   return (
-    <Tabs
-      tabBar={(props) => <CustomTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color, size }) => <LayoutDashboard color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="children"
-        options={{
-          title: "Children",
-          tabBarIcon: ({ color, size }) => <Baby color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="visits"
-        options={{
-          title: "Visits",
-          tabBarIcon: ({ color, size }) => <Activity color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: "Alerts",
-          tabBarIcon: ({ color, size }) => <Bell color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
-        }}
-      />
-    </Tabs>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="child-detail" />
+      <Stack.Screen name="record-vaccine" />
+      <Stack.Screen name="visit-form" />
+      <Stack.Screen name="follow-ups" />
+      <Stack.Screen name="my-assignments" />
+      <Stack.Screen name="my-kebeles" />
+      <Stack.Screen name="activity-log" />
+    </Stack>
   )
 }

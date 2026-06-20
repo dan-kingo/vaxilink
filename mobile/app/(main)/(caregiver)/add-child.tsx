@@ -62,7 +62,7 @@ export default function AddChildScreen() {
 
     const dateStr = formatDate(dateOfBirth)
 
-    const response = await createChild.mutateAsync({
+    const child = await createChild.mutateAsync({
       first_name: firstName.trim(),
       last_name: lastName.trim() || null,
       sex: sex as "male" | "female",
@@ -74,16 +74,16 @@ export default function AddChildScreen() {
       caregiver_profile_id: profile.id,
     })
 
-    if (response.data.success) {
-      if (photoFile) {
-        try {
-          await uploadChildPhoto(response.data.data.id, photoFile.uri, photoFile.mimeType)
-        } catch {
-          // photo upload failure shouldn't block registration
-        }
+    // Photo upload needs a real server id; skip when the child was queued
+    // offline (local_-prefixed id) — the record syncs first, photo can follow.
+    if (photoFile && !child.id.startsWith("local_")) {
+      try {
+        await uploadChildPhoto(child.id, photoFile.uri, photoFile.mimeType)
+      } catch {
+        // photo upload failure shouldn't block registration
       }
-      router.back()
     }
+    router.back()
   }
 
   const isSubmitting = createChild.isPending

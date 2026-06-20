@@ -13,6 +13,7 @@ export type SyncChanges = {
   children?: SyncChange<ChildSyncPayload>[] | undefined;
   vaccine_records?: SyncChange<VaccineRecordSyncPayload>[] | undefined;
   follow_ups?: SyncChange<FollowUpSyncPayload>[] | undefined;
+  home_visits?: SyncChange<HomeVisitSyncPayload>[] | undefined;
 };
 
 export type SyncRequest = {
@@ -24,6 +25,7 @@ export type SyncMapping = {
   children: Record<string, string>;
   vaccine_records: Record<string, string>;
   follow_ups: Record<string, string>;
+  home_visits: Record<string, string>;
 };
 
 export type SyncResponse = {
@@ -32,6 +34,7 @@ export type SyncResponse = {
     children: Record<string, unknown>[];
     vaccine_records: Record<string, unknown>[];
     follow_ups: Record<string, unknown>[];
+    home_visits: Record<string, unknown>[];
   };
   server_time: string;
 };
@@ -77,6 +80,21 @@ export type FollowUpSyncPayload = {
   status?: "planned" | "completed" | "missed" | "cancelled" | undefined;
   priority_rank?: number | undefined;
   notes?: string | null | undefined;
+  completed_at?: string | null | undefined;
+  updated_at?: string | undefined;
+};
+
+export type HomeVisitSyncPayload = {
+  id?: string | undefined;
+  hew_profile_id?: string | null | undefined;
+  child_id?: string | null | undefined;
+  household_id?: string | null | undefined;
+  scheduled_for: string;
+  visit_purpose: string;
+  status?: "planned" | "completed" | "missed" | "cancelled" | undefined;
+  notes?: string | null | undefined;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
   completed_at?: string | null | undefined;
   updated_at?: string | undefined;
 };

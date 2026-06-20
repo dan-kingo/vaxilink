@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { useNetworkStore } from "@/store/networkStore"
 import { useSyncStore } from "@/store/syncStore"
 import { useToast } from "@/components/ToastProvider"
+import { flushQueue } from "@/offline/syncEngine"
 
 type NetworkProviderProps = {
   children: ReactNode
@@ -41,6 +42,8 @@ export function NetworkProvider({ children }: NetworkProviderProps) {
             message: pendingCount > 0 ? safeT(t, "status.syncReady", "Pending changes will sync now.") : undefined,
             type: "success",
           })
+          // Drain the offline queue as soon as connectivity is restored.
+          if (pendingCount > 0) void flushQueue()
         }
       } else {
         setOffline()
@@ -59,6 +62,15 @@ export function NetworkProvider({ children }: NetworkProviderProps) {
 
     return unsubscribe
   }, [pendingCount, setConnectionInfo, setOnline, setOffline, setSyncing, showToast, t])
+
+  // On launch, flush any items persisted from a previous session.
+  useEffect(() => {
+    if (useNetworkStore.getState().isConnected && pendingCount > 0) {
+      void flushQueue()
+    }
+    // Run once on mount only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return <>{children}</>
 }
