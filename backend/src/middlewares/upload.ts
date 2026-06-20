@@ -111,8 +111,27 @@ const feedbackAttachmentUpload = multer({
   },
 });
 
+const contentAttachmentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: FIFTY_MB },
+  fileFilter: (_req, file, cb) => {
+    if (EDU_MEDIA_MIME_TYPES.includes(file.mimetype) || file.mimetype === "application/pdf") {
+      cb(null, true);
+    } else {
+      cb(
+        new ApiError(
+          "Invalid file type. Allowed: images, audio, video, PDF",
+          400,
+        ),
+      );
+    }
+  },
+});
+
 export const uploadAvatar = imageUpload.single("avatar");
 export const uploadFeedbackAttachment = feedbackAttachmentUpload.single("file");
+export const uploadContentAttachment = contentAttachmentUpload.single("file");
+export const uploadContentThumbnail = imageUpload.single("thumbnail");
 export const uploadPhoto = imageUpload.single("photo");
 export const uploadCsv = csvUpload.single("file");
 export const uploadEducationalMedia = educationalMediaUpload.single("media");

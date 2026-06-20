@@ -7,11 +7,13 @@ const AVATAR_BUCKET = "avatars";
 const CHILD_PHOTOS_BUCKET = "child-photos";
 const EDUCATIONAL_MEDIA_BUCKET = "educational-media";
 const FEEDBACK_ATTACHMENTS_BUCKET = "feedback-attachments";
+const CONTENT_ATTACHMENTS_BUCKET = "content-attachments";
 const BUCKETS = [
   AVATAR_BUCKET,
   CHILD_PHOTOS_BUCKET,
   EDUCATIONAL_MEDIA_BUCKET,
   FEEDBACK_ATTACHMENTS_BUCKET,
+  CONTENT_ATTACHMENTS_BUCKET,
 ] as const;
 
 function getPublicUrl(bucket: string, filePath: string): string {
@@ -237,6 +239,43 @@ export async function uploadFeedbackAttachment(
   }
 
   return getPublicUrl(FEEDBACK_ATTACHMENTS_BUCKET, filePath);
+}
+
+export async function uploadContentAttachment(
+  contentId: string,
+  fileName: string,
+  buffer: globalThis.Buffer,
+  mimeType: string,
+): Promise<string> {
+  const ext = fileName.includes(".")
+    ? fileName.slice(fileName.lastIndexOf(".") + 1)
+    : (mimeType.split("/")[1] ?? "bin");
+  const filePath = `${contentId}/${Date.now()}.${ext}`;
+  const url = `${config.supabaseUrl}/storage/v1/object/${CONTENT_ATTACHMENTS_BUCKET}/${filePath}`;
+
+  let response;
+  try {
+    response = await axios.put(url, buffer, {
+      headers: {
+        Authorization: `Bearer ${config.supabaseServiceRoleKey}`,
+        "Content-Type": mimeType,
+        "x-upsert": "false",
+      },
+      validateStatus: () => true,
+    });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    throw new ApiError(`Content attachment upload failed: ${message}`, 500);
+  }
+
+  if (response.status >= 400) {
+    throw new ApiError(
+      `Content attachment upload failed: ${(response.data as Record<string, unknown>)?.message ?? `HTTP ${response.status}`}`,
+      response.status,
+    );
+  }
+
+  return getPublicUrl(CONTENT_ATTACHMENTS_BUCKET, filePath);
 }
 
 export async function uploadChildPhoto(

@@ -2,16 +2,23 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  addContentAttachment,
   createContent,
   deleteContent,
+  deleteContentAttachment,
   getContent,
+  getContentStats,
   listContent,
   publishContent,
+  transitionWorkflow,
   unpublishContent,
   updateContent,
   uploadContentMedia,
+  uploadThumbnail,
 } from "@/services/educational-content.service";
 import type {
+  ContentStatsParams,
+  ContentWorkflowStage,
   EducationalContentCreate,
   EducationalContentUpdate,
   ListContentParams,
@@ -25,6 +32,13 @@ export function useContentList(params: ListContentParams = {}) {
   });
 }
 
+export function useContentStats(params: ContentStatsParams = {}) {
+  return useQuery({
+    queryKey: queryKeys.content.stats(params),
+    queryFn: () => getContentStats(params),
+  });
+}
+
 export function useContent(id: string) {
   return useQuery({
     queryKey: queryKeys.content.detail(id),
@@ -33,37 +47,76 @@ export function useContent(id: string) {
   });
 }
 
-export function useCreateContent() {
+function useInvalidateContent() {
   const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: queryKeys.content.all });
+}
+
+export function useCreateContent() {
+  const invalidate = useInvalidateContent();
   return useMutation({
     mutationFn: (payload: EducationalContentCreate) => createContent(payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.content.all }),
+    onSuccess: invalidate,
   });
 }
 
 export function useUpdateContent() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateContent();
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: EducationalContentUpdate }) =>
       updateContent(id, payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.content.all }),
+    onSuccess: invalidate,
   });
 }
 
 export function useDeleteContent() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateContent();
   return useMutation({
     mutationFn: (id: string) => deleteContent(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.content.all }),
+    onSuccess: invalidate,
   });
 }
 
 export function usePublishContent() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateContent();
   return useMutation({
     mutationFn: ({ id, publish }: { id: string; publish: boolean }) =>
       publish ? publishContent(id) : unpublishContent(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.content.all }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useTransitionWorkflow() {
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: ({ id, stage, note }: { id: string; stage: ContentWorkflowStage; note?: string }) =>
+      transitionWorkflow(id, stage, note),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUploadThumbnail() {
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => uploadThumbnail(id, file),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAddContentAttachment() {
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => addContentAttachment(id, file),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteContentAttachment() {
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: ({ id, attachmentId }: { id: string; attachmentId: string }) =>
+      deleteContentAttachment(id, attachmentId),
+    onSuccess: invalidate,
   });
 }
 

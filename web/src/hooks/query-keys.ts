@@ -96,6 +96,7 @@ export const queryKeys = {
     all: ["educational-content"] as const,
     list: (params?: unknown) => ["educational-content", "list", params] as const,
     detail: (id: string) => ["educational-content", "detail", id] as const,
+    stats: (params?: unknown) => ["educational-content", "stats", params] as const,
   },
 
   feedback: {
