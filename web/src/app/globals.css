@@ -154,3 +154,94 @@
     cursor: pointer;
   }
 }
+
+/* --- Login / marketing motion utilities --- */
+@keyframes vx-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(24px, -18px) scale(1.06);
+  }
+  66% {
+    transform: translate(-16px, 14px) scale(0.96);
+  }
+}
+@keyframes vx-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes vx-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vx-drift {
+  animation: vx-drift 20s ease-in-out infinite;
+}
+.vx-float {
+  animation: vx-float 6s ease-in-out infinite;
+}
+.vx-fade-up {
+  animation: vx-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Faint dot grid used behind the auth panels. */
+.vx-dot-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Map-style column/row grid for the login branding panel. */
+.vx-map-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* The route "draws" itself, then flowing dashes give a sense of travel. */
+@keyframes vx-route-draw {
+  from {
+    stroke-dashoffset: var(--route-len, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vx-route-flow {
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+.vx-route-draw {
+  animation: vx-route-draw 3.5s ease-in-out forwards;
+}
+.vx-route-flow {
+  animation: vx-route-flow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-drift,
+  .vx-float,
+  .vx-fade-up,
+  .vx-route-draw,
+  .vx-route-flow {
+    animation: none;
+  }
+  .vx-route-draw {
+    stroke-dashoffset: 0;
+  }
+}

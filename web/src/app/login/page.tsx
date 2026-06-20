@@ -1,14 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertCircle, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Home,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { VaccinationRouteMap } from "@/components/brand/vaccination-route-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/hooks/use-auth";
@@ -57,146 +68,177 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       {/* Branding panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-primary to-success p-10 text-white lg:flex">
-        <div className="absolute -top-24 -right-24 size-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-white/10 blur-3xl" />
+      <div className="relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+        {/* Layered animated gradient backdrop */}
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1e3a8a_0%,#2563eb_45%,#16a34a_115%)]" />
+        <div className="vx-drift absolute -top-28 -right-24 size-96 rounded-full bg-white/15 blur-3xl" />
+        <div className="vx-drift absolute -bottom-32 -left-24 size-[26rem] rounded-full bg-success/40 blur-3xl [animation-delay:6s]" />
 
-        <div className="relative rounded-xl bg-white/95 px-4 py-3 shadow-sm w-fit">
+        {/* Map grid + animated home-visit route */}
+        <div className="absolute inset-0 vx-map-grid [mask-image:radial-gradient(130%_120%_at_55%_35%,black,transparent_78%)]" />
+        <VaccinationRouteMap className="absolute inset-x-0 top-0 h-[68%] w-full opacity-95" />
+        {/* Scrim so the bottom copy stays legible over the map */}
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#15803d]/70 via-[#1d4ed8]/30 to-transparent" />
+
+        {/* Logo */}
+        <div className="relative w-fit  px-4 py-3 shadow-lg shadow-black/10 ">
           <Logo size={30} />
         </div>
 
-        <div className="relative space-y-6">
-          <Image
-            src="/login-illustration.png"
-            alt=""
-            width={460}
-            height={240}
-            className="h-auto w-full max-w-md drop-shadow-xl"
-            priority
-          />
-          <div className="space-y-3">
-            <h2 className="text-3xl font-semibold leading-tight">
-              Protecting every child,
-              <br /> one vaccine at a time.
-            </h2>
-            <p className="max-w-md text-sm text-white/80">
-              The VaxiLink Health Information Portal gives administrators a
-              real-time view of vaccination coverage, zero-dose monitoring, and
-              health-worker activity across every region.
-            </p>
+        {/* Hero copy */}
+        <div className="relative space-y-4">
+          
+
+          {/* Map legend */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-64 text-xs text-white/80">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-success ring-2 ring-white/40" />
+              Health post
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Home className="size-3.5" />
+              Homes visited
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-white ring-2 ring-primary/60" />
+              Health worker en route
+            </span>
           </div>
         </div>
 
-        <div className="relative flex items-center gap-2 text-sm text-white/80">
-          <ShieldCheck className="size-4" />
-          Secure, role-based access for health administrators
-        </div>
+        {/* Trust footer */}
+       
       </div>
 
       {/* Form panel */}
-      <div className="flex items-center justify-center bg-background p-6 sm:p-10">
-        <div className="w-full max-w-sm space-y-8">
-          <div className="space-y-2 text-center lg:hidden">
-            <Logo size={32} className="mx-auto" />
-          </div>
+      <div className="relative flex items-center justify-center overflow-hidden bg-background p-6 sm:p-10">
+        {/* Subtle ambient background */}
+        <div className="pointer-events-none absolute inset-0 text-foreground/[0.025] vx-dot-grid" />
+        <div className="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 -left-10 size-72 rounded-full bg-success/10 blur-3xl" />
 
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              Welcome back
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Sign in to your administrator account to continue.
-            </p>
-          </div>
-
-          {formError ? (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              <span>{formError}</span>
+        <div className="vx-fade-up relative w-full max-w-md">
+          <div className="rounded-3xl border border-border/70 bg-card/80 p-6 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
+            {/* Brand logo */}
+            <div className="mb-6 w-fit  bg-card px-4 py-3 shadow-sm ring-1 ring-border/70">
+              <Logo size={28} />
             </div>
-          ) : null}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-sm font-medium text-foreground">
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="admin@vaxilink.gov.et"
-                  className="h-10 pl-9"
-                  aria-invalid={!!errors.email}
-                  {...register("email")}
-                />
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                Welcome back
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Sign in to your administrator account to continue.
+              </p>
+            </div>
+
+            {formError ? (
+              <div className="mt-5 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                <span>{formError}</span>
               </div>
-              {errors.email ? (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
-              ) : null}
-            </div>
+            ) : null}
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="mt-6 space-y-5"
+              noValidate
+            >
+              <div className="space-y-1.5">
                 <label
-                  htmlFor="password"
+                  htmlFor="email"
                   className="text-sm font-medium text-foreground"
                 >
-                  Password
+                  Email address
                 </label>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-primary hover:underline"
-                >
-                  Forgot password?
-                </button>
+                <div className="group relative rounded-xl ring-primary/30 transition focus-within:ring-4">
+                  <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="admin@vaxilink.gov.et"
+                    className="h-11 rounded-xl pl-9"
+                    aria-invalid={!!errors.email}
+                    {...register("email")}
+                  />
+                </div>
+                {errors.email ? (
+                  <p className="text-xs text-destructive">{errors.email.message}</p>
+                ) : null}
               </div>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  className="h-10 pr-10 pl-9"
-                  aria-invalid={!!errors.password}
-                  {...register("password")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4" />
-                  ) : (
-                    <Eye className="size-4" />
-                  )}
-                </button>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="password"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="group relative rounded-xl ring-primary/30 transition focus-within:ring-4">
+                  <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    className="h-11 rounded-xl pr-10 pl-9"
+                    aria-invalid={!!errors.password}
+                    {...register("password")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-4" />
+                    ) : (
+                      <Eye className="size-4" />
+                    )}
+                  </button>
+                </div>
+                {errors.password ? (
+                  <p className="text-xs text-destructive">
+                    {errors.password.message}
+                  </p>
+                ) : null}
               </div>
-              {errors.password ? (
-                <p className="text-xs text-destructive">
-                  {errors.password.message}
-                </p>
-              ) : null}
-            </div>
 
-            <Button
-              type="submit"
-              size="lg"
-              className="h-10 w-full"
-              disabled={isPending}
-            >
-              {isPending ? "Signing in…" : "Sign in"}
-            </Button>
-          </form>
+              <Button
+                type="submit"
+                size="lg"
+                className="group h-11 w-full rounded-xl bg-gradient-to-r from-primary to-success text-base shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/30 hover:brightness-105"
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Signing in…
+                  </>
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </>
+                )}
+              </Button>
+            </form>
+          </div>
 
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="mt-6 text-center text-xs text-muted-foreground">
             © 2026 VaxiLink · Health Information Portal
           </p>
         </div>

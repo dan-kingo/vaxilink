@@ -127,16 +127,17 @@ export function Topbar({ onMenuClick }: TopbarProps) {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => router.push("/settings")}>
+            <DropdownMenuItem className="cursor-pointer;" onSelect={() => router.push("/settings")}>
               <User className="size-4" />
               Profile
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => router.push("/settings")}>
+            <DropdownMenuItem className="cursor-pointer;" onSelect={() => router.push("/settings")}>
               <Settings className="size-4" />
               Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+            className="cursor-pointer"
               variant="destructive"
               disabled={isPending}
               onSelect={(e) => {
