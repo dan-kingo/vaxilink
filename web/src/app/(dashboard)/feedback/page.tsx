@@ -474,8 +474,8 @@ export default function FeedbackManagementPage() {
                           </span>
                         </td>
                         <td className="px-3 py-3">
-                          <div className="flex items-center gap-2">
-                            <Avatar className="size-8">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar className="size-9 shrink-0">
                               {f.submitter?.avatar_url ? (
                                 <AvatarImage
                                   src={f.submitter.avatar_url}
@@ -486,20 +486,20 @@ export default function FeedbackManagementPage() {
                                 {initials(f.submitter?.full_name)}
                               </AvatarFallback>
                             </Avatar>
-                            <div className="min-w-0">
-                              <p className="font-medium text-foreground">
+                            <div className="min-w-0 space-y-0.5">
+                              <p className="truncate text-sm font-medium text-foreground">
                                 {f.submitter?.full_name ?? "Unknown"}
+                              </p>
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 {f.submitter?.role ? (
-                                  <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                                  <span className="rounded bg-muted px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide shrink-0">
                                     {f.submitter.role}
                                   </span>
                                 ) : null}
-                              </p>
-                              {f.submitter?.email ? (
-                                <p className="truncate text-xs text-muted-foreground">
-                                  {f.submitter.email}
-                                </p>
-                              ) : null}
+                                {f.submitter?.email ? (
+                                  <span className="truncate">{f.submitter.email}</span>
+                                ) : null}
+                              </div>
                             </div>
                           </div>
                         </td>
