@@ -109,8 +109,16 @@ export async function coverageTrendController(
   next: NextFunction,
 ) {
   try {
-    const { period, start_date, end_date } = coverageTrendQuerySchema.parse(req.query);
-    const data = await getCoverageTrend(period, start_date, end_date);
+    const { period, start_date, end_date, region_id, zone_id, woreda_id } =
+      coverageTrendQuerySchema.parse(req.query);
+    const data = await getCoverageTrend(
+      period,
+      start_date,
+      end_date,
+      region_id,
+      zone_id,
+      woreda_id,
+    );
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);

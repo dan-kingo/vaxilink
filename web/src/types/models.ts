@@ -828,6 +828,9 @@ export type CoverageTrendPoint = {
 
 export type CoverageTrendParams = DateRangeParams & {
   period?: "monthly" | "quarterly" | "yearly";
+  region_id?: string;
+  zone_id?: string;
+  woreda_id?: string;
 };
 
 export type ActivityParams = DateRangeParams & {

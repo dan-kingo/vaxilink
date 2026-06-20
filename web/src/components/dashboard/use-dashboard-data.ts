@@ -27,13 +27,16 @@ function formatNumber(n: number): string {
  *
  * @param period  A period label from PERIOD_OPTIONS, or undefined to use all data.
  */
-export function useDashboardData(period?: string) {
+export function useDashboardData(
+  period?: string,
+  trendPeriod: "monthly" | "quarterly" | "yearly" = "monthly",
+) {
   const dateRange = useMemo(() => (period ? parsePeriodRange(period) ?? undefined : undefined), [period]);
   const dateParams = dateRange ? { start_date: dateRange.start_date, end_date: dateRange.end_date } : undefined;
 
   const overview = useOverview(dateParams);
   const coverage = useCoverage({ level: "region", ...dateParams });
-  const coverageTrend = useCoverageTrend({ period: "monthly", ...dateParams });
+  const coverageTrend = useCoverageTrend({ period: trendPeriod, ...dateParams });
   const recentActivity = useRecentActivity({ limit: 5, ...dateParams });
 
   const isLoading = overview.isLoading || coverage.isLoading || coverageTrend.isLoading || recentActivity.isLoading;

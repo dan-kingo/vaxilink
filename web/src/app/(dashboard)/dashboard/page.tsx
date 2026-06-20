@@ -75,7 +75,9 @@ export default function DashboardPage() {
 
   const periodOptions = getPeriodOptions();
   const [period, setPeriod] = useState(periodOptions[0]);
-  const { stats, regionCoverage, ranking, nationalAverage, coverageTrend, recentActivity } = useDashboardData(period);
+  const [trendPeriod, setTrendPeriod] = useState<"monthly" | "quarterly" | "yearly">("monthly");
+  const { stats, regionCoverage, ranking, nationalAverage, coverageTrend, recentActivity } =
+    useDashboardData(period, trendPeriod);
 
   return (
     <div className="space-y-6">
@@ -138,14 +140,17 @@ export default function DashboardPage() {
           <CardContent className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-3">
               <SectionTitle>Vaccination Coverage Trend</SectionTitle>
-              <Select defaultValue="Monthly">
+              <Select
+                value={trendPeriod}
+                onValueChange={(v) => setTrendPeriod(v as "monthly" | "quarterly" | "yearly")}
+              >
                 <SelectTrigger className="w-32" size="sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Monthly">Monthly</SelectItem>
-                  <SelectItem value="Quarterly">Quarterly</SelectItem>
-                  <SelectItem value="Yearly">Yearly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
                 </SelectContent>
               </Select>
             </div>

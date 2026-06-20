@@ -33,6 +33,7 @@ import {
   LEVEL_LABEL,
   useCoverageAnalytics,
   type CoverageRow,
+  type TrendPeriod,
 } from "@/components/coverage-analytics/use-coverage-analytics";
 import {
   DateRangeFilter,
@@ -74,6 +75,7 @@ export default function CoverageAnalyticsPage() {
   const [zoneId, setZoneId] = useState(ALL);
   const [woredaId, setWoredaId] = useState(ALL);
   const [dateRange, setDateRange] = useState<DateRange>(() => buildPresetRange("all"));
+  const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>("monthly");
 
   const regionsQuery = useRegions();
   const zonesQuery = useZones(regionId !== ALL ? { regionId } : {});
@@ -89,6 +91,7 @@ export default function CoverageAnalyticsPage() {
     ...(woredaId !== ALL ? { woredaId } : {}),
     startDate: dateRange.start,
     endDate: dateRange.end,
+    trendPeriod,
   };
 
   const {
@@ -102,6 +105,7 @@ export default function CoverageAnalyticsPage() {
     trend,
     breakdownLoading,
     isStatsLoading,
+    isTrendLoading,
   } = useCoverageAnalytics(filters);
 
   // Scope label for the breakdown panel title, e.g. "Coverage by Zone (Tigray)".
@@ -244,8 +248,28 @@ export default function CoverageAnalyticsPage() {
       {/* Coverage Trends — full width */}
       <Card>
         <CardContent className="space-y-4 p-5">
-          <PanelTitle>Coverage Trends</PanelTitle>
-          <CoverageTrendChart data={trend} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <PanelTitle>Coverage Trends</PanelTitle>
+            <Select value={trendPeriod} onValueChange={(v) => setTrendPeriod(v as TrendPeriod)}>
+              <SelectTrigger className="w-32" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="monthly">Monthly</SelectItem>
+                <SelectItem value="quarterly">Quarterly</SelectItem>
+                <SelectItem value="yearly">Yearly</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {isTrendLoading ? (
+            <Skeleton className="h-64 w-full sm:h-72" />
+          ) : trend.length === 0 ? (
+            <div className="flex h-64 items-center justify-center text-sm text-muted-foreground sm:h-72">
+              No coverage trend data for this selection.
+            </div>
+          ) : (
+            <CoverageTrendChart data={trend} />
+          )}
         </CardContent>
       </Card>
 

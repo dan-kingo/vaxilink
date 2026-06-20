@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 
 import { useCoverage, useCoverageTrend, useDefaulters } from "@/hooks/use-analytics";
-import { coverageTrend as fallbackCoverageTrend } from "@/components/dashboard/dashboard-data";
 import type { AreaLevel, CoverageStats } from "@/types/models";
+
+export type TrendPeriod = "monthly" | "quarterly" | "yearly";
 
 export type AnalyticsFilters = {
   regionId?: string;
@@ -12,6 +13,7 @@ export type AnalyticsFilters = {
   woredaId?: string;
   startDate?: string;
   endDate?: string;
+  trendPeriod?: TrendPeriod;
 };
 
 /** The child area level rendered for a given selection — drives the breakdown table. */
@@ -88,7 +90,13 @@ export function useCoverageAnalytics(filters: AnalyticsFilters) {
     ...(parentId ? { parent_id: parentId } : {}),
     ...dateParams,
   });
-  const trendQuery = useCoverageTrend({ period: "monthly", ...dateParams });
+  const trendQuery = useCoverageTrend({
+    period: filters.trendPeriod ?? "monthly",
+    ...dateParams,
+    ...(filters.regionId ? { region_id: filters.regionId } : {}),
+    ...(filters.zoneId ? { zone_id: filters.zoneId } : {}),
+    ...(filters.woredaId ? { woreda_id: filters.woredaId } : {}),
+  });
   // Defaulters is area-filterable but ignores the date range upstream.
   const defaultersQuery = useDefaulters({
     page: 1,
@@ -139,10 +147,10 @@ export function useCoverageAnalytics(filters: AnalyticsFilters) {
     [regionRows],
   );
 
-  const trend = useMemo(() => {
-    const data = trendQuery.data;
-    return data && data.length > 0 ? data : fallbackCoverageTrend;
-  }, [trendQuery.data]);
+  // Real data only — the trend honours the area + period filters, so an empty
+  // result genuinely means "no coverage records for this selection" and the
+  // page renders an empty state rather than a misleading static fallback.
+  const trend = useMemo(() => trendQuery.data ?? [], [trendQuery.data]);
 
   return {
     childLevel,

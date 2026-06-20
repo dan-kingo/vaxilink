@@ -61,6 +61,9 @@ export const coverageTrendQuerySchema = z.object({
   period: z.enum(["monthly", "quarterly", "yearly"]).default("monthly"),
   start_date: dateStr,
   end_date: dateStr,
+  region_id: geoId.optional(),
+  zone_id: geoId.optional(),
+  woreda_id: geoId.optional(),
 });
 
 export const activityQuerySchema = z.object({

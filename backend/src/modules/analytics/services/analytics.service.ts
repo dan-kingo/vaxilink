@@ -633,21 +633,79 @@ function getTimeAgo(date: Date): string {
 
 // --- Coverage trend ---
 
+type TrendPeriod = "monthly" | "quarterly" | "yearly";
+
+/** Sortable bucket key for a date at the requested granularity. */
+function trendBucketKey(date: Date, period: TrendPeriod): string {
+  const year = date.getFullYear();
+  if (period === "yearly") return `${year}`;
+  if (period === "quarterly") {
+    const quarter = Math.floor(date.getMonth() / 3) + 1;
+    return `${year}-Q${quarter}`;
+  }
+  return `${year}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Human label for a bucket key produced by {@link trendBucketKey}. */
+function trendBucketLabel(key: string, period: TrendPeriod): string {
+  if (period === "yearly") return key;
+  if (period === "quarterly") {
+    const [year, quarter] = key.split("-Q");
+    return `Q${quarter} ${year}`;
+  }
+  const parts = key.split("-");
+  const year = parseInt(parts[0] ?? "0", 10);
+  const monthNum = parseInt(parts[1] ?? "1", 10);
+  return new Date(year, monthNum - 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export async function getCoverageTrend(
-  period: string = "monthly",
+  period: TrendPeriod = "monthly",
   startDate?: string,
   endDate?: string,
+  regionId?: string,
+  zoneId?: string,
+  woredaId?: string,
 ): Promise<CoverageTrendItem[]> {
-  const cacheKey = buildCacheKey("coverage_trend", { period, start_date: startDate, end_date: endDate });
+  const cacheKey = buildCacheKey("coverage_trend", {
+    period,
+    start_date: startDate,
+    end_date: endDate,
+    region_id: regionId,
+    zone_id: zoneId,
+    woreda_id: woredaId,
+  });
   const cached = getCached<CoverageTrendItem[]>(cacheKey);
   if (cached) return cached;
 
-  const { count: totalChildren } = await supabase
-    .from("children")
-    .select("*", { count: "exact", head: true })
-    .eq("is_active", true);
+  // Determine the denominator (active children), optionally scoped to an area.
+  // When scoped, we also restrict the vaccine records to those children.
+  const hasArea = Boolean(regionId || zoneId || woredaId);
+  let total: number;
+  let childIds: string[] | null = null;
 
-  const total = totalChildren ?? 1;
+  if (hasArea) {
+    let childQuery = supabase.from("children").select("id").eq("is_active", true);
+    if (regionId) childQuery = childQuery.eq("region_id", regionId);
+    if (zoneId) childQuery = childQuery.eq("zone_id", zoneId);
+    if (woredaId) childQuery = childQuery.eq("woreda_id", woredaId);
+
+    const { data: areaChildren, error: areaError } = await childQuery;
+    if (areaError) throw new ApiError(areaError.message, 500);
+
+    childIds = (areaChildren ?? []).map((c: { id: string }) => c.id);
+    if (childIds.length === 0) return [];
+    total = childIds.length;
+  } else {
+    const { count: totalChildren } = await supabase
+      .from("children")
+      .select("*", { count: "exact", head: true })
+      .eq("is_active", true);
+    total = totalChildren ?? 1;
+  }
 
   let trendRecordsQuery = supabase
     .from("child_vaccine_records")
@@ -656,36 +714,32 @@ export async function getCoverageTrend(
     .order("administered_on", { ascending: true });
   if (startDate) trendRecordsQuery = trendRecordsQuery.gte("administered_on", startDate);
   if (endDate) trendRecordsQuery = trendRecordsQuery.lte("administered_on", endDate);
+  if (childIds) trendRecordsQuery = trendRecordsQuery.in("child_id", childIds);
 
   const { data: records, error } = await trendRecordsQuery;
 
   if (error) throw new ApiError(error.message, 500);
   if (!records || records.length === 0) return [];
 
-  const monthlyMap = new Map<string, Set<string>>();
+  const bucketMap = new Map<string, Set<string>>();
 
   for (const record of records) {
     const d = new Date(record.administered_on);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    if (!monthlyMap.has(key)) monthlyMap.set(key, new Set());
-    monthlyMap.get(key)!.add(record.child_id);
+    const key = trendBucketKey(d, period);
+    if (!bucketMap.has(key)) bucketMap.set(key, new Set());
+    bucketMap.get(key)!.add(record.child_id);
   }
 
-  const sortedMonths = [...monthlyMap.keys()].sort();
+  const sortedKeys = [...bucketMap.keys()].sort();
   const cumulativeVaccinated = new Set<string>();
   const result: CoverageTrendItem[] = [];
 
-  for (const month of sortedMonths) {
-    for (const childId of monthlyMap.get(month)!) {
+  for (const key of sortedKeys) {
+    for (const childId of bucketMap.get(key)!) {
       cumulativeVaccinated.add(childId);
     }
     const coverage = Math.round((cumulativeVaccinated.size / total) * 100);
-    const parts = month.split("-");
-    const year = parseInt(parts[0] ?? "0", 10);
-    const monthNum = parseInt(parts[1] ?? "1", 10);
-    const d = new Date(year, monthNum - 1);
-    const label = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-    result.push({ month: label, coverage });
+    result.push({ month: trendBucketLabel(key, period), coverage });
   }
 
   setCache(cacheKey, result);
