@@ -42,7 +42,20 @@ export const listContentQuerySchema = z.object({
     .string()
     .optional()
     .transform((val) => (val ? parseInt(val, 10) : 10)),
-  audience: audienceSchema.optional(),
+  // Accepts a single audience ("caregiver") or a comma-separated list
+  // ("caregiver,all"); each value is validated against the audience enum.
+  audience: z
+    .string()
+    .optional()
+    .transform((val) =>
+      val
+        ? val
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+        : undefined,
+    )
+    .pipe(z.array(audienceSchema).optional()),
   is_published: z
     .string()
     .optional()

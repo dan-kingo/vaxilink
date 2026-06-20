@@ -142,7 +142,7 @@ export async function getContentById(id: string): Promise<EducationalContentDeta
 export async function listContent(params: {
   page: number;
   limit: number;
-  audience?: string | undefined;
+  audience?: string[] | undefined;
   is_published?: boolean | undefined;
   category?: string | undefined;
   language?: string | undefined;
@@ -160,7 +160,7 @@ export async function listContent(params: {
     .select(SELECT_FIELDS, { count: "exact" })
     .order("created_at", { ascending: false });
 
-  if (params.audience) query = query.eq("audience", params.audience);
+  if (params.audience && params.audience.length) query = query.in("audience", params.audience);
   if (params.is_published !== undefined) query = query.eq("is_published", params.is_published);
   if (params.category) query = query.eq("category", params.category);
   if (params.language) query = query.eq("language", params.language);

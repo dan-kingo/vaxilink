@@ -24,6 +24,7 @@ import {
   Hash,
   Clock,
   User,
+  Trash2,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
 import { colors } from "@/constants/theme";
@@ -33,6 +34,7 @@ import {
   getNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  deleteNotification,
   getUnreadCount,
 } from "@/api/notifications";
 import { getMyReminders } from "@/api/reminders";
@@ -356,6 +358,27 @@ export default function NotificationsScreen() {
       if (!item.is_read) handleMarkRead(item.id);
     },
     [handleMarkRead],
+  );
+
+  const handleDeleteNotif = useCallback(
+    async (item: NotificationItem) => {
+      setDetailNotif(null);
+      const prev = notifications;
+      const prevTotal = total;
+      const prevUnread = unreadCount;
+      setNotifications((list) => list.filter((n) => n.id !== item.id));
+      setTotal((tot) => Math.max(0, tot - 1));
+      if (!item.is_read) setUnreadCount((c) => Math.max(0, c - 1));
+      try {
+        await deleteNotification(item.id);
+      } catch {
+        // Restore on failure so the user never silently loses a notification.
+        setNotifications(prev);
+        setTotal(prevTotal);
+        setUnreadCount(prevUnread);
+      }
+    },
+    [notifications, total, unreadCount],
   );
 
   const handleReminderPress = useCallback((item: ReminderItem) => {
@@ -991,6 +1014,20 @@ export default function NotificationsScreen() {
                     >
                       {detailNotif?.title}
                     </Text>
+                    <Pressable
+                      onPress={() => detailNotif && handleDeleteNotif(detailNotif)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: "#fef2f2",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginLeft: 8,
+                      }}
+                    >
+                      <Trash2 size={18} color="#dc2626" />
+                    </Pressable>
                     <Pressable
                       onPress={() => setDetailNotif(null)}
                       style={{

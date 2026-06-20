@@ -1,16 +1,25 @@
 import { client } from "./client"
 import type { ApiSuccess, PaginatedResponse } from "@/types/api"
 
+export type ContentAudience = "caregiver" | "hew" | "admin" | "all"
+export type ContentWorkflowStage = "draft" | "under_review" | "approved" | "published"
+
 export type EducationalContent = {
   id: string
   title: string
   slug: string
   body: string
+  short_description: string | null
   category: string | null
-  audience: "caregiver" | "hew" | "admin" | "all"
+  language: string
+  audience: ContentAudience
   is_published: boolean
+  workflow_status: ContentWorkflowStage
   media_type: "image" | "audio" | "video" | null
   media_url: string | null
+  thumbnail_url: string | null
+  views: number
+  engagement_rate: number
   created_by_profile_id: string | null
   published_at: string | null
   created_at: string
@@ -21,6 +30,7 @@ export function listEducationalContent(params: {
   page?: number
   limit?: number
   audience?: string
+  is_published?: boolean
   category?: string
   search?: string
 }) {
@@ -29,4 +39,8 @@ export function listEducationalContent(params: {
 
 export function getEducationalContentById(id: string) {
   return client.get<ApiSuccess<EducationalContent>>(`/educational-content/${id}`)
+}
+
+export function incrementContentView(id: string) {
+  return client.post<ApiSuccess<{ views: number }>>(`/educational-content/${id}/view`)
 }

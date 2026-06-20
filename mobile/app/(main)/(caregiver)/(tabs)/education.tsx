@@ -6,7 +6,7 @@ import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search, LucideRefreshC
 import { ScreenWrapper } from "@/components/layout"
 import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { Shimmer } from "@/components/Shimmer"
-import { listEducationalContent, getEducationalContentById } from "@/api/education"
+import { listEducationalContent, getEducationalContentById, incrementContentView } from "@/api/education"
 import type { EducationalContent } from "@/api/education"
 import { colors } from "@/constants/theme"
 
@@ -284,7 +284,8 @@ export default function EducationScreen() {
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["educational-content", page, selectedCategory, debouncedSearch],
     queryFn: async () => {
-      const params: Record<string, string | number> = { page, limit: 10, audience: "caregiver" }
+      // Caregivers see content targeted at caregivers as well as "all" audiences.
+      const params: Record<string, string | number | boolean> = { page, limit: 10, audience: "caregiver,all", is_published: true }
       if (selectedCategory) params.category = CATEGORY_DISPLAY[selectedCategory]
       if (debouncedSearch) params.search = debouncedSearch
       const res = await listEducationalContent(params)
@@ -324,7 +325,11 @@ export default function EducationScreen() {
 
   const hasMore = page < totalPages
 
-  const handleOpenDetail = useCallback((id: string) => setDetailId(id), [])
+  const handleOpenDetail = useCallback((id: string) => {
+    setDetailId(id)
+    // Register a view (best-effort) so engagement metrics match the web dashboard.
+    incrementContentView(id).catch(() => {})
+  }, [])
 
   const renderItem = useCallback(
     ({ item }: { item: EducationalContent }) => (

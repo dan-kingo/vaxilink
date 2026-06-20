@@ -7,7 +7,7 @@ import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle
 import { ScreenWrapper } from "@/components/layout"
 import { Shimmer } from "@/components/Shimmer"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
-import { getMyFeedbackHistory, submitFeedback, updateFeedback, deleteFeedback } from "@/api/feedback"
+import { getMyFeedbackHistory, getFeedbackById, submitFeedback, updateFeedback, deleteFeedback } from "@/api/feedback"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
 import type { FeedbackItem } from "@/api/feedback"
@@ -38,10 +38,10 @@ function FeedbackCardShimmer() {
 }
 
 const statusConfig: Record<string, { icon: React.ReactNode; color: string; labelKey: string }> = {
-  open: { icon: <AlertCircle size={16} color="#d97706" />, color: "#d97706", labelKey: "feedbackHistory.open" },
-  in_review: { icon: <Clock size={16} color={colors.primary} />, color: colors.primary, labelKey: "feedbackHistory.inReview" },
+  new: { icon: <AlertCircle size={16} color="#d97706" />, color: "#d97706", labelKey: "feedbackHistory.new" },
+  pending: { icon: <Clock size={16} color={colors.primary} />, color: colors.primary, labelKey: "feedbackHistory.pending" },
+  in_progress: { icon: <Clock size={16} color={colors.primary} />, color: colors.primary, labelKey: "feedbackHistory.inProgress" },
   resolved: { icon: <CheckCircle2 size={16} color={colors.success} />, color: colors.success, labelKey: "feedbackHistory.resolved" },
-  dismissed: { icon: <XCircle size={16} color={colors.gray[500]} />, color: colors.gray[500], labelKey: "feedbackHistory.dismissed" },
 }
 
 const FEEDBACK_CATEGORIES = [
@@ -64,7 +64,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 function FeedbackCard({ item, onPress }: { item: FeedbackItem; onPress: () => void }) {
   const { t } = useTranslation()
-  const config = statusConfig[item.status] ?? statusConfig.open
+  const config = statusConfig[item.status] ?? statusConfig.new
   const badgeColor = CATEGORY_COLORS[item.category] ?? colors.gray[500]
   const truncated = item.message.length > 100 ? item.message.slice(0, 100) + "..." : item.message
 
@@ -167,6 +167,16 @@ export default function FeedbackHistoryScreen() {
       return res.data.data.data
     },
     enabled: !!profile?.id,
+  })
+
+  /* --- detail thread (messages + status history) --- */
+  const { data: detail, isLoading: detailLoading } = useQuery({
+    queryKey: ["feedback-detail", detailItem?.id],
+    queryFn: async () => {
+      const res = await getFeedbackById(detailItem!.id)
+      return res.data.data
+    },
+    enabled: !!detailItem?.id,
   })
 
   /* --- mutations --- */
@@ -683,12 +693,12 @@ export default function FeedbackHistoryScreen() {
                         borderRadius: 6,
                         paddingVertical: 4,
                         paddingHorizontal: 8,
-                        backgroundColor: (statusConfig[detailItem.status] ?? statusConfig.open).color + "15",
+                        backgroundColor: (statusConfig[detailItem.status] ?? statusConfig.new).color + "15",
                       }}
                     >
-                      {(statusConfig[detailItem.status] ?? statusConfig.open).icon}
-                      <Text style={{ fontSize: 12, fontWeight: "600", color: (statusConfig[detailItem.status] ?? statusConfig.open).color }}>
-                        {t((statusConfig[detailItem.status] ?? statusConfig.open).labelKey)}
+                      {(statusConfig[detailItem.status] ?? statusConfig.new).icon}
+                      <Text style={{ fontSize: 12, fontWeight: "600", color: (statusConfig[detailItem.status] ?? statusConfig.new).color }}>
+                        {t((statusConfig[detailItem.status] ?? statusConfig.new).labelKey)}
                       </Text>
                     </View>
                   </View>
@@ -732,7 +742,79 @@ export default function FeedbackHistoryScreen() {
                     </View>
                   )}
 
-                  {detailItem.status === "open" && (
+                  {/* Conversation thread (replies from the support team / system) */}
+                  {detailLoading ? (
+                    <View style={{ paddingVertical: 12 }}>
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    </View>
+                  ) : detail && detail.messages.length > 0 ? (
+                    <View style={{ marginBottom: 20 }}>
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        {t("feedbackHistory.conversation")}
+                      </Text>
+                      <View style={{ gap: 8 }}>
+                        {detail.messages.map((m) => {
+                          const isSystem = m.type === "system"
+                          return (
+                            <View
+                              key={m.id}
+                              style={{
+                                backgroundColor: isSystem ? colors.gray[100] : "#ffffff",
+                                borderRadius: 12,
+                                borderWidth: 1,
+                                borderColor: colors.gray[200],
+                                padding: 12,
+                              }}
+                            >
+                              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                                <Text style={{ fontSize: 12, fontWeight: "700", color: isSystem ? colors.gray[500] : colors.primary }}>
+                                  {isSystem ? t("feedbackHistory.system") : m.author?.full_name ?? t("feedbackHistory.supportTeam")}
+                                </Text>
+                                <Text style={{ fontSize: 10, color: colors.gray[400] }}>
+                                  {new Date(m.created_at).toLocaleDateString()}
+                                </Text>
+                              </View>
+                              <Text style={{ fontSize: 13, color: colors.gray[700], lineHeight: 18 }}>
+                                {m.body}
+                              </Text>
+                            </View>
+                          )
+                        })}
+                      </View>
+                    </View>
+                  ) : null}
+
+                  {/* Status history timeline */}
+                  {detail && detail.history.length > 0 && (
+                    <View style={{ marginBottom: 20 }}>
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        {t("feedbackHistory.statusHistory")}
+                      </Text>
+                      <View style={{ gap: 6 }}>
+                        {detail.history.map((h) => {
+                          const cfg = statusConfig[h.status] ?? statusConfig.new
+                          return (
+                            <View key={h.id} style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                              <View style={{ marginTop: 2 }}>{cfg.icon}</View>
+                              <View style={{ flex: 1 }}>
+                                <Text style={{ fontSize: 12, fontWeight: "600", color: cfg.color }}>
+                                  {t(cfg.labelKey)}
+                                </Text>
+                                {h.note ? (
+                                  <Text style={{ fontSize: 12, color: colors.gray[600], marginTop: 1 }}>{h.note}</Text>
+                                ) : null}
+                                <Text style={{ fontSize: 10, color: colors.gray[400], marginTop: 1 }}>
+                                  {new Date(h.created_at).toLocaleDateString()}
+                                </Text>
+                              </View>
+                            </View>
+                          )
+                        })}
+                      </View>
+                    </View>
+                  )}
+
+                  {detailItem.status === "new" && (
                     <View style={{ flexDirection: "row", gap: 12 }}>
                       <Pressable
                         onPress={() => {
