@@ -102,6 +102,7 @@ export const queryKeys = {
     all: ["feedback"] as const,
     list: (params?: unknown) => ["feedback", "list", params] as const,
     detail: (id: string) => ["feedback", "detail", id] as const,
+    stats: (params?: unknown) => ["feedback", "stats", params] as const,
   },
 
   notifications: {

@@ -6,6 +6,7 @@ import { ChevronsLeft, PanelLeftOpen } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { useFeedbackStats } from "@/hooks/use-feedback";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-config";
@@ -33,6 +34,7 @@ export function SidebarNav({
 }: SidebarNavProps) {
   const pathname = usePathname();
   const { data: unreadCount } = useUnreadNotificationCount();
+  const { data: feedbackStats } = useFeedbackStats();
 
   return (
     <div
@@ -88,9 +90,13 @@ export function SidebarNav({
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
-          // The Notifications badge reflects the live unread count.
+          // Notifications shows live unread count; Feedback shows pending count.
           const badge =
-            item.href === "/notifications" ? unreadCount : item.badge;
+            item.href === "/notifications"
+              ? unreadCount
+              : item.href === "/feedback"
+                ? feedbackStats?.pending
+                : item.badge;
 
           return (
             <Link

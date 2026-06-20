@@ -31,6 +31,14 @@ const EDU_MEDIA_MIME_TYPES = [
   "video/quicktime",
 ];
 
+const FEEDBACK_ATTACHMENT_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "application/pdf",
+];
+
 const FIVE_MB = 5 * 1024 * 1024;
 const TEN_MB = 10 * 1024 * 1024;
 const FIFTY_MB = 50 * 1024 * 1024;
@@ -86,7 +94,25 @@ const educationalMediaUpload = multer({
   },
 });
 
+const feedbackAttachmentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: TEN_MB },
+  fileFilter: (_req, file, cb) => {
+    if (FEEDBACK_ATTACHMENT_MIME_TYPES.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(
+        new ApiError(
+          "Invalid file type. Allowed: JPEG, PNG, WebP, AVIF, PDF",
+          400,
+        ),
+      );
+    }
+  },
+});
+
 export const uploadAvatar = imageUpload.single("avatar");
+export const uploadFeedbackAttachment = feedbackAttachmentUpload.single("file");
 export const uploadPhoto = imageUpload.single("photo");
 export const uploadCsv = csvUpload.single("file");
 export const uploadEducationalMedia = educationalMediaUpload.single("media");
