@@ -29,6 +29,7 @@ import {
 } from "@/hooks/use-hews";
 import { useAdminUpdateProfile, useDeactivateProfile, useProfile } from "@/hooks/use-profiles";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { useConfirm } from "@/providers/confirm-provider";
 import { getErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/api";
@@ -78,8 +79,16 @@ export default function UserDetailPage() {
     );
   };
 
-  const handleDeactivate = () => {
-    if (!confirm("Deactivate this user? They will no longer be able to sign in.")) return;
+  const confirm = useConfirm();
+
+  const handleDeactivate = async () => {
+    const ok = await confirm({
+      title: "Deactivate user",
+      description: "This user will no longer be able to sign in.",
+      confirmText: "Deactivate",
+      variant: "destructive",
+    });
+    if (!ok) return;
     deactivate.mutate(id, {
       onSuccess: () => {
         toast.success("User deactivated");
@@ -195,6 +204,7 @@ function HewAssignments({ hewProfileId }: { hewProfileId: string }) {
   const endKebele = useEndHewKebeleAssignment(hewProfileId);
   const addCaregiver = useCreateHewCaregiverAssignment(hewProfileId);
   const removeCaregiver = useRemoveHewCaregiverAssignment(hewProfileId);
+  const confirm = useConfirm();
 
   const [area, setArea] = useState<AreaValue>(EMPTY_AREA);
   const [isPrimary, setIsPrimary] = useState(false);
@@ -280,12 +290,20 @@ function HewAssignments({ hewProfileId }: { hewProfileId: string }) {
                         size="sm"
                         className="text-destructive hover:text-destructive"
                         disabled={endKebele.isPending}
-                        onClick={() =>
+                        onClick={async () => {
+                          const ok = await confirm({
+                            title: "End kebele assignment",
+                            description:
+                              "This HEW will no longer be assigned to this kebele.",
+                            confirmText: "End assignment",
+                            variant: "destructive",
+                          });
+                          if (!ok) return;
                           endKebele.mutate(a.id, {
                             onSuccess: () => toast.success("Assignment ended"),
                             onError: (e) => toast.error(getErrorMessage(e)),
-                          })
-                        }
+                          });
+                        }}
                       >
                         <Trash2 className="size-4" />
                         End
@@ -356,12 +374,20 @@ function HewAssignments({ hewProfileId }: { hewProfileId: string }) {
                       size="sm"
                       className="text-destructive hover:text-destructive"
                       disabled={removeCaregiver.isPending}
-                      onClick={() =>
+                      onClick={async () => {
+                        const ok = await confirm({
+                          title: "Remove caregiver",
+                          description:
+                            "This caregiver will be unlinked from the HEW.",
+                          confirmText: "Remove",
+                          variant: "destructive",
+                        });
+                        if (!ok) return;
                         removeCaregiver.mutate(a.id, {
                           onSuccess: () => toast.success("Caregiver unlinked"),
                           onError: (e) => toast.error(getErrorMessage(e)),
-                        })
-                      }
+                        });
+                      }}
                     >
                       <Trash2 className="size-4" />
                       Remove

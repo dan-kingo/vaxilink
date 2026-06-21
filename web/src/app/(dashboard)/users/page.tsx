@@ -27,6 +27,7 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useDeactivateProfile, useProfiles } from "@/hooks/use-profiles";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { useConfirm } from "@/providers/confirm-provider";
 import { getErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/api";
@@ -67,15 +68,20 @@ export default function UsersPage() {
 
   const { data, isLoading } = useProfiles(params);
   const deactivate = useDeactivateProfile();
+  const confirm = useConfirm();
 
   const rows = data?.data ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
-  const handleDeactivate = (profile: Profile) => {
-    if (!confirm(`Deactivate ${profile.full_name}? They will no longer be able to sign in.`)) {
-      return;
-    }
+  const handleDeactivate = async (profile: Profile) => {
+    const ok = await confirm({
+      title: "Deactivate user",
+      description: `${profile.full_name} will no longer be able to sign in.`,
+      confirmText: "Deactivate",
+      variant: "destructive",
+    });
+    if (!ok) return;
     deactivate.mutate(profile.id, {
       onSuccess: () => toast.success("User deactivated"),
       onError: (e) => toast.error(getErrorMessage(e)),

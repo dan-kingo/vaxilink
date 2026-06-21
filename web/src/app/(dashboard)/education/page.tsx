@@ -59,6 +59,7 @@ import {
   usePublishContent,
 } from "@/hooks/use-educational-content";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { useConfirm } from "@/providers/confirm-provider";
 import { getErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import type { EducationalContent, ListContentParams } from "@/types/models";
@@ -193,6 +194,7 @@ export default function EducationContentPage() {
   const { data: stats, isLoading: statsLoading } = useContentStats(statsParams);
   const remove = useDeleteContent();
   const publish = usePublishContent();
+  const confirm = useConfirm();
 
   const items = data?.data ?? [];
   const total = data?.total ?? 0;
@@ -211,11 +213,19 @@ export default function EducationContentPage() {
     resetPage();
   };
 
-  const handleDelete = (c: EducationalContent) =>
+  const handleDelete = async (c: EducationalContent) => {
+    const ok = await confirm({
+      title: "Delete content",
+      description: `"${c.title}" will be permanently deleted.`,
+      confirmText: "Delete",
+      variant: "destructive",
+    });
+    if (!ok) return;
     remove.mutate(c.id, {
       onSuccess: () => toast.success("Content deleted"),
       onError: (e) => toast.error(getErrorMessage(e)),
     });
+  };
 
   const handlePublishToggle = (c: EducationalContent) =>
     publish.mutate(

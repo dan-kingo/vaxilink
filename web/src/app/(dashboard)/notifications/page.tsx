@@ -53,6 +53,7 @@ import {
   useResolveNotification,
 } from "@/hooks/use-notifications";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { useConfirm } from "@/providers/confirm-provider";
 import { getErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import type {
@@ -214,6 +215,7 @@ export default function NotificationsPage() {
   const markRead = useMarkNotificationRead();
   const resolve = useResolveNotification();
   const remove = useDeleteNotification();
+  const confirm = useConfirm();
 
   const notifications = data?.data ?? [];
   const total = data?.total ?? 0;
@@ -258,11 +260,19 @@ export default function NotificationsPage() {
       onError: (e) => toast.error(getErrorMessage(e)),
     });
 
-  const handleDelete = (n: Notification) =>
+  const handleDelete = async (n: Notification) => {
+    const ok = await confirm({
+      title: "Delete notification",
+      description: "This notification will be permanently removed.",
+      confirmText: "Delete",
+      variant: "destructive",
+    });
+    if (!ok) return;
     remove.mutate(n.id, {
       onSuccess: () => toast.success("Notification deleted"),
       onError: (e) => toast.error(getErrorMessage(e)),
     });
+  };
 
   const categoryCounts = stats?.categories;
 

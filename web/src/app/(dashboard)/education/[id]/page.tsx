@@ -51,6 +51,7 @@ import {
   useUploadThumbnail,
 } from "@/hooks/use-educational-content";
 import { usePageHeader } from "@/hooks/use-page-header";
+import { useConfirm } from "@/providers/confirm-provider";
 import { getErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import type {
@@ -439,6 +440,7 @@ function MediaAttachments({ content }: { content: EducationalContentDetail }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const add = useAddContentAttachment();
   const remove = useDeleteContentAttachment();
+  const confirm = useConfirm();
   const [dragOver, setDragOver] = useState(false);
 
   const upload = (file: File) =>
@@ -507,15 +509,22 @@ function MediaAttachments({ content }: { content: EducationalContentDetail }) {
               <AttachmentTile
                 key={a.id}
                 attachment={a}
-                onRemove={() =>
+                onRemove={async () => {
+                  const ok = await confirm({
+                    title: "Remove attachment",
+                    description: `"${a.file_name}" will be removed from this content.`,
+                    confirmText: "Remove",
+                    variant: "destructive",
+                  });
+                  if (!ok) return;
                   remove.mutate(
                     { id: content.id, attachmentId: a.id },
                     {
                       onSuccess: () => toast.success("Attachment removed"),
                       onError: (err) => toast.error(getErrorMessage(err)),
                     },
-                  )
-                }
+                  );
+                }}
               />
             ))}
           </div>
