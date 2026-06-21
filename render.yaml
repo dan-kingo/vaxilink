@@ -1,0 +1,32 @@
+# Render Blueprint for the VaxiLink backend (Express API).
+# Render reads this file from the repo root. After connecting the repo, set the
+# secret env vars (marked sync:false) in the Render dashboard.
+#
+# Note: the Free plan spins the service down after ~15 min idle (cold start
+# ~50s) and pauses the in-app reminder worker while asleep. See docs/DEPLOYMENT.md
+# for a keep-alive cron and non-sleeping free alternatives (Koyeb / Railway).
+services:
+  - type: web
+    name: vaxilink-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # PORT is injected by Render automatically; the app reads process.env.PORT.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EXPO_ACCESS_TOKEN
+        sync: false

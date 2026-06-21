@@ -6,7 +6,7 @@ import {
   Pressable,
   ActivityIndicator,
 } from "react-native"
-import MapView, { Marker } from "react-native-maps"
+import MapView, { Marker, UrlTile } from "react-native-maps"
 import { router, useFocusEffect } from "expo-router"
 import * as Location from "expo-location"
 import { useTranslation } from "react-i18next"
@@ -188,6 +188,14 @@ export default function HouseholdOnboardingScreen() {
               showsUserLocation={false}
               showsMyLocationButton={false}
             >
+              {/* OpenStreetMap tiles overlay the (keyless) base map so the map
+                  renders without a Google Maps API key — same approach as the
+                  Find Clinics screen. */}
+              <UrlTile
+                urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                maximumZ={19}
+                tileSize={256}
+              />
               {markerCoord && (
                 <Marker
                   coordinate={markerCoord}

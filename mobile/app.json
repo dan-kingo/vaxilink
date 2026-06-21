@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "VaxiLink",
+    "slug": "vaxilink",
     "version": "1.0.0",
     "scheme": "vaxilink",
     "orientation": "portrait",
@@ -15,11 +15,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "config": {
-        "googleMapsApiKey": ""
-      }
+      "bundleIdentifier": "com.vaxilink.app"
     },
     "android": {
+      "package": "com.vaxilink.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -38,8 +38,21 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-sqlite",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VaxiLink uses your location to place your household on the map."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VaxiLink needs access to your photos so you can set a profile picture.",
+          "cameraPermission": "VaxiLink needs camera access so you can take a profile picture."
+        }
+      ],
+      "expo-notifications"
     ]
   }
 }
