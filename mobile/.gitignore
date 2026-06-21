@@ -18,6 +18,13 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# FCM / Firebase service-account private keys (real secrets — never commit).
+# Note: google-services.json is NOT ignored on purpose — EAS needs it at build
+# time and it ships inside the APK anyway.
+*-service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
 # Metro
 .metro-health-check*
 

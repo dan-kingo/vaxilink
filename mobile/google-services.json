@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "341504734979",
+    "project_id": "vaxilink-3ed2c",
+    "storage_bucket": "vaxilink-3ed2c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341504734979:android:e3a73c0f7a89c4e4599b36",
+        "android_client_info": {
+          "package_name": "com.vaxilink.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnVlLQQ42eK_-5jsqDQYbziguTsWrWVos"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

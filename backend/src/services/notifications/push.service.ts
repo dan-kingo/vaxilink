@@ -1,8 +1,14 @@
 import { Expo } from "expo-server-sdk";
 import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk";
 import { getSupabaseClient } from "../../database/index.js";
+import config from "../../config/index.js";
 
-const expo = new Expo();
+// Pass the access token only when set. Without it, pushes still send (fine until
+// you enable "Enhanced Security for Push Notifications" in your Expo account,
+// after which the token becomes required).
+const expo = new Expo(
+  config.expoAccessToken ? { accessToken: config.expoAccessToken } : {},
+);
 
 type PushPayload = {
   title: string;
