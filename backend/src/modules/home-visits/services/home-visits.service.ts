@@ -113,13 +113,17 @@ export async function deleteHomeVisit(id: string): Promise<void> {
 }
 
 export async function completeHomeVisit(id: string, notes?: string | null | undefined): Promise<HomeVisit> {
+  const payload: Record<string, unknown> = {
+    status: "completed",
+    completed_at: new Date().toISOString(),
+  };
+  // Only touch notes when the caller actually sent them — otherwise completing a
+  // visit would wipe notes captured earlier in the field.
+  if (notes !== undefined) payload.notes = notes;
+
   const { data, error } = await supabase
     .from("home_visits")
-    .update({
-      status: "completed",
-      completed_at: new Date().toISOString(),
-      notes: notes ?? null,
-    })
+    .update(payload)
     .eq("id", id)
     .select(SELECT_FIELDS)
     .single();

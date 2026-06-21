@@ -24,6 +24,9 @@ export const updateChildSchema = z.object({
   household_id: z.string().uuid().nullish(),
   photo_url: z.string().max(500).nullish(),
   is_active: z.boolean().optional(),
+  // Reassignment (e.g. household transfer) — restricted to HEW/admin in the
+  // controller, validated against an existing caregiver profile in the service.
+  caregiver_profile_id: z.string().uuid().optional(),
 });
 
 export const listChildrenQuerySchema = z.object({

@@ -42,6 +42,7 @@ export async function listVaccines() {
   const { data, error } = await supabase
     .from("vaccine_catalog")
     .select(SELECT_FIELDS)
+    .eq("is_active", true)
     .order("name", { ascending: true });
 
   if (error) throw new ApiError(error.message, 500);
@@ -84,9 +85,11 @@ export async function updateVaccine(id: string, updates: VaccineUpdate): Promise
 }
 
 export async function deleteVaccine(id: string): Promise<void> {
+  // Soft delete: immunization_schedule_rules and child_vaccine_records reference
+  // this row, so retire it instead of hard-deleting; listVaccines hides it.
   const { error } = await supabase
     .from("vaccine_catalog")
-    .delete()
+    .update({ is_active: false })
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);

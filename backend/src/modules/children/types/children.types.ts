@@ -41,4 +41,5 @@ export type ChildUpdate = {
   household_id?: string | null | undefined;
   photo_url?: string | null | undefined;
   is_active?: boolean | undefined;
+  caregiver_profile_id?: string | undefined;
 };

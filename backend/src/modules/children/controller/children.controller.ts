@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { sendSuccess, sendError } from "../../../utils/response.js";
+import ApiError from "../../../errors/ApiError.js";
 import {
   createChild,
   getChildById,
@@ -105,6 +106,13 @@ export async function updateChildController(
     // Caregivers may only update their own children; HEWs only children in their
     // assigned kebeles; admins anything.
     await assertCanAccessChild(req.user!, id);
+
+    // Reassigning a child to another caregiver is a controlled operation
+    // (household transfer) — caregivers must not move children off their own
+    // account, so only HEW/admin may set caregiver_profile_id.
+    if (input.caregiver_profile_id !== undefined && req.user?.role === "caregiver") {
+      throw new ApiError("Only a HEW or admin may reassign a child's caregiver", 403);
+    }
 
     const child = await updateChild(id, input);
     return sendSuccess(res, child);

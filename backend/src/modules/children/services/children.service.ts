@@ -198,7 +198,14 @@ export async function updateChild(id: string, updates: ChildUpdate): Promise<Chi
     "household_id",
     "photo_url",
     "is_active",
+    "caregiver_profile_id",
   ];
+
+  // Reassignment must reference a real caregiver profile (the controller already
+  // restricts who may send this field).
+  if (updates.caregiver_profile_id !== undefined) {
+    await verifyCaregiverProfile(updates.caregiver_profile_id);
+  }
 
   const payload: Record<string, unknown> = {};
   for (const field of safeFields) {

@@ -43,9 +43,12 @@ export async function listHewProfiles(params: {
   const from = (page - 1) * limit;
   const to = page * limit - 1;
 
+  // Inner-join the owning profile so deactivated HEWs (profiles.is_active =
+  // false, our soft-delete) are excluded; the embedded flag is stripped below.
   let query = supabase
     .from("hew_profiles")
-    .select(HEW_SELECT_FIELDS, { count: "exact" })
+    .select(`${HEW_SELECT_FIELDS}, profiles!inner(is_active)`, { count: "exact" })
+    .eq("profiles.is_active", true)
     .order("created_at", { ascending: false });
 
   if (params.q) query = query.ilike("employee_code", `%${params.q}%`);
@@ -53,8 +56,9 @@ export async function listHewProfiles(params: {
   const { data, count, error } = await query.range(from, to);
 
   if (error) throw new ApiError(error.message, 500);
+  const rows = ((data ?? []) as Record<string, unknown>[]).map(({ profiles, ...rest }) => rest);
   return {
-    data: (data as HewProfile[]) || [],
+    data: rows as HewProfile[],
     total: count || 0,
     page,
     limit,
@@ -96,10 +100,14 @@ export async function updateHewProfile(profileId: string, updates: HewProfileUpd
 }
 
 export async function deleteHewProfile(profileId: string): Promise<void> {
+  // Soft delete: deactivate the account rather than dropping the HEW extension
+  // row, which would cascade-delete their kebele/caregiver assignments. A
+  // deactivated HEW drops out of lists.
   const { error } = await supabase
-    .from("hew_profiles")
-    .delete()
-    .eq("profile_id", profileId);
+    .from("profiles")
+    .update({ is_active: false })
+    .eq("id", profileId)
+    .eq("role", "hew");
 
   if (error) throw new ApiError(error.message, 400);
 }

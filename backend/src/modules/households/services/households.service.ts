@@ -5,7 +5,7 @@ import type { Household, HouseholdCreate, HouseholdUpdate } from "../types/house
 const supabase = getSupabaseClient();
 
 const SELECT_FIELDS =
-  "id, household_code, region_id, zone_id, woreda_id, kebele_id, address_line, latitude, longitude, created_at, updated_at";
+  "id, household_code, region_id, zone_id, woreda_id, kebele_id, address_line, latitude, longitude, is_active, created_at, updated_at";
 
 async function verifyAreaChain(region_id: string, zone_id: string, woreda_id: string, kebele_id: string): Promise<void> {
   const { data: kebele, error: ke } = await supabase
@@ -95,6 +95,7 @@ export async function listHouseholds(params: {
   let query = supabase
     .from("households")
     .select(SELECT_FIELDS, { count: "exact" })
+    .eq("is_active", true)
     .order("created_at", { ascending: false });
 
   if (params.q) query = query.ilike("household_code", `%${params.q}%`);
@@ -150,9 +151,11 @@ export async function updateHousehold(id: string, updates: HouseholdUpdate): Pro
 }
 
 export async function deleteHousehold(id: string): Promise<void> {
+  // Soft delete: keep the row so children/caregivers referencing it are not
+  // orphaned; lists filter is_active = true by default.
   const { error } = await supabase
     .from("households")
-    .delete()
+    .update({ is_active: false })
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);

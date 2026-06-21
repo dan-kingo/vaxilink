@@ -363,21 +363,13 @@ export async function transitionWorkflow(
 }
 
 export async function incrementContentViews(id: string): Promise<{ views: number }> {
-  const { data, error } = await supabase
-    .from("educational_content")
-    .select("views")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) throw new ApiError(error.message, 500);
-  if (!data) throw new ApiError("Content not found", 404);
-
-  const views = ((data as { views: number }).views ?? 0) + 1;
-  const { error: updateErr } = await supabase
-    .from("educational_content")
-    .update({ views })
-    .eq("id", id);
-  if (updateErr) throw new ApiError(updateErr.message, 400);
-  return { views };
+  // Atomic increment (single UPDATE in the DB) so concurrent views don't clobber
+  // each other the way the old read-then-write did. See migration
+  // 20260621_increment_content_views.sql.
+  const { data, error } = await supabase.rpc("increment_content_views", { content_id: id });
+  if (error) throw new ApiError(error.message, 400);
+  if (data === null || data === undefined) throw new ApiError("Content not found", 404);
+  return { views: data as number };
 }
 
 // --- Media (single legacy media_url) ----------------------------------------

@@ -30,9 +30,13 @@ export async function listCaregiverProfiles(params: {
   const from = (page - 1) * limit;
   const to = page * limit - 1;
 
+  // Inner-join the owning profile so deactivated caregivers (profiles.is_active
+  // = false, our soft-delete) are excluded; the embedded flag is stripped below
+  // to keep the returned shape unchanged.
   let query = supabase
     .from("caregiver_profiles")
-    .select(SELECT_FIELDS, { count: "exact" })
+    .select(`${SELECT_FIELDS}, profiles!inner(is_active)`, { count: "exact" })
+    .eq("profiles.is_active", true)
     .order("created_at", { ascending: false });
 
   if (params.household_id) query = query.eq("household_id", params.household_id);
@@ -40,8 +44,9 @@ export async function listCaregiverProfiles(params: {
   const { data, count, error } = await query.range(from, to);
 
   if (error) throw new ApiError(error.message, 500);
+  const rows = ((data ?? []) as Record<string, unknown>[]).map(({ profiles, ...rest }) => rest);
   return {
-    data: (data as CaregiverProfile[]) || [],
+    data: rows as CaregiverProfile[],
     total: count || 0,
     page,
     limit,
@@ -91,10 +96,14 @@ export async function updateCaregiverProfile(profileId: string, updates: Caregiv
 }
 
 export async function deleteCaregiverProfile(profileId: string): Promise<void> {
+  // Soft delete: deactivate the account rather than dropping the caregiver
+  // extension row, which would lose contact data and detach the children that
+  // reference this caregiver. Deactivated caregivers drop out of lists.
   const { error } = await supabase
-    .from("caregiver_profiles")
-    .delete()
-    .eq("profile_id", profileId);
+    .from("profiles")
+    .update({ is_active: false })
+    .eq("id", profileId)
+    .eq("role", "caregiver");
 
   if (error) throw new ApiError(error.message, 400);
 }
