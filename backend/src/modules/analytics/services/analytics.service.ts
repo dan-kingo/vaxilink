@@ -10,6 +10,14 @@ import type {
   ZeroDoseChild,
   ZeroDoseParams,
 } from "../types/analytics.types.js";
+import {
+  computeScheduleForChild,
+  mandatoryRuleKeys,
+  isFullyVaccinated,
+  ruleKey,
+  type EngineRule,
+  type EngineRecord,
+} from "../../../shared/services/schedule-engine.js";
 
 const supabase = getSupabaseClient();
 
@@ -177,6 +185,13 @@ export async function getCoverage(
 
   const areaField = `children.${level}_id`;
 
+  // Mandatory dose keys (vaccine:dose) — used to compute true "fully vaccinated"
+  // (every mandatory dose given), distinct from "vaccinated" (≥1 dose).
+  const { data: scheduleRules } = await supabase
+    .from("immunization_schedule_rules")
+    .select("vaccine_id, dose_number, is_mandatory");
+  const mandatoryKeys = mandatoryRuleKeys(scheduleRules ?? []);
+
   const results: CoverageStats[] = [];
 
   for (const area of areas) {
@@ -228,22 +243,36 @@ export async function getCoverage(
 
     let recordsQuery = supabase
       .from("child_vaccine_records")
-      .select("child_id")
+      .select("child_id, vaccine_id, dose_number")
       .in("child_id", childIds);
     if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
     if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
     const { data: records } = await recordsQuery;
 
     const vaccinatedSet = new Set<string>();
+    const keysByChild = new Map<string, Set<string>>();
     if (records) {
       for (const r of records) {
         vaccinatedSet.add(r.child_id);
+        const keys = keysByChild.get(r.child_id) ?? new Set<string>();
+        keys.add(ruleKey(r.vaccine_id, r.dose_number));
+        keysByChild.set(r.child_id, keys);
       }
     }
 
     const vaccinatedChildren = vaccinatedSet.size;
     const zeroDoseChildren = totalChildren - vaccinatedChildren;
     const coveragePercentage = Math.round((vaccinatedChildren / totalChildren) * 100 * 100) / 100;
+
+    // True "fully vaccinated": every mandatory dose recorded for the child.
+    let fullyVaccinated = 0;
+    if (mandatoryKeys.length > 0) {
+      for (const childId of vaccinatedSet) {
+        if (isFullyVaccinated(mandatoryKeys, keysByChild.get(childId) ?? new Set())) {
+          fullyVaccinated++;
+        }
+      }
+    }
 
     results.push({
       area_id: areaId,
@@ -252,7 +281,7 @@ export async function getCoverage(
       total_children: totalChildren,
       vaccinated_children: vaccinatedChildren,
       coverage_percentage: coveragePercentage,
-      fully_vaccinated: vaccinatedChildren,
+      fully_vaccinated: fullyVaccinated,
       zero_dose_children: zeroDoseChildren,
     });
   }
@@ -420,11 +449,20 @@ export async function getDefaulters(
 
   const { data: rules } = await supabase
     .from("immunization_schedule_rules")
-    .select("vaccine_id, dose_number, recommended_age_days, grace_period_days");
+    .select("vaccine_id, dose_number, recommended_age_days, minimum_interval_days, grace_period_days, is_mandatory");
 
   if (!rules || rules.length === 0) {
     return { data: [], total: 0, page, limit };
   }
+
+  const engineRules: EngineRule[] = rules.map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    recommended_age_days: r.recommended_age_days,
+    minimum_interval_days: r.minimum_interval_days,
+    grace_period_days: r.grace_period_days,
+    is_mandatory: r.is_mandatory,
+  }));
 
   const { data: vaccines } = await supabase
     .from("vaccine_catalog")
@@ -457,16 +495,15 @@ export async function getDefaulters(
 
   const { data: records } = await supabase
     .from("child_vaccine_records")
-    .select("child_id, vaccine_id, dose_number")
+    .select("child_id, vaccine_id, dose_number, administered_on")
     .in("child_id", childIds);
 
-  const givenMap = new Map<string, Set<string>>();
+  const recordsByChild = new Map<string, EngineRecord[]>();
   if (records) {
     for (const r of records) {
-      if (!givenMap.has(r.child_id)) {
-        givenMap.set(r.child_id, new Set());
-      }
-      givenMap.get(r.child_id)!.add(`${r.vaccine_id}:d${r.dose_number}`);
+      const list = recordsByChild.get(r.child_id) ?? [];
+      list.push({ vaccine_id: r.vaccine_id, dose_number: r.dose_number, administered_on: r.administered_on });
+      recordsByChild.set(r.child_id, list);
     }
   }
 
@@ -520,38 +557,44 @@ export async function getDefaulters(
   }
 
   const now = new Date();
+  const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const allDefaulters: DefaulterChild[] = [];
 
   for (const child of children) {
     const childId = child.id;
-    const childDob = new Date(child.date_of_birth);
-    const ageDays = Math.floor((now.getTime() - childDob.getTime()) / (1000 * 60 * 60 * 24));
+    const ageDays = Math.floor((now.getTime() - new Date(child.date_of_birth).getTime()) / (1000 * 60 * 60 * 24));
     const ageMonths = Math.floor(ageDays / 30.44);
 
-    const givenDoses = givenMap.get(childId) ?? new Set();
     const caregiver = child.caregiver_profile_id ? caregiversMap.get(child.caregiver_profile_id) : undefined;
 
-    for (const rule of rules) {
-      const doseKey = `${rule.vaccine_id}:d${rule.dose_number}`;
-      if (givenDoses.has(doseKey)) continue;
+    const doses = computeScheduleForChild({
+      dateOfBirth: child.date_of_birth,
+      rules: engineRules,
+      records: recordsByChild.get(childId) ?? [],
+      asOf: now,
+    });
 
-      const graceEnd = rule.recommended_age_days + (rule.grace_period_days ?? 0);
-      if (ageDays > graceEnd) {
-        allDefaulters.push({
-          id: childId,
-          first_name: child.first_name,
-          last_name: child.last_name ?? null,
-          date_of_birth: child.date_of_birth,
-          age_months: ageMonths,
-          missed_vaccine: vaccineMap.get(rule.vaccine_id) ?? "Unknown",
-          missed_dose_number: rule.dose_number,
-          days_overdue: ageDays - graceEnd,
-          caregiver_name: caregiver?.full_name ?? null,
-          caregiver_phone: caregiver?.phone ?? null,
-          kebele_name: kebeleMap.get(child.kebele_id) ?? null,
-          woreda_name: woredaMap.get(child.woreda_id) ?? null,
-        });
-      }
+    for (const dose of doses) {
+      if (!dose.is_overdue) continue;
+
+      const graceEndMs = new Date(`${dose.due_date}T00:00:00.000Z`).getTime() +
+        dose.grace_period_days * 24 * 60 * 60 * 1000;
+      const daysOverdue = Math.floor((todayMs - graceEndMs) / (24 * 60 * 60 * 1000));
+
+      allDefaulters.push({
+        id: childId,
+        first_name: child.first_name,
+        last_name: child.last_name ?? null,
+        date_of_birth: child.date_of_birth,
+        age_months: ageMonths,
+        missed_vaccine: vaccineMap.get(dose.vaccine_id) ?? "Unknown",
+        missed_dose_number: dose.dose_number,
+        days_overdue: daysOverdue,
+        caregiver_name: caregiver?.full_name ?? null,
+        caregiver_phone: caregiver?.phone ?? null,
+        kebele_name: kebeleMap.get(child.kebele_id) ?? null,
+        woreda_name: woredaMap.get(child.woreda_id) ?? null,
+      });
     }
   }
 

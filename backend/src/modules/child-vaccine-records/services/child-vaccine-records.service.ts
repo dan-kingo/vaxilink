@@ -13,7 +13,7 @@ export async function createVaccineRecord(
 ): Promise<ChildVaccineRecord> {
   const { data: child, error: childError } = await supabase
     .from("children")
-    .select("id")
+    .select("id, date_of_birth")
     .eq("id", input.child_id)
     .maybeSingle();
 
@@ -28,6 +28,52 @@ export async function createVaccineRecord(
 
   if (vaccineError) throw new ApiError(vaccineError.message, 500);
   if (!vaccine) throw new ApiError("Vaccine not found", 404);
+
+  // --- Clinical validation (G8) ---
+
+  // Date sanity: not in the future, not before the child was born.
+  const today = new Date().toISOString().slice(0, 10);
+  if (input.administered_on > today) {
+    throw new ApiError("administered_on cannot be in the future", 400);
+  }
+  if (input.administered_on < child.date_of_birth) {
+    throw new ApiError("administered_on cannot be before the child's date of birth", 400);
+  }
+
+  // The (vaccine, dose) must correspond to a defined schedule rule.
+  const { data: rule, error: ruleError } = await supabase
+    .from("immunization_schedule_rules")
+    .select("id")
+    .eq("vaccine_id", input.vaccine_id)
+    .eq("dose_number", input.dose_number)
+    .maybeSingle();
+
+  if (ruleError) throw new ApiError(ruleError.message, 500);
+  if (!rule) {
+    throw new ApiError(
+      `No schedule rule defines dose ${input.dose_number} for this vaccine`,
+      400,
+    );
+  }
+
+  // Doses must be recorded in order: dose N-1 must already exist before dose N.
+  if (input.dose_number > 1) {
+    const { data: prevDose, error: prevError } = await supabase
+      .from("child_vaccine_records")
+      .select("id")
+      .eq("child_id", input.child_id)
+      .eq("vaccine_id", input.vaccine_id)
+      .eq("dose_number", input.dose_number - 1)
+      .maybeSingle();
+
+    if (prevError) throw new ApiError(prevError.message, 500);
+    if (!prevDose) {
+      throw new ApiError(
+        `Dose ${input.dose_number - 1} must be recorded before dose ${input.dose_number}`,
+        400,
+      );
+    }
+  }
 
   const { data, error } = await supabase
     .from("child_vaccine_records")

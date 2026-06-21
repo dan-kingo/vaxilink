@@ -1,6 +1,11 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type { ScheduleRule, ScheduleRuleCreate, ScheduleRuleUpdate, ComputedDose } from "../types/schedules.types.js";
+import {
+  computeScheduleForChild,
+  type EngineRule,
+  type EngineRecord,
+} from "../../../shared/services/schedule-engine.js";
 
 const supabase = getSupabaseClient();
 
@@ -103,12 +108,23 @@ export async function deleteScheduleRule(id: string): Promise<void> {
 
 // --- Computed Schedule ---
 
-function daysToAgeLabel(days: number): string {
-  if (days === 0) return "At birth";
-  const weeks = Math.floor(days / 7);
-  const months = Math.floor(days / 30);
-  if (months >= 1) return `${months} month${months > 1 ? "s" : ""}`;
-  return `${weeks} week${weeks > 1 ? "s" : ""}`;
+/**
+ * Human-readable age label. Uses weeks for early infancy (EPI doses at 6/10/14
+ * weeks), months up to a year, then years — so 42 days reads "6 weeks", not
+ * "1 month".
+ */
+export function daysToAgeLabel(days: number): string {
+  if (days <= 0) return "At birth";
+  if (days < 140) {
+    const weeks = Math.round(days / 7);
+    return `${weeks} week${weeks !== 1 ? "s" : ""}`;
+  }
+  if (days < 365) {
+    const months = Math.round(days / 30.44);
+    return `${months} month${months !== 1 ? "s" : ""}`;
+  }
+  const years = Math.floor(days / 365);
+  return `${years} year${years !== 1 ? "s" : ""}`;
 }
 
 export async function computeChildSchedule(childId: string): Promise<ComputedDose[]> {
@@ -121,10 +137,6 @@ export async function computeChildSchedule(childId: string): Promise<ComputedDos
   if (childError) throw new ApiError(childError.message, 500);
   if (!child) throw new ApiError("Child not found", 404);
 
-  const dob = new Date(child.date_of_birth);
-  const today = new Date();
-  const ageInDays = Math.floor((today.getTime() - dob.getTime()) / (1000 * 60 * 60 * 24));
-
   const { data: records, error: recordsError } = await supabase
     .from("child_vaccine_records")
     .select("vaccine_id, dose_number, administered_on")
@@ -132,62 +144,61 @@ export async function computeChildSchedule(childId: string): Promise<ComputedDos
 
   if (recordsError) throw new ApiError(recordsError.message, 500);
 
-  const givenMap = new Map<string, { dose_number: number; administered_on: string }>();
-  if (records) {
-    for (const r of records) {
-      const key = `${r.vaccine_id}-d${r.dose_number}`;
-      givenMap.set(key, { dose_number: r.dose_number, administered_on: r.administered_on });
-    }
-  }
-
   const { data: rules, error: rulesError } = await supabase
     .from("immunization_schedule_rules")
     .select(`
       ${SELECT_FIELDS},
       vaccine:vaccine_catalog(code, name)
-    `)
-    .order("recommended_age_days", { ascending: true })
-    .order("dose_number", { ascending: true });
+    `);
 
   if (rulesError) throw new ApiError(rulesError.message, 500);
   if (!rules) return [];
 
-  const result: ComputedDose[] = [];
-
+  // Vaccine code/name lookup from the joined catalog.
+  const vaccineInfo = new Map<string, { code: string; name: string }>();
+  const engineRules: EngineRule[] = [];
   for (const rule of rules) {
     const vaccineRaw = rule.vaccine as unknown;
     const vax = (Array.isArray(vaccineRaw) ? vaccineRaw[0] : vaccineRaw) as { code: string; name: string } | undefined;
     if (!vax) continue;
-
-    const key = `${rule.vaccine_id}-d${rule.dose_number}`;
-    const given = givenMap.get(key);
-
-    const dueDate = new Date(dob);
-    dueDate.setDate(dueDate.getDate() + rule.recommended_age_days);
-
-    let status: "given" | "due" | "upcoming";
-
-    if (given) {
-      status = "given";
-    } else if (ageInDays >= rule.recommended_age_days) {
-      status = "due";
-    } else {
-      status = "upcoming";
-    }
-
-    const isOverdue = status === "due" && ageInDays > rule.recommended_age_days + rule.grace_period_days;
-
-    result.push({
+    vaccineInfo.set(rule.vaccine_id, vax);
+    engineRules.push({
       vaccine_id: rule.vaccine_id,
-      vaccine_code: vax.code,
-      vaccine_name: vax.name,
       dose_number: rule.dose_number,
       recommended_age_days: rule.recommended_age_days,
-      recommended_age_label: daysToAgeLabel(rule.recommended_age_days),
-      due_date: dueDate.toISOString().split("T")[0]!,
-      status,
-      given_on: given ? given.administered_on : null,
-      is_overdue: isOverdue,
+      minimum_interval_days: rule.minimum_interval_days,
+      grace_period_days: rule.grace_period_days,
+      is_mandatory: rule.is_mandatory,
+    });
+  }
+
+  const engineRecords: EngineRecord[] = (records ?? []).map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    administered_on: r.administered_on,
+  }));
+
+  const doses = computeScheduleForChild({
+    dateOfBirth: child.date_of_birth,
+    rules: engineRules,
+    records: engineRecords,
+  });
+
+  const result: ComputedDose[] = [];
+  for (const dose of doses) {
+    const vax = vaccineInfo.get(dose.vaccine_id);
+    if (!vax) continue;
+    result.push({
+      vaccine_id: dose.vaccine_id,
+      vaccine_code: vax.code,
+      vaccine_name: vax.name,
+      dose_number: dose.dose_number,
+      recommended_age_days: dose.recommended_age_days,
+      recommended_age_label: daysToAgeLabel(dose.recommended_age_days),
+      due_date: dose.due_date,
+      status: dose.status,
+      given_on: dose.given_on,
+      is_overdue: dose.is_overdue,
     });
   }
 

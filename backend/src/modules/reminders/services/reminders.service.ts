@@ -1,8 +1,27 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type { Reminder, ReminderCreate, ReminderUpdate, ReminderWithChild } from "../types/reminders.types.js";
+import {
+  computeScheduleForChild,
+  type EngineRule,
+  type EngineRecord,
+} from "../../../shared/services/schedule-engine.js";
 
 const supabase = getSupabaseClient();
+
+type ChildRow = { id: string; date_of_birth: string };
+type RecordRow = { child_id: string; vaccine_id: string; dose_number: number; administered_on: string };
+
+/** Group vaccine records by child id into engine-ready records. */
+function groupRecordsByChild(records: RecordRow[] | null): Map<string, EngineRecord[]> {
+  const map = new Map<string, EngineRecord[]>();
+  for (const r of records ?? []) {
+    const list = map.get(r.child_id) ?? [];
+    list.push({ vaccine_id: r.vaccine_id, dose_number: r.dose_number, administered_on: r.administered_on });
+    map.set(r.child_id, list);
+  }
+  return map;
+}
 
 const SELECT_FIELDS =
   "id, child_id, vaccine_id, due_date, reminder_type, channel, status, scheduled_at, sent_at, payload, created_at, updated_at";
@@ -175,23 +194,24 @@ export async function generateUpcomingReminders(): Promise<number> {
 
   const { data: records } = await supabase
     .from("child_vaccine_records")
-    .select("child_id, vaccine_id, dose_number");
+    .select("child_id, vaccine_id, dose_number, administered_on");
 
-  const givenMap = new Map<string, Set<number>>();
-  if (records) {
-    for (const r of records) {
-      if (!givenMap.has(r.child_id)) {
-        givenMap.set(r.child_id, new Set());
-      }
-      givenMap.get(r.child_id)!.add(r.dose_number);
-    }
-  }
+  const recordsByChild = groupRecordsByChild(records as RecordRow[] | null);
 
   const { data: rules } = await supabase
     .from("immunization_schedule_rules")
-    .select("vaccine_id, dose_number, recommended_age_days");
+    .select("vaccine_id, dose_number, recommended_age_days, minimum_interval_days, grace_period_days, is_mandatory");
 
-  if (!rules) return 0;
+  if (!rules || rules.length === 0) return 0;
+
+  const engineRules: EngineRule[] = rules.map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    recommended_age_days: r.recommended_age_days,
+    minimum_interval_days: r.minimum_interval_days,
+    grace_period_days: r.grace_period_days,
+    is_mandatory: r.is_mandatory,
+  }));
 
   const { data: existing } = await supabase
     .from("reminders")
@@ -214,33 +234,29 @@ export async function generateUpcomingReminders(): Promise<number> {
     payload: Record<string, unknown>;
   }[] = [];
 
-  for (const child of children) {
-    const dob = new Date(child.date_of_birth);
-    const ageDays = Math.floor(
-      (today.getTime() - dob.getTime()) / (1000 * 60 * 60 * 24),
-    );
+  for (const child of children as ChildRow[]) {
+    const doses = computeScheduleForChild({
+      dateOfBirth: child.date_of_birth,
+      rules: engineRules,
+      records: recordsByChild.get(child.id) ?? [],
+      asOf: today,
+    });
 
-    const givenDoses = givenMap.get(child.id) ?? new Set();
-
-    for (const rule of rules) {
-      if (givenDoses.has(rule.dose_number)) continue;
-
-      const dueDate = new Date(dob);
-      dueDate.setDate(dueDate.getDate() + rule.recommended_age_days);
-      const dueDateStr = dueDate.toISOString().split("T")[0]!;
-
-      if (dueDateStr < todayStr || dueDateStr > sevenDaysStr) continue;
-      if (existingSet.has(`${child.id}-${rule.vaccine_id}-${dueDateStr}`)) continue;
+    for (const dose of doses) {
+      if (dose.status === "given") continue;
+      // Coming due within the next 7 days (engine due_date is interval-aware).
+      if (dose.due_date < todayStr || dose.due_date > sevenDaysStr) continue;
+      if (existingSet.has(`${child.id}-${dose.vaccine_id}-${dose.due_date}`)) continue;
 
       remindersToCreate.push({
         child_id: child.id,
-        vaccine_id: rule.vaccine_id,
-        due_date: dueDateStr,
+        vaccine_id: dose.vaccine_id,
+        due_date: dose.due_date,
         reminder_type: "upcoming",
         channel: "push",
         payload: {
-          dose_number: rule.dose_number,
-          recommended_age_days: rule.recommended_age_days,
+          dose_number: dose.dose_number,
+          recommended_age_days: dose.recommended_age_days,
         },
       });
     }
@@ -257,7 +273,7 @@ export async function generateUpcomingReminders(): Promise<number> {
 }
 
 export async function generateMissedReminders(): Promise<number> {
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
 
   const { data: children, error: childError } = await supabase
     .from("children")
@@ -269,23 +285,24 @@ export async function generateMissedReminders(): Promise<number> {
 
   const { data: records } = await supabase
     .from("child_vaccine_records")
-    .select("child_id, vaccine_id, dose_number");
+    .select("child_id, vaccine_id, dose_number, administered_on");
 
-  const givenMap = new Map<string, Set<number>>();
-  if (records) {
-    for (const r of records) {
-      if (!givenMap.has(r.child_id)) {
-        givenMap.set(r.child_id, new Set());
-      }
-      givenMap.get(r.child_id)!.add(r.dose_number);
-    }
-  }
+  const recordsByChild = groupRecordsByChild(records as RecordRow[] | null);
 
   const { data: rules } = await supabase
     .from("immunization_schedule_rules")
-    .select("vaccine_id, dose_number, recommended_age_days, grace_period_days");
+    .select("vaccine_id, dose_number, recommended_age_days, minimum_interval_days, grace_period_days, is_mandatory");
 
-  if (!rules) return 0;
+  if (!rules || rules.length === 0) return 0;
+
+  const engineRules: EngineRule[] = rules.map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    recommended_age_days: r.recommended_age_days,
+    minimum_interval_days: r.minimum_interval_days,
+    grace_period_days: r.grace_period_days,
+    is_mandatory: r.is_mandatory,
+  }));
 
   const { data: existing } = await supabase
     .from("reminders")
@@ -308,40 +325,37 @@ export async function generateMissedReminders(): Promise<number> {
     payload: Record<string, unknown>;
   }[] = [];
 
-  for (const child of children) {
-    const dob = new Date(child.date_of_birth);
-    const ageDays = Math.floor(
-      (new Date().getTime() - dob.getTime()) / (1000 * 60 * 60 * 24),
-    );
+  const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
-    const givenDoses = givenMap.get(child.id) ?? new Set();
+  for (const child of children as ChildRow[]) {
+    const doses = computeScheduleForChild({
+      dateOfBirth: child.date_of_birth,
+      rules: engineRules,
+      records: recordsByChild.get(child.id) ?? [],
+      asOf: now,
+    });
 
-    for (const rule of rules) {
-      if (givenDoses.has(rule.dose_number)) continue;
+    for (const dose of doses) {
+      if (!dose.is_overdue) continue;
+      if (existingSet.has(`${child.id}-${dose.vaccine_id}`)) continue;
 
-      const ageAtDue = rule.recommended_age_days;
-      const graceEnd = ageAtDue + (rule.grace_period_days ?? 0);
+      // Days past the grace window (due_date + grace_period_days).
+      const graceEndMs = new Date(`${dose.due_date}T00:00:00.000Z`).getTime() +
+        dose.grace_period_days * 24 * 60 * 60 * 1000;
+      const daysOverdue = Math.floor((todayMs - graceEndMs) / (24 * 60 * 60 * 1000));
 
-      if (ageDays > graceEnd) {
-        if (existingSet.has(`${child.id}-${rule.vaccine_id}`)) continue;
-
-        const dueDate = new Date(dob);
-        dueDate.setDate(dueDate.getDate() + rule.recommended_age_days);
-        const dueDateStr = dueDate.toISOString().split("T")[0]!;
-
-        remindersToCreate.push({
-          child_id: child.id,
-          vaccine_id: rule.vaccine_id,
-          due_date: dueDateStr,
-          reminder_type: "missed",
-          channel: "push",
-          payload: {
-            dose_number: rule.dose_number,
-            recommended_age_days: rule.recommended_age_days,
-            days_overdue: ageDays - graceEnd,
-          },
-        });
-      }
+      remindersToCreate.push({
+        child_id: child.id,
+        vaccine_id: dose.vaccine_id,
+        due_date: dose.due_date,
+        reminder_type: "missed",
+        channel: "push",
+        payload: {
+          dose_number: dose.dose_number,
+          recommended_age_days: dose.recommended_age_days,
+          days_overdue: daysOverdue,
+        },
+      });
     }
   }
 

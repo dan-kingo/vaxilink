@@ -1,6 +1,12 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import type { ImmunizationCardData } from "../types/immunization-card.types.js";
+import {
+  computeScheduleForChild,
+  summarizeSchedule,
+  type EngineRule,
+  type EngineRecord,
+} from "../../../shared/services/schedule-engine.js";
 
 const supabase = getSupabaseClient();
 
@@ -60,12 +66,11 @@ export async function getImmunizationCardData(
     .eq("child_id", childId)
     .order("administered_on", { ascending: true });
 
-  const vaccineIds = [...new Set((vaccineRecords ?? []).map((r) => r.vaccine_id))];
-
+  // Load the full vaccine catalog once (it is small) so both administered and
+  // upcoming doses can be named without the previous, buggy size-guarded fetch.
   const { data: vaccines } = await supabase
     .from("vaccine_catalog")
-    .select("id, name")
-    .in("id", vaccineIds);
+    .select("id, name");
 
   const vaccineNameMap = new Map<string, string>();
   if (vaccines) {
@@ -100,59 +105,44 @@ export async function getImmunizationCardData(
     batch_number: r.batch_number ?? null,
   }));
 
-  // Upcoming doses
+  // Upcoming doses + summary, computed by the shared schedule engine so the
+  // card agrees with /schedules/compute, reminders, and analytics.
   const { data: rules } = await supabase
     .from("immunization_schedule_rules")
-    .select("vaccine_id, dose_number, recommended_age_days");
+    .select("vaccine_id, dose_number, recommended_age_days, minimum_interval_days, grace_period_days, is_mandatory");
 
-  const givenSet = new Set<string>();
-  for (const r of vaccineRecords ?? []) {
-    givenSet.add(`${r.vaccine_id}:d${r.dose_number}`);
-  }
+  const engineRules: EngineRule[] = (rules ?? []).map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    recommended_age_days: r.recommended_age_days,
+    minimum_interval_days: r.minimum_interval_days,
+    grace_period_days: r.grace_period_days,
+    is_mandatory: r.is_mandatory,
+  }));
 
-  const vaccineNamesAll = new Map<string, string>();
-  if (vaccineIds.length < 50) {
-    const { data: allVaccines } = await supabase
-      .from("vaccine_catalog")
-      .select("id, name");
+  const engineRecords: EngineRecord[] = (vaccineRecords ?? []).map((r) => ({
+    vaccine_id: r.vaccine_id,
+    dose_number: r.dose_number,
+    administered_on: r.administered_on,
+  }));
 
-    if (allVaccines) {
-      for (const v of allVaccines) {
-        vaccineNamesAll.set(v.id, v.name);
-      }
-    }
-  }
+  const doses = computeScheduleForChild({
+    dateOfBirth: child.date_of_birth,
+    rules: engineRules,
+    records: engineRecords,
+  });
 
-  const ageDays = Math.floor((now.getTime() - dob.getTime()) / (1000 * 60 * 60 * 24));
-  const upcoming: ImmunizationCardData["upcoming"] = [];
-  let totalDue = 0;
-  let totalUpcoming = 0;
+  const upcoming: ImmunizationCardData["upcoming"] = doses
+    .filter((d) => d.status !== "given")
+    .map((d) => ({
+      vaccine_name: vaccineNameMap.get(d.vaccine_id) ?? "Unknown",
+      dose_number: d.dose_number,
+      due_date: d.due_date,
+      // Surface overdue distinctly from plain "due" (previously never flagged).
+      status: d.is_overdue ? "overdue" : d.status,
+    }));
 
-  for (const rule of rules ?? []) {
-    const key = `${rule.vaccine_id}:d${rule.dose_number}`;
-    if (givenSet.has(key)) continue;
-
-    const dueDate = new Date(dob);
-    dueDate.setDate(dueDate.getDate() + rule.recommended_age_days);
-    const dueDateStr = dueDate.toISOString().split("T")[0]!;
-
-    const isDue = ageDays >= rule.recommended_age_days;
-    if (isDue) totalDue++;
-    else totalUpcoming++;
-
-    upcoming.push({
-      vaccine_name: vaccineNamesAll.get(rule.vaccine_id) ?? "Unknown",
-      dose_number: rule.dose_number,
-      due_date: dueDateStr,
-      status: isDue ? "due" : "upcoming",
-    });
-  }
-
-  const totalGiven = records.length;
-  const totalDoses = (rules ?? []).length;
-  const completionPercentage = totalDoses > 0
-    ? Math.round((totalGiven / totalDoses) * 100 * 100) / 100
-    : 0;
+  const summary = summarizeSchedule(doses);
 
   return {
     child: {
@@ -168,10 +158,13 @@ export async function getImmunizationCardData(
     records,
     upcoming,
     summary: {
-      total_given: totalGiven,
-      total_due: totalDue,
-      total_upcoming: totalUpcoming,
-      completion_percentage: completionPercentage,
+      // Administered doses on record (what the caregiver sees as "given").
+      total_given: records.length,
+      total_due: summary.total_due,
+      total_upcoming: summary.total_upcoming,
+      // Mandatory-based completion, clamped to ≤100% (never counts off-schedule
+      // records, so it can no longer exceed 100%).
+      completion_percentage: summary.completion_percentage,
     },
   };
 }
