@@ -64,6 +64,7 @@ const homeVisitSyncPayloadSchema = z.object({
 const syncChangeSchema = <T extends z.ZodTypeAny>(payloadSchema: T) =>
   z.object({
     local_id: z.string().min(1),
+    action: z.enum(["upsert", "delete"]).optional(),
     data: payloadSchema,
   });
 

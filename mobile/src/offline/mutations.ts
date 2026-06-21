@@ -71,3 +71,51 @@ export async function offlineWrite<T>(opts: WriteOptions<T>): Promise<T> {
     throw error
   }
 }
+
+type DeleteOptions = {
+  entity: SyncEntity
+  /** local_id echoed back in the server's per-item result. */
+  localId: string
+  /**
+   * Payload identifying the row to delete. Must carry enough to satisfy the
+   * /sync schema for the entity (notably the server `id`, and for vaccine
+   * records the child/vaccine/dose tuple) so the server can resolve the target.
+   */
+  payload: Record<string, unknown>
+  /** The live delete call. */
+  request: () => Promise<void>
+}
+
+/**
+ * Delete-behind helper: online, it performs the delete and drains the backlog;
+ * if the device is offline (or the request fails purely on connectivity), the
+ * delete is queued as a `delete` action and propagated on the next sync. The
+ * backend soft-deletes (children → inactive, visits → cancelled) so history is
+ * preserved. Unsynced deletes are never dropped.
+ */
+export async function offlineDelete(opts: DeleteOptions): Promise<void> {
+  const enqueue = (): void => {
+    useSyncStore.getState().enqueue({
+      entity: opts.entity,
+      action: "delete",
+      localId: opts.localId,
+      payload: opts.payload,
+    })
+  }
+
+  if (!useNetworkStore.getState().isConnected) {
+    enqueue()
+    return
+  }
+
+  try {
+    await opts.request()
+    void flushQueue()
+  } catch (error) {
+    if (isNetworkError(error)) {
+      enqueue()
+      return
+    }
+    throw error
+  }
+}

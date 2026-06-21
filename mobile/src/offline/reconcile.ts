@@ -17,7 +17,11 @@ export function reconcile(res: SyncResponse): void {
 }
 
 function touched(res: SyncResponse, entity: SyncEntity): boolean {
-  return Object.keys(res.mappings[entity]).length > 0 || res.changes[entity].length > 0
+  return (
+    Object.keys(res.mappings[entity]).length > 0 ||
+    res.changes[entity].length > 0 ||
+    (res.results[entity]?.length ?? 0) > 0
+  )
 }
 
 function invalidateAffected(res: SyncResponse): void {

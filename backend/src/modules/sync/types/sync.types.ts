@@ -4,9 +4,32 @@ export type SyncEntity =
   | "follow_ups"
   | "reminders";
 
+/** Whether a queued change creates/updates a row or removes it. */
+export type SyncAction = "upsert" | "delete";
+
 export type SyncChange<T> = {
   local_id: string;
+  action?: SyncAction | undefined;
   data: T;
+};
+
+/** Outcome of applying a single queued change, reported back per local_id. */
+export type SyncItemStatus = "applied" | "conflict" | "rejected";
+
+export type SyncItemResult = {
+  local_id: string;
+  status: SyncItemStatus;
+  /** Server id of the affected row (present for applied/conflict). */
+  server_id?: string | undefined;
+  /** Human-readable reason for a conflict/rejection. */
+  reason?: string | undefined;
+};
+
+export type SyncResults = {
+  children: SyncItemResult[];
+  vaccine_records: SyncItemResult[];
+  follow_ups: SyncItemResult[];
+  home_visits: SyncItemResult[];
 };
 
 export type SyncChanges = {
@@ -30,6 +53,8 @@ export type SyncMapping = {
 
 export type SyncResponse = {
   mappings: SyncMapping;
+  /** Per-item outcome for every change the client pushed, keyed by entity. */
+  results: SyncResults;
   changes: {
     children: Record<string, unknown>[];
     vaccine_records: Record<string, unknown>[];

@@ -10,17 +10,67 @@ import { getSupabaseClient } from "../../database/index.js";
 
 let intervalHandle: ReturnType<typeof setInterval> | null = null;
 
+/** Max delivery attempts before a reminder is parked as permanently failed. */
+const MAX_DELIVERY_ATTEMPTS = 5;
+
+/** Active HEW profile ids assigned to a kebele (used when no caregiver exists). */
+async function getKebeleHewProfileIds(kebeleId: string): Promise<string[]> {
+  const supabase = getSupabaseClient();
+  const { data } = await supabase
+    .from("hew_kebele_assignments")
+    .select("hew_profile_id")
+    .eq("kebele_id", kebeleId)
+    .is("ends_on", null);
+  return (data ?? []).map((row) => row.hew_profile_id as string);
+}
+
+/**
+ * Records a failed delivery: increments the attempt counter and either parks the
+ * reminder back in `pending` with an exponential-backoff window (retried by a
+ * later worker tick) or marks it `failed` once attempts are exhausted.
+ */
+async function recordDeliveryFailure(
+  reminderId: string,
+  payload: Record<string, unknown>,
+  attempts: number,
+): Promise<void> {
+  const nextAttempt = attempts + 1;
+  if (nextAttempt >= MAX_DELIVERY_ATTEMPTS) {
+    await updateReminder(reminderId, {
+      status: "failed",
+      payload: { ...payload, delivery_attempts: nextAttempt },
+    });
+    return;
+  }
+
+  // Backoff in minutes: 2, 4, 8, 16 … capped at 60.
+  const delayMinutes = Math.min(60, 2 ** nextAttempt);
+  const nextAttemptAt = new Date(Date.now() + delayMinutes * 60 * 1000).toISOString();
+  await updateReminder(reminderId, {
+    status: "pending",
+    payload: { ...payload, delivery_attempts: nextAttempt, next_attempt_at: nextAttemptAt },
+  });
+}
+
 async function processDueReminders(): Promise<void> {
   try {
     const reminders = await getDueReminders();
+    const nowMs = Date.now();
 
     for (const reminder of reminders) {
+      const payload = (reminder.payload as Record<string, unknown> | null) ?? {};
+      const attempts = (payload.delivery_attempts as number | undefined) ?? 0;
+
+      // Honour the backoff window set by a previous failed attempt.
+      const nextAttemptAt = payload.next_attempt_at as string | undefined;
+      if (nextAttemptAt && new Date(nextAttemptAt).getTime() > nowMs) continue;
+
       try {
         const supabase = getSupabaseClient();
 
         const { data: child } = await supabase
           .from("children")
-          .select("first_name, last_name, caregiver_profile_id")
+          .select("first_name, last_name, caregiver_profile_id, kebele_id")
           .eq("id", reminder.child_id)
           .maybeSingle();
 
@@ -51,29 +101,43 @@ async function processDueReminders(): Promise<void> {
           vaccine_id: reminder.vaccine_id,
           reminder_type: reminder.reminder_type,
           due_date: reminder.due_date,
-          ...(reminder.payload as Record<string, unknown>),
+          ...payload,
         };
 
-        if (child.caregiver_profile_id) {
-          await sendPushToProfile(child.caregiver_profile_id, {
-            title,
-            body,
-            data: notificationData,
-          });
+        // Build the recipient set: the caregiver when one is linked, plus the
+        // HEW(s) assigned to the child's kebele. Unlinked / zero-dose / overdue
+        // children would otherwise reach no one — now they alert the field HEW.
+        const recipientIds = new Set<string>();
+        if (child.caregiver_profile_id) recipientIds.add(child.caregiver_profile_id);
+        if (!child.caregiver_profile_id || reminder.reminder_type === "missed") {
+          const hewIds = await getKebeleHewProfileIds(child.kebele_id as string);
+          for (const hewId of hewIds) recipientIds.add(hewId);
+        }
 
-          await sendInAppNotification(child.caregiver_profile_id, {
-            title,
-            body,
-            data: notificationData,
+        let delivered = 0;
+        for (const recipientId of recipientIds) {
+          await sendPushToProfile(recipientId, { title, body, data: notificationData });
+          await sendInAppNotification(recipientId, { title, body, data: notificationData });
+          delivered += 1;
+        }
+
+        if (delivered === 0) {
+          // No caregiver and no assigned HEW: nothing we can do, park as failed
+          // (retrying won't conjure a recipient).
+          await updateReminder(reminder.id, {
+            status: "failed",
+            payload: { ...payload, delivery_attempts: attempts, no_recipient: true },
           });
+          continue;
         }
 
         await updateReminder(reminder.id, {
           status: "sent",
           sent_at: new Date().toISOString(),
+          payload: { ...payload, delivery_attempts: attempts, recipients: delivered },
         });
       } catch {
-        await updateReminder(reminder.id, { status: "failed" });
+        await recordDeliveryFailure(reminder.id, payload, attempts);
       }
     }
   } catch {

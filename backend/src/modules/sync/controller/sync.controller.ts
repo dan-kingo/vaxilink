@@ -9,9 +9,8 @@ export async function syncController(
   next: NextFunction,
 ) {
   try {
-    const profileId = req.user!.id;
     const input = syncRequestSchema.parse(req.body);
-    const result = await processSync(input, profileId);
+    const result = await processSync(input, req.user!);
     return sendSuccess(res, result);
   } catch (err) {
     return next(err);

@@ -238,10 +238,15 @@ export async function getFeedbackStats(range: {
 
   const { start_date, end_date } = range;
 
+  // Newly submitted feedback is created with status "new"; admins treat both
+  // "new" and "pending" as the single open/pending bucket. Counting only
+  // "pending" hid every fresh submission from the dashboard stat.
+  const OPEN_STATUSES = ["new", "pending"];
+
   const [total, resolved, pending, highPriority] = await Promise.all([
     countWith(start_date, end_date),
     countWith(start_date, end_date, (q) => q.eq("status", "resolved")),
-    countWith(start_date, end_date, (q) => q.eq("status", "pending")),
+    countWith(start_date, end_date, (q) => q.in("status", OPEN_STATUSES)),
     countWith(start_date, end_date, (q) => q.eq("priority", "high")),
   ]);
 
@@ -257,7 +262,7 @@ export async function getFeedbackStats(range: {
       const [pTotal, pResolved, pPending, pHigh] = await Promise.all([
         countWith(prevStart, prevEnd),
         countWith(prevStart, prevEnd, (q) => q.eq("status", "resolved")),
-        countWith(prevStart, prevEnd, (q) => q.eq("status", "pending")),
+        countWith(prevStart, prevEnd, (q) => q.in("status", OPEN_STATUSES)),
         countWith(prevStart, prevEnd, (q) => q.eq("priority", "high")),
       ]);
 
