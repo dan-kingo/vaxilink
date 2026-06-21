@@ -193,7 +193,7 @@ export default function AddChildScreen() {
                   color: colors.heading,
                   backgroundColor: "#ffffff",
                 }}
-                placeholder="e.g. Samuel"
+                placeholder={t("children.firstNamePlaceholder")}
                 placeholderTextColor={colors.placeholder}
                 value={firstName}
                 onChangeText={setFirstName}
@@ -219,7 +219,7 @@ export default function AddChildScreen() {
                   color: colors.heading,
                   backgroundColor: "#ffffff",
                 }}
-                placeholder="e.g. Bekele"
+                placeholder={t("children.lastNamePlaceholder")}
                 placeholderTextColor={colors.placeholder}
                 value={lastName}
                 onChangeText={setLastName}
@@ -314,7 +314,7 @@ export default function AddChildScreen() {
                       <View style={{ backgroundColor: "#ffffff", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 40 }}>
                         <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 16, paddingTop: 12 }}>
                           <TouchableOpacity onPress={() => setShowDatePicker(false)}>
-                            <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>Done</Text>
+                            <Text style={{ fontSize: 16, fontWeight: "600", color: colors.primary }}>{t("children.done")}</Text>
                           </TouchableOpacity>
                         </View>
                         <DateTimePicker

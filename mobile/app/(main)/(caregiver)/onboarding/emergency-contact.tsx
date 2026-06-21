@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from "react-native"
 import { router } from "expo-router"
+import { useTranslation } from "react-i18next"
 import { ArrowRight, ChevronLeft, Phone, User, Globe } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { updateMyCaregiverProfile } from "@/api/profiles"
@@ -25,6 +26,7 @@ const LANGUAGES = [
 ]
 
 export default function EmergencyContactScreen() {
+  const { t } = useTranslation()
   const { showToast } = useToast()
   const [contactName, setContactName] = useState("")
   const [contactPhone, setContactPhone] = useState("")
@@ -33,15 +35,15 @@ export default function EmergencyContactScreen() {
 
   async function handleSubmit() {
     if (!contactName.trim()) {
-      showToast({ title: "Please enter an emergency contact name", type: "info" })
+      showToast({ title: t("caregiverOnboarding.enterContactName"), type: "info" })
       return
     }
     if (!contactPhone.trim()) {
-      showToast({ title: "Please enter an emergency contact phone", type: "info" })
+      showToast({ title: t("caregiverOnboarding.enterContactPhone"), type: "info" })
       return
     }
     if (!preferredLang) {
-      showToast({ title: "Please select your preferred language", type: "info" })
+      showToast({ title: t("caregiverOnboarding.selectLanguage"), type: "info" })
       return
     }
 
@@ -54,7 +56,7 @@ export default function EmergencyContactScreen() {
       })
       router.push("/(main)/(caregiver)/onboarding/photo")
     } catch {
-      showToast({ title: "Failed to save. Please try again.", type: "error" })
+      showToast({ title: t("caregiverOnboarding.saveFailed"), type: "error" })
     } finally {
       setLoading(false)
     }
@@ -72,8 +74,8 @@ export default function EmergencyContactScreen() {
               <ChevronLeft size={24} color={colors.heading} />
             </Pressable>
             <View className="flex-1">
-              <Text className="text-lg font-bold text-heading">Emergency Contact</Text>
-              <Text className="text-sm text-gray-500">Step 2 of 3</Text>
+              <Text className="text-lg font-bold text-heading">{t("caregiverOnboarding.emergencyContactTitle")}</Text>
+              <Text className="text-sm text-gray-500">{t("caregiverOnboarding.step2of3")}</Text>
             </View>
           </View>
 
@@ -88,13 +90,13 @@ export default function EmergencyContactScreen() {
               <View>
                 <View className="mb-1.5 flex-row items-center gap-1.5">
                   <User size={15} color={colors.gray[600]} />
-                  <Text className="text-sm font-medium text-gray-700">Emergency Contact Name</Text>
+                  <Text className="text-sm font-medium text-gray-700">{t("caregiverOnboarding.contactName")}</Text>
                 </View>
                 <View className="h-13 justify-center rounded-xl border border-gray-300 bg-white px-3.5">
                   <TextInput
                     value={contactName}
                     onChangeText={setContactName}
-                    placeholder="Full name"
+                    placeholder={t("caregiverOnboarding.contactNamePlaceholder")}
                     placeholderTextColor={colors.placeholder}
                     className="text-base text-heading"
                     returnKeyType="next"
@@ -106,13 +108,13 @@ export default function EmergencyContactScreen() {
               <View>
                 <View className="mb-1.5 flex-row items-center gap-1.5">
                   <Phone size={15} color={colors.gray[600]} />
-                  <Text className="text-sm font-medium text-gray-700">Emergency Contact Phone</Text>
+                  <Text className="text-sm font-medium text-gray-700">{t("caregiverOnboarding.contactPhone")}</Text>
                 </View>
                 <View className="h-13 justify-center rounded-xl border border-gray-300 bg-white px-3.5">
                   <TextInput
                     value={contactPhone}
                     onChangeText={setContactPhone}
-                    placeholder="e.g. +251911234567"
+                    placeholder={t("caregiverOnboarding.contactPhonePlaceholder")}
                     placeholderTextColor={colors.placeholder}
                     className="text-base text-heading"
                     keyboardType="phone-pad"
@@ -125,7 +127,7 @@ export default function EmergencyContactScreen() {
               <View>
                 <View className="mb-1.5 flex-row items-center gap-1.5">
                   <Globe size={15} color={colors.gray[600]} />
-                  <Text className="text-sm font-medium text-gray-700">Preferred Language</Text>
+                  <Text className="text-sm font-medium text-gray-700">{t("caregiverOnboarding.preferredLanguage")}</Text>
                 </View>
                 <View className="flex-row flex-wrap gap-2.5">
                   {LANGUAGES.map((lang) => (
@@ -165,7 +167,7 @@ export default function EmergencyContactScreen() {
                 <ActivityIndicator color={colors.white} size="small" />
               ) : (
                 <>
-                  <Text className="text-base font-semibold text-white">Next</Text>
+                  <Text className="text-base font-semibold text-white">{t("caregiverOnboarding.next")}</Text>
                   <ArrowRight size={20} color={colors.white} />
                 </>
               )}

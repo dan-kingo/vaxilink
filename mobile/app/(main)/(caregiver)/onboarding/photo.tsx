@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
 } from "react-native"
 import { router } from "expo-router"
+import { useTranslation } from "react-i18next"
 import { ArrowRight, ChevronLeft, SkipForward } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { PhotoPicker } from "@/components/PhotoPicker"
@@ -16,6 +17,7 @@ import { colors } from "@/constants/theme"
 import type { MediaFile } from "@/types/media"
 
 export default function PhotoOnboardingScreen() {
+  const { t } = useTranslation()
   const { showToast } = useToast()
   const setCaregiverOnboardingDone = useAuthStore((s) => s.setCaregiverOnboardingDone)
   const [photo, setPhoto] = useState<MediaFile | null>(null)
@@ -54,7 +56,7 @@ export default function PhotoOnboardingScreen() {
 
     await asyncStorage.setCaregiverOnboardingDone()
     setCaregiverOnboardingDone(true)
-    showToast({ title: "Setup complete! Welcome to VaxiLink.", type: "success" })
+    showToast({ title: t("caregiverOnboarding.setupComplete"), type: "success" })
     router.replace("/(main)/(caregiver)/(tabs)")
   }
 
@@ -66,16 +68,16 @@ export default function PhotoOnboardingScreen() {
             <ChevronLeft size={24} color={colors.heading} />
           </Pressable>
           <View className="flex-1">
-            <Text className="text-lg font-bold text-heading">Profile Photo</Text>
-            <Text className="text-sm text-gray-500">Step 3 of 3</Text>
+            <Text className="text-lg font-bold text-heading">{t("caregiverOnboarding.photoTitle")}</Text>
+            <Text className="text-sm text-gray-500">{t("caregiverOnboarding.step3of3")}</Text>
           </View>
         </View>
 
         <View className="flex-1 px-4 pt-4">
           <Text className="mb-2 text-sm text-gray-600 leading-5">
-            Add a profile photo so your health worker can recognize you easily.
+            {t("caregiverOnboarding.photoDesc")}
           </Text>
-          <Text className="mb-6 text-xs text-gray-400">This step is optional — you can skip it.</Text>
+          <Text className="mb-6 text-xs text-gray-400">{t("caregiverOnboarding.photoOptional")}</Text>
 
           <PhotoPicker value={photo} onChange={setPhoto} />
 
@@ -95,7 +97,7 @@ export default function PhotoOnboardingScreen() {
               ) : (
                 <>
                   <Text className="text-base font-semibold text-white">
-                    {photo ? "Save & Complete" : "Select a photo first"}
+                    {photo ? t("caregiverOnboarding.saveAndComplete") : t("caregiverOnboarding.selectPhotoFirst")}
                   </Text>
                   <ArrowRight size={20} color={colors.white} />
                 </>
@@ -107,7 +109,7 @@ export default function PhotoOnboardingScreen() {
               className="h-12 flex-row items-center justify-center gap-1.5"
             >
               <SkipForward size={18} color={colors.gray[500]} />
-              <Text className="text-sm font-medium text-gray-500">Skip for now</Text>
+              <Text className="text-sm font-medium text-gray-500">{t("caregiverOnboarding.skipForNow")}</Text>
             </Pressable>
           </View>
         </View>

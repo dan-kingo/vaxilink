@@ -335,25 +335,36 @@ export async function getMyActivityLog(
 }
 
 export async function getMyKebeleAssignments(profileId: string) {
+  // Embed the kebele name so clients can show a human label instead of a UUID.
   const { data, error } = await supabase
     .from("hew_kebele_assignments")
-    .select("*")
+    .select("*, kebeles(name)")
     .eq("hew_profile_id", profileId)
     .order("starts_on", { ascending: false });
 
   if (error) throw new ApiError(error.message, 500);
-  return (data ?? []) as Record<string, unknown>[];
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => {
+    const { kebeles, ...rest } = row as { kebeles?: { name?: string } | null };
+    return { ...rest, kebele_name: kebeles?.name ?? null };
+  });
 }
 
 export async function getMyCaregiverAssignments(profileId: string) {
+  // Two-hop embed: caregiver_profile_id → caregiver_profiles → profiles.full_name
+  // so the HEW sees the caregiver's name rather than a UUID.
   const { data, error } = await supabase
     .from("hew_caregiver_assignments")
-    .select("*")
+    .select("*, caregiver_profiles(profiles(full_name))")
     .eq("hew_profile_id", profileId)
     .order("assigned_at", { ascending: false });
 
   if (error) throw new ApiError(error.message, 500);
-  return (data ?? []) as Record<string, unknown>[];
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => {
+    const { caregiver_profiles, ...rest } = row as {
+      caregiver_profiles?: { profiles?: { full_name?: string } | null } | null;
+    };
+    return { ...rest, caregiver_name: caregiver_profiles?.profiles?.full_name ?? null };
+  });
 }
 
 export async function uploadProfileAvatar(

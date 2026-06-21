@@ -103,20 +103,11 @@ export async function getZeroDoseHeatmap(
 
     if (!totalChildren || totalChildren === 0) continue;
 
-    const { data: children } = await supabase
-      .from("children")
-      .select("id")
-      .eq("kebele_id", kebele.id)
-      .eq("is_active", true);
-
-    if (!children || children.length === 0) continue;
-
-    const childIds = children.map((c: { id: string }) => c.id);
-
     const { data: records } = await supabase
       .from("child_vaccine_records")
-      .select("child_id")
-      .in("child_id", childIds);
+      .select("child_id, children!inner(id)")
+      .eq("children.kebele_id", kebele.id)
+      .eq("children.is_active", true);
 
     const vaccinatedSet = new Set<string>();
     if (records) {

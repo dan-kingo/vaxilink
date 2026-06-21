@@ -328,7 +328,7 @@ export default function FeedbackHistoryScreen() {
             >
               <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
                 <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }}>
-                  New Feedback
+                  {t("feedbackHistory.newFeedback")}
                 </Text>
                 <Pressable
                   onPress={() => setShowForm(false)}
@@ -347,7 +347,7 @@ export default function FeedbackHistoryScreen() {
 
               <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Category
+                  {t("feedbackHistory.category")}
                 </Text>
                 <Pressable
                   onPress={() => setShowCategoryPicker(true)}
@@ -364,7 +364,7 @@ export default function FeedbackHistoryScreen() {
                   }}
                 >
                   <Text style={{ flex: 1, fontSize: 15, color: category ? colors.gray[800] : colors.gray[400] }}>
-                    {category || "Select a category"}
+                    {category || t("feedbackHistory.selectCategory")}
                   </Text>
                   <ChevronDown size={18} color={colors.gray[400]} />
                 </Pressable>
@@ -399,12 +399,12 @@ export default function FeedbackHistoryScreen() {
                 )}
 
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Subject
+                  {t("feedbackHistory.subject")}
                 </Text>
                 <TextInput
                   value={subject}
                   onChangeText={setSubject}
-                  placeholder="Brief title for your feedback"
+                  placeholder={t("feedbackHistory.subjectPlaceholder")}
                   placeholderTextColor={colors.gray[400]}
                   style={{
                     backgroundColor: "#ffffff",
@@ -420,12 +420,12 @@ export default function FeedbackHistoryScreen() {
                 />
 
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Message
+                  {t("feedbackHistory.message")}
                 </Text>
                 <TextInput
                   value={message}
                   onChangeText={setMessage}
-                  placeholder="Describe your feedback in detail"
+                  placeholder={t("feedbackHistory.messagePlaceholder")}
                   placeholderTextColor={colors.gray[400]}
                   multiline
                   numberOfLines={6}
@@ -463,7 +463,7 @@ export default function FeedbackHistoryScreen() {
                     <Send size={20} color="#ffffff" />
                   )}
                   <Text style={{ fontSize: 16, fontWeight: "600", color: "#ffffff" }}>
-                    {submitMutation.isPending ? "Submitting..." : "Submit Feedback"}
+                    {submitMutation.isPending ? t("feedbackHistory.submitting") : t("feedbackHistory.submit")}
                   </Text>
                 </Pressable>
               </ScrollView>
@@ -492,7 +492,7 @@ export default function FeedbackHistoryScreen() {
             >
               <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
                 <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: colors.heading }}>
-                  Edit Feedback
+                  {t("feedbackHistory.editFeedback")}
                 </Text>
                 <Pressable
                   onPress={() => setEditingItem(null)}
@@ -511,7 +511,7 @@ export default function FeedbackHistoryScreen() {
 
               <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Category
+                  {t("feedbackHistory.category")}
                 </Text>
                 <Pressable
                   onPress={() => setShowEditCategoryPicker(true)}
@@ -528,7 +528,7 @@ export default function FeedbackHistoryScreen() {
                   }}
                 >
                   <Text style={{ flex: 1, fontSize: 15, color: editCategory ? colors.gray[800] : colors.gray[400] }}>
-                    {editCategory || "Select a category"}
+                    {editCategory || t("feedbackHistory.selectCategory")}
                   </Text>
                   <ChevronDown size={18} color={colors.gray[400]} />
                 </Pressable>
@@ -563,12 +563,12 @@ export default function FeedbackHistoryScreen() {
                 )}
 
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Subject
+                  {t("feedbackHistory.subject")}
                 </Text>
                 <TextInput
                   value={editSubject}
                   onChangeText={setEditSubject}
-                  placeholder="Brief title for your feedback"
+                  placeholder={t("feedbackHistory.subjectPlaceholder")}
                   placeholderTextColor={colors.gray[400]}
                   style={{
                     backgroundColor: "#ffffff",
@@ -584,12 +584,12 @@ export default function FeedbackHistoryScreen() {
                 />
 
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  Message
+                  {t("feedbackHistory.message")}
                 </Text>
                 <TextInput
                   value={editMessage}
                   onChangeText={setEditMessage}
-                  placeholder="Describe your feedback in detail"
+                  placeholder={t("feedbackHistory.messagePlaceholder")}
                   placeholderTextColor={colors.gray[400]}
                   multiline
                   numberOfLines={6}
@@ -627,7 +627,7 @@ export default function FeedbackHistoryScreen() {
                     <Send size={20} color="#ffffff" />
                   )}
                   <Text style={{ fontSize: 16, fontWeight: "600", color: "#ffffff" }}>
-                    {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                    {updateMutation.isPending ? t("feedbackHistory.saving") : t("feedbackHistory.saveChanges")}
                   </Text>
                 </Pressable>
               </ScrollView>
@@ -734,7 +734,7 @@ export default function FeedbackHistoryScreen() {
                       }}
                     >
                       <Text style={{ fontSize: 13, fontWeight: "600", color: "#92400E", marginBottom: 4 }}>
-                        Resolution Notes
+                        {t("feedbackHistory.resolutionNotes")}
                       </Text>
                       <Text style={{ fontSize: 13, color: "#92400E", lineHeight: 18 }}>
                         {detailItem.resolution_notes}
@@ -830,7 +830,7 @@ export default function FeedbackHistoryScreen() {
                         })}
                       >
                         <Edit3 size={18} color={colors.primary} />
-                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primary }}>Edit</Text>
+                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primary }}>{t("feedbackHistory.edit")}</Text>
                       </Pressable>
                       <Pressable
                         onPress={() => {
@@ -845,7 +845,7 @@ export default function FeedbackHistoryScreen() {
                         })}
                       >
                         <Trash2 size={18} color={colors.danger} />
-                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.danger }}>Delete</Text>
+                        <Text style={{ fontSize: 15, fontWeight: "600", color: colors.danger }}>{t("feedbackHistory.delete")}</Text>
                       </Pressable>
                     </View>
                   )}

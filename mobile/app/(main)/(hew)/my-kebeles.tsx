@@ -45,7 +45,7 @@ function KebeleItem({ assignment }: { assignment: HewKebeleAssignment }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 15, fontWeight: "600", color: colors.gray[800] }}>
-            {assignment.kebele_id.slice(0, 8)}...
+            {assignment.kebele_name ?? `${assignment.kebele_id.slice(0, 8)}...`}
           </Text>
           {assignment.is_primary && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>

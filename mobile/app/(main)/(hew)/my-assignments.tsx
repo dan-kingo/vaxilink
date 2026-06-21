@@ -70,7 +70,7 @@ function KebeleAssignmentsCard({ assignments }: { assignments: HewKebeleAssignme
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: colors.gray[800] }}>
-              {a.kebele_id.slice(0, 8)}...
+              {a.kebele_name ?? `${a.kebele_id.slice(0, 8)}...`}
             </Text>
             {a.is_primary && (
               <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "500" }}>
@@ -146,7 +146,7 @@ function CaregiverAssignmentsCard({ assignments }: { assignments: HewCaregiverAs
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: colors.gray[800] }}>
-              {a.caregiver_profile_id.slice(0, 8)}...
+              {a.caregiver_name ?? `${a.caregiver_profile_id.slice(0, 8)}...`}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
               {a.status === "active" ? (

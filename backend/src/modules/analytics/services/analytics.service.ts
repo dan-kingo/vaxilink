@@ -250,10 +250,14 @@ export async function getCoverage(
 
     const childIds = children.map((c: { id: string }) => c.id);
 
+    // Inner-join children and filter by the area directly instead of passing
+    // every child id back through an IN(...) clause — at region/zone level that
+    // list can be thousands of UUIDs and overflow the request URL.
     let recordsQuery = supabase
       .from("child_vaccine_records")
-      .select("child_id, vaccine_id, dose_number")
-      .in("child_id", childIds);
+      .select("child_id, vaccine_id, dose_number, children!inner(id)")
+      .eq(`children.${areaField}`, areaId)
+      .eq("children.is_active", true);
     if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
     if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
     const { data: records } = await recordsQuery;
@@ -500,12 +504,17 @@ export async function getDefaulters(
     return { data: [], total: 0, page, limit };
   }
 
-  const childIds = children.map((c: { id: string }) => c.id);
-
-  const { data: records } = await supabase
+  // Pull records via an inner join on the same area filters used for the child
+  // list, rather than an IN(...) over every matched child id (unbounded at the
+  // region/zone level — the children query above is not paginated).
+  let recordsQuery = supabase
     .from("child_vaccine_records")
-    .select("child_id, vaccine_id, dose_number, administered_on")
-    .in("child_id", childIds);
+    .select("child_id, vaccine_id, dose_number, administered_on, children!inner(id)")
+    .eq("children.is_active", true);
+  if (params.region_id) recordsQuery = recordsQuery.eq("children.region_id", params.region_id);
+  if (params.zone_id) recordsQuery = recordsQuery.eq("children.zone_id", params.zone_id);
+  if (params.woreda_id) recordsQuery = recordsQuery.eq("children.woreda_id", params.woreda_id);
+  const { data: records } = await recordsQuery;
 
   const recordsByChild = new Map<string, EngineRecord[]>();
   if (records) {

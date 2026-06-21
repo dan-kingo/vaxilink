@@ -65,7 +65,7 @@ export default function HouseholdOnboardingScreen() {
       setMarkerCoord(coord)
       animateTo(coord)
     } catch {
-      showToast({ title: "Could not get location. Tap on map to set it.", type: "info" })
+      showToast({ title: t("caregiverOnboarding.couldNotGetLocation"), type: "info" })
     } finally {
       setLocating(false)
     }
@@ -78,14 +78,14 @@ export default function HouseholdOnboardingScreen() {
     try {
       const results = await Location.geocodeAsync(q)
       if (!results.length) {
-        showToast({ title: "Location not found. Try a different search.", type: "info" })
+        showToast({ title: t("caregiverOnboarding.locationNotFound"), type: "info" })
         return
       }
       const coord = { latitude: results[0].latitude, longitude: results[0].longitude }
       setMarkerCoord(coord)
       animateTo(coord)
     } catch {
-      showToast({ title: "Search failed. Please try again.", type: "error" })
+      showToast({ title: t("caregiverOnboarding.searchFailed"), type: "error" })
     } finally {
       setSearching(false)
     }
@@ -99,7 +99,7 @@ export default function HouseholdOnboardingScreen() {
 
   async function handleSubmit() {
     if (!markerCoord) {
-      showToast({ title: "Please select your location on the map", type: "info" })
+      showToast({ title: t("caregiverOnboarding.selectLocation"), type: "info" })
       return
     }
     setLoading(true)
@@ -111,7 +111,7 @@ export default function HouseholdOnboardingScreen() {
       })
       router.push("/(main)/(caregiver)/onboarding/emergency-contact")
     } catch {
-      showToast({ title: "Failed to create household. Please try again.", type: "error" })
+      showToast({ title: t("caregiverOnboarding.createHouseholdFailed"), type: "error" })
     } finally {
       setLoading(false)
     }
@@ -125,8 +125,8 @@ export default function HouseholdOnboardingScreen() {
             <ChevronLeft size={24} color={colors.heading} />
           </Pressable>
           <View className="flex-1">
-            <Text className="text-lg font-bold text-heading">Set Up Your Household</Text>
-            <Text className="text-sm text-gray-500">Step 1 of 3</Text>
+            <Text className="text-lg font-bold text-heading">{t("caregiverOnboarding.householdTitle")}</Text>
+            <Text className="text-sm text-gray-500">{t("caregiverOnboarding.step1of3")}</Text>
           </View>
         </View>
 
@@ -145,7 +145,7 @@ export default function HouseholdOnboardingScreen() {
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                placeholder="Search a place or address"
+                placeholder={t("caregiverOnboarding.searchPlacePlaceholder")}
                 placeholderTextColor={colors.placeholder}
                 className="ml-2 flex-1 text-base text-heading"
                 returnKeyType="search"
@@ -155,7 +155,7 @@ export default function HouseholdOnboardingScreen() {
                 {searching ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Text className="text-sm font-semibold text-primary">Search</Text>
+                  <Text className="text-sm font-semibold text-primary">{t("caregiverOnboarding.search")}</Text>
                 )}
               </Pressable>
             </View>
@@ -219,18 +219,18 @@ export default function HouseholdOnboardingScreen() {
             <Text className="text-xs text-gray-500">
               {markerCoord
                 ? `Lat: ${markerCoord.latitude.toFixed(5)}, Lng: ${markerCoord.longitude.toFixed(5)}`
-                : "Tap on the map, search, or use the locate button"}
+                : t("caregiverOnboarding.mapHint")}
             </Text>
           </View>
 
           {/* Address line */}
           <View className="mx-4 mb-6">
-            <Text className="mb-1.5 text-sm font-medium text-gray-700">Address</Text>
+            <Text className="mb-1.5 text-sm font-medium text-gray-700">{t("caregiverOnboarding.addressLabel")}</Text>
             <View className="h-12 justify-center rounded-xl border border-gray-300 bg-white px-3.5">
               <TextInput
                 value={addressLine}
                 onChangeText={setAddressLine}
-                placeholder="e.g. Kebele 02, near the school"
+                placeholder={t("caregiverOnboarding.addressPlaceholder")}
                 placeholderTextColor={colors.placeholder}
                 className="text-base text-heading"
                 returnKeyType="done"
@@ -251,7 +251,7 @@ export default function HouseholdOnboardingScreen() {
                 <ActivityIndicator color={colors.white} size="small" />
               ) : (
                 <>
-                  <Text className="text-base font-semibold text-white">Next</Text>
+                  <Text className="text-base font-semibold text-white">{t("caregiverOnboarding.next")}</Text>
                   <ArrowRight size={20} color={colors.white} />
                 </>
               )}

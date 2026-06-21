@@ -50,11 +50,11 @@ export default function ChildEditScreen() {
       if (res.data.success) {
         queryClient.invalidateQueries({ queryKey: ["child", id] })
         queryClient.invalidateQueries({ queryKey: ["children"] })
-        showToast({ title: "Child updated", type: "success" })
+        showToast({ title: t("children.updateChildSuccess"), type: "success" })
         router.back()
       }
     } catch {
-      showToast({ title: "Failed to update child", type: "error" })
+      showToast({ title: t("children.updateChildError"), type: "error" })
     } finally {
       setSaving(false)
     }
@@ -182,7 +182,7 @@ export default function ChildEditScreen() {
             <TextInput
               value={firstName}
               onChangeText={setFirstName}
-              placeholder="First name"
+              placeholder={t("children.firstName")}
               placeholderTextColor={colors.gray[400]}
               style={{
                 flex: 1,
@@ -216,7 +216,7 @@ export default function ChildEditScreen() {
             <TextInput
               value={lastName}
               onChangeText={setLastName}
-              placeholder="Last name"
+              placeholder={t("children.lastName")}
               placeholderTextColor={colors.gray[400]}
               style={{
                 flex: 1,
