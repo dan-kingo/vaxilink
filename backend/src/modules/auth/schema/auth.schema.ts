@@ -1,10 +1,12 @@
 import { z } from "zod";
 
+// Public self-registration. `admin` is intentionally NOT allowed here — admins
+// must be provisioned by an existing admin (see adminCreateUserSchema) or seeded.
 export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   fullName: z.string().min(2),
-  role: z.enum(["caregiver", "hew", "admin"]),
+  role: z.enum(["caregiver", "hew"]),
   phone: z.string().min(6).optional(),
   avatarUrl: z.string().url().optional(),
   regionId: z.string().uuid(),
@@ -13,6 +15,12 @@ export const registerSchema = z.object({
   kebeleId: z.string().uuid(),
   employeeCode: z.string().min(1).max(50).optional().or(z.literal("").transform(() => undefined)),
   supervisorName: z.string().max(255).optional().or(z.literal("").transform(() => undefined)),
+});
+
+// Admin-only provisioning: an authenticated admin may create accounts of any
+// role, including other admins and HEWs.
+export const adminCreateUserSchema = registerSchema.extend({
+  role: z.enum(["caregiver", "hew", "admin"]),
 });
 
 export const loginSchema = z.object({

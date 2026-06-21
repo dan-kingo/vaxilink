@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { sendSuccess } from "../../../utils/response.js";
 import { getImmunizationCardData } from "../services/immunization-card.service.js";
 import { generateImmunizationCardPdf } from "../services/pdf-generator.service.js";
+import { assertCanAccessChild } from "../../../shared/utils/access.js";
 
 export async function getImmunizationCardController(
   req: Request,
@@ -10,6 +11,7 @@ export async function getImmunizationCardController(
 ) {
   try {
     const childId = req.params.childId as string;
+    await assertCanAccessChild(req.user!, childId);
     const data = await getImmunizationCardData(childId);
     return sendSuccess(res, data);
   } catch (err) {
@@ -24,6 +26,7 @@ export async function downloadImmunizationCardController(
 ) {
   try {
     const childId = req.params.childId as string;
+    await assertCanAccessChild(req.user!, childId);
     const data = await getImmunizationCardData(childId);
     const doc = generateImmunizationCardPdf(data);
 

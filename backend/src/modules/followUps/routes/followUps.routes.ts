@@ -10,8 +10,8 @@ import {
 
 const router = Router();
 
-router.get("/", authenticate, listFollowUpsController);
-router.get("/:id", authenticate, getFollowUpController);
+router.get("/", authenticate, requireRole("admin", "hew"), listFollowUpsController);
+router.get("/:id", authenticate, requireRole("admin", "hew"), getFollowUpController);
 
 router.post("/", authenticate, requireRole("admin", "hew"), createFollowUpController);
 router.put("/:id", authenticate, requireRole("admin", "hew"), updateFollowUpController);

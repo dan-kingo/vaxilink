@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 
 import { sendSuccess } from "../../../utils/response.js";
 import {
+  adminCreateUserSchema,
   changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
@@ -12,6 +13,7 @@ import {
   resetPasswordSchema,
 } from "../schema/auth.schema.js";
 import {
+  adminCreateUser,
   changePassword,
   forgotPassword,
   login,
@@ -35,6 +37,24 @@ export async function registerController(
       console.error("[Register] Validation failed for body:", JSON.stringify(req.body, null, 2));
       console.error("[Register] Zod issues:", JSON.stringify(error.issues, null, 2));
     }
+    return next(error);
+  }
+}
+
+/**
+ * Admin-only account provisioning. Allows creating accounts of any role,
+ * including admins and HEWs. Route is guarded by requireRole("admin").
+ */
+export async function adminCreateUserController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const input = adminCreateUserSchema.parse(req.body);
+    const result = await adminCreateUser(input);
+    return sendSuccess(res, result, 201);
+  } catch (error) {
     return next(error);
   }
 }

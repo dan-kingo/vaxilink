@@ -8,6 +8,7 @@ import {
   createVaccineRecordSchema,
   listVaccineRecordsQuerySchema,
 } from "../schema/child-vaccine-records.schema.js";
+import { assertCanAccessChild } from "../../../shared/utils/access.js";
 
 export async function createVaccineRecordController(
   req: Request,
@@ -16,6 +17,7 @@ export async function createVaccineRecordController(
 ) {
   try {
     const input = createVaccineRecordSchema.parse({ ...req.body, child_id: req.params.childId });
+    await assertCanAccessChild(req.user!, input.child_id);
     const record = await createVaccineRecord(input, req.user?.id);
     return sendSuccess(res, record, 201);
   } catch (err) {
@@ -30,6 +32,7 @@ export async function listVaccineRecordsController(
 ) {
   try {
     const { child_id } = listVaccineRecordsQuerySchema.parse({ child_id: req.params.childId });
+    await assertCanAccessChild(req.user!, child_id);
     const records = await listVaccineRecords(child_id);
     return sendSuccess(res, records);
   } catch (err) {

@@ -11,8 +11,8 @@ import {
 
 const router = Router();
 
-router.get("/", authenticate, listHomeVisitsController);
-router.get("/:id", authenticate, getHomeVisitController);
+router.get("/", authenticate, requireRole("hew", "admin"), listHomeVisitsController);
+router.get("/:id", authenticate, requireRole("hew", "admin"), getHomeVisitController);
 
 router.post("/", authenticate, requireRole("hew", "admin"), createHomeVisitController);
 router.put("/:id", authenticate, requireRole("hew", "admin"), updateHomeVisitController);

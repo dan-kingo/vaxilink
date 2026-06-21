@@ -80,8 +80,26 @@ export async function listMyChildren(
   return [];
 }
 
+async function verifyCaregiverProfile(caregiverProfileId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("id", caregiverProfileId)
+    .maybeSingle();
+
+  if (error) throw new ApiError(error.message, 500);
+  if (!data) throw new ApiError("caregiver_profile_id not found", 400);
+  if (data.role !== "caregiver") throw new ApiError("caregiver_profile_id must reference a caregiver", 400);
+}
+
 export async function createChild(input: ChildCreate, createdByProfileId: string | undefined): Promise<Child> {
   await verifyAreaChain(input.region_id, input.zone_id, input.woreda_id, input.kebele_id);
+
+  // Validate the caregiver link when present so children can't be attributed to
+  // a nonexistent profile or a non-caregiver (G19 partial — full reassignment in Phase 5).
+  if (input.caregiver_profile_id) {
+    await verifyCaregiverProfile(input.caregiver_profile_id);
+  }
 
   const { data, error } = await supabase
     .from("children")
@@ -130,6 +148,12 @@ export async function listChildren(params: {
   zone_id?: string | undefined;
   woreda_id?: string | undefined;
   kebele_id?: string | undefined;
+  // Access scoping (enforced by the controller from req.user):
+  //  - restrictCaregiverId: caregivers only ever see their own children.
+  //  - restrictKebeleIds: HEWs only see children in their assigned kebeles
+  //    (an empty array means "no assigned kebeles" → no results).
+  restrictCaregiverId?: string | undefined;
+  restrictKebeleIds?: string[] | undefined;
 }) {
   const page = Math.max(1, params.page);
   const limit = Math.min(100, Math.max(1, params.limit));
@@ -140,6 +164,15 @@ export async function listChildren(params: {
     .from("children")
     .select(SELECT_FIELDS, { count: "exact" })
     .order("created_at", { ascending: false });
+
+  // Mandatory access scoping takes precedence over caller-supplied filters.
+  if (params.restrictCaregiverId) query = query.eq("caregiver_profile_id", params.restrictCaregiverId);
+  if (params.restrictKebeleIds) {
+    if (params.restrictKebeleIds.length === 0) {
+      return { data: [], total: 0, page, limit };
+    }
+    query = query.in("kebele_id", params.restrictKebeleIds);
+  }
 
   if (params.caregiver_profile_id) query = query.eq("caregiver_profile_id", params.caregiver_profile_id);
   if (params.region_id) query = query.eq("region_id", params.region_id);

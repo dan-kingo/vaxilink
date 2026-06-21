@@ -12,6 +12,7 @@ import {
   type RegisterPayload,
 } from "@/services/auth.service";
 import { useAuthStore } from "@/store/authStore";
+import { setAuthCookie, clearAuthCookie } from "@/lib/auth-cookie";
 
 /**
  * Admin login — persists the returned session + profile into the auth store.
@@ -24,6 +25,13 @@ export function useLogin() {
     mutationFn: (payload: LoginPayload) => login(payload),
     onSuccess: (data) => {
       setAuth(data);
+      // Sync the presence cookie used by middleware.ts for server-side route
+      // protection. Only admins should pass the gate.
+      if (data.profile.role === "admin") {
+        setAuthCookie(data.profile.role);
+      } else {
+        clearAuthCookie();
+      }
     },
   });
 }
@@ -46,6 +54,7 @@ export function useLogout() {
     },
     onSettled: () => {
       clear();
+      clearAuthCookie();
     },
   });
 }

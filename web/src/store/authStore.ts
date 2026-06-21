@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { AuthData, AuthProfile, AuthSession, AuthUser } from "@/types/api";
+import { clearAuthCookie, setAuthCookie } from "@/lib/auth-cookie";
 
 type AuthState = {
   user: AuthUser | null;
@@ -33,7 +34,10 @@ export const useAuthStore = create<AuthState>()(
         set({ user: data.user, profile: data.profile, session: data.session }),
       setSession: (session) => set({ session }),
       setProfile: (profile) => set({ profile }),
-      clear: () => set({ user: null, profile: null, session: null }),
+      clear: () => {
+        clearAuthCookie();
+        set({ user: null, profile: null, session: null });
+      },
       setHasHydrated: (value) => set({ hasHydrated: value }),
     }),
     {
@@ -46,6 +50,11 @@ export const useAuthStore = create<AuthState>()(
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
+        // Re-sync the middleware presence cookie for a returning admin whose
+        // localStorage session persisted but whose cookie lapsed.
+        if (state?.session?.accessToken && state.profile?.role === "admin") {
+          setAuthCookie(state.profile.role);
+        }
       },
     },
   ),

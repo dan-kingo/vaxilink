@@ -14,6 +14,7 @@ import {
   updateChildSchema,
   listChildrenQuerySchema,
 } from "../schema/children.schema.js";
+import { assertCanAccessChild, getHewKebeleIds } from "../../../shared/utils/access.js";
 
 export async function createChildController(
   req: Request,
@@ -22,6 +23,13 @@ export async function createChildController(
 ) {
   try {
     const input = createChildSchema.parse(req.body);
+
+    // Caregivers may only create children attributed to themselves — never trust
+    // a caller-supplied caregiver_profile_id from a caregiver token.
+    if (req.user?.role === "caregiver") {
+      input.caregiver_profile_id = req.user.id;
+    }
+
     const child = await createChild(input, req.user?.id);
     return sendSuccess(res, child, 201);
   } catch (err) {
@@ -36,6 +44,7 @@ export async function getChildController(
 ) {
   try {
     const id = req.params.id as string;
+    await assertCanAccessChild(req.user!, id);
     const child = await getChildById(id);
     return sendSuccess(res, child);
   } catch (err) {
@@ -63,6 +72,20 @@ export async function listChildrenController(
 ) {
   try {
     const params = listChildrenQuerySchema.parse(req.query);
+    const user = req.user!;
+
+    // Apply mandatory access scoping. Admin sees all; caregiver sees only their
+    // own children; HEW sees only children in their assigned kebeles.
+    if (user.role === "caregiver") {
+      const result = await listChildren({ ...params, restrictCaregiverId: user.id });
+      return sendSuccess(res, result);
+    }
+    if (user.role === "hew") {
+      const kebeleIds = await getHewKebeleIds(user.id);
+      const result = await listChildren({ ...params, restrictKebeleIds: kebeleIds });
+      return sendSuccess(res, result);
+    }
+
     const result = await listChildren(params);
     return sendSuccess(res, result);
   } catch (err) {
@@ -79,12 +102,9 @@ export async function updateChildController(
     const id = req.params.id as string;
     const input = updateChildSchema.parse(req.body);
 
-    if (req.user?.role === "caregiver") {
-      const existing = await getChildById(id);
-      if (existing.caregiver_profile_id !== req.user.id) {
-        return sendError(res, "You can only update your own children", 403);
-      }
-    }
+    // Caregivers may only update their own children; HEWs only children in their
+    // assigned kebeles; admins anything.
+    await assertCanAccessChild(req.user!, id);
 
     const child = await updateChild(id, input);
     return sendSuccess(res, child);
@@ -117,6 +137,7 @@ export async function uploadChildPhotoController(
       return sendError(res, "No file provided", 400);
     }
     const id = req.params.id as string;
+    await assertCanAccessChild(req.user!, id);
     const url = await uploadChildPhotoService(
       id,
       req.file.buffer,

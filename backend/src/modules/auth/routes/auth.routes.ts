@@ -1,7 +1,8 @@
 import { Router } from "express";
-import { authenticate } from "../../../middlewares/auth.js";
+import { authenticate, requireRole } from "../../../middlewares/auth.js";
 
 import {
+  adminCreateUserController,
   changePasswordController,
   forgotPasswordController,
   loginController,
@@ -14,6 +15,7 @@ import {
 const authRouter = Router();
 
 authRouter.post("/register", registerController);
+authRouter.post("/admin/users", authenticate, requireRole("admin"), adminCreateUserController);
 authRouter.post("/login", loginController);
 authRouter.post("/refresh", refreshController);
 authRouter.post("/logout", logoutController);

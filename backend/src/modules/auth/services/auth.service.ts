@@ -3,6 +3,7 @@ import ApiError from "../../../errors/ApiError.js";
 import type { AuthProfile } from "../types/auth.types.js";
 import { mapSession } from "../utils/auth.utils.js";
 import {
+  adminCreateUserSchema,
   forgotPasswordSchema,
   loginSchema,
   logoutSchema,
@@ -13,6 +14,7 @@ import {
 import { z } from "zod";
 
 type RegisterInput = z.infer<typeof registerSchema>;
+type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
 type LoginInput = z.infer<typeof loginSchema>;
 type RefreshInput = z.infer<typeof refreshSchema>;
 type LogoutInput = z.infer<typeof logoutSchema>;
@@ -41,7 +43,7 @@ async function getProfile(userId: string): Promise<AuthProfile> {
   return data as AuthProfile;
 }
 
-async function createExtensionProfile(userId: string, kebeleId: string, role: string, input: RegisterInput) {
+async function createExtensionProfile(userId: string, kebeleId: string, role: string, input: AdminCreateUserInput) {
   if (role === "caregiver") {
     const { error } = await supabase.from("caregiver_profiles").insert({
       profile_id: userId,
@@ -94,7 +96,7 @@ async function createExtensionProfile(userId: string, kebeleId: string, role: st
   }
 }
 
-export async function register(input: RegisterInput) {
+async function createAccount(input: AdminCreateUserInput) {
   if (input.role === "hew" && !input.employeeCode) {
     throw new ApiError("employeeCode is required for HEW registration", 400);
   }
@@ -159,6 +161,27 @@ export async function register(input: RegisterInput) {
       ? "Registration successful. Please check your email to confirm your account."
       : "Account created successfully",
   };
+}
+
+/**
+ * Public self-registration. Only `caregiver` and `hew` are allowed — the Zod
+ * schema enforces this, and we re-check defensively here in case the service is
+ * ever called with an unvalidated payload (e.g. from another module or a test).
+ */
+export async function register(input: RegisterInput) {
+  if ((input.role as string) === "admin") {
+    throw new ApiError("Admin accounts cannot be self-registered", 403);
+  }
+  return createAccount(input);
+}
+
+/**
+ * Admin-only provisioning. An authenticated admin may create accounts of any
+ * role, including other admins and HEWs. Guarded at the route layer by
+ * requireRole("admin").
+ */
+export async function adminCreateUser(input: AdminCreateUserInput) {
+  return createAccount(input);
 }
 
 export async function login(input: LoginInput) {

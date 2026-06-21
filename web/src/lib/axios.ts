@@ -3,6 +3,7 @@ import axios, {
   type AxiosRequestConfig,
 } from "axios";
 import { useAuthStore } from "@/store/authStore";
+import { setAuthCookie, clearAuthCookie } from "@/lib/auth-cookie";
 import type { ApiError, ApiSuccess, AuthData } from "@/types/api";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
@@ -71,6 +72,7 @@ api.interceptors.response.use(
 
     if (!refreshToken) {
       useAuthStore.getState().clear();
+      clearAuthCookie();
       isRefreshing = false;
       processQueue(error, null);
       return Promise.reject(normalizeError(error));
@@ -85,6 +87,10 @@ api.interceptors.response.use(
 
       const data = res.data.data;
       useAuthStore.getState().setAuth(data);
+      // Keep the middleware presence cookie alive across token refreshes.
+      if (data.profile?.role === "admin") {
+        setAuthCookie(data.profile.role);
+      }
 
       processQueue(null, data.session.accessToken);
       originalRequest.headers = {
@@ -95,6 +101,7 @@ api.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError, null);
       useAuthStore.getState().clear();
+      clearAuthCookie();
       return Promise.reject(normalizeError(refreshError));
     } finally {
       isRefreshing = false;

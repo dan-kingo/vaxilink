@@ -14,6 +14,7 @@ import {
   computeScheduleQuerySchema,
   listScheduleRulesQuerySchema,
 } from "../schema/schedules.schema.js";
+import { assertCanAccessChild } from "../../../shared/utils/access.js";
 
 export async function createScheduleRuleController(
   req: Request,
@@ -93,6 +94,7 @@ export async function computeScheduleController(
 ) {
   try {
     const { child_id } = computeScheduleQuerySchema.parse(req.query);
+    await assertCanAccessChild(req.user!, child_id);
     const schedule = await computeChildSchedule(child_id);
     return sendSuccess(res, schedule);
   } catch (err) {

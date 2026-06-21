@@ -188,6 +188,14 @@ export async function uploadAttachmentController(
     const file = req.file;
     if (!file) throw new ApiError("No file provided", 400);
 
+    // Only the feedback submitter or an admin may attach files.
+    if (req.user!.role !== "admin") {
+      const feedback = await getFeedbackById(id);
+      if (feedback.submitted_by_profile_id !== req.user!.id) {
+        throw new ApiError("You can only attach files to your own feedback", 403);
+      }
+    }
+
     const url = await uploadFeedbackAttachment(
       id,
       file.originalname,
