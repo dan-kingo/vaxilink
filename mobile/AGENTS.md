@@ -27,35 +27,32 @@ This project uses Expo SDK 54. Read the exact versioned docs at https://docs.exp
   /components   — Shared/reusable UI components
   /config       — App configuration, env vars
   /constants    — App-wide constants, theme tokens
-  /features     — Feature-based modules (feature-first)
   /hooks        — Custom React hooks
   /lib          — Utility libraries and helpers
+  /locales      — i18n message catalogs (see /lib i18n setup)
+  /navigation   — Navigation helpers/config
+  /offline      — Offline write-behind queue, sync engine, reconciliation
   /providers    — React context providers
-  /services     — External service integrations (notifications, etc.)
-  /store        — Zustand stores (auth, session, sync, UI state)
-  /types        — Shared TypeScript types
-  /utils        — Pure utility functions
-  /database     — SQLite database setup, migrations, queries
-  /offline      — Offline sync engine, queue, reconciliation
   /schemas      — Zod schemas for validation
-  /validators   — Validation helpers and transformers
-  /screens      — Screen-level components (legacy, prefer /app)
-  /navigation   — Navigation configuration (legacy, prefer /app)
+  /services     — External service integrations (notifications, etc.)
+  /store        — Zustand stores (auth, session, sync, network, UI state)
+  /types        — Shared TypeScript types
 /assets         — Static assets (images, fonts, etc.)
 ```
 
 ## State Rules
 
-- **Zustand** for: auth state, session state, sync state, UI state, draft forms, lightweight global state
-- **TanStack Query** for: API caching, server synchronization, invalidation, background refetching
-- **SQLite** for: children, vaccines, schedules, offline records, sync queue, clinic data
-- **AsyncStorage** for: session metadata, lightweight preferences, onboarding flags
+- **Zustand** for: auth state, session state, sync queue, network state, UI state, draft forms, lightweight global state
+- **TanStack Query** for: API caching, server synchronization, invalidation, background refetching. Reads are online-only — there is no local read cache of clinical data.
+- **AsyncStorage** for: the persisted Zustand stores (auth session, sync queue + last-sync cursor, preferences) and onboarding flags.
+- There is **no SQLite / local database**. The app does not maintain a queryable offline copy of children/vaccines/schedules; those are fetched from the API when online.
 
 ## Sync Rules
 
-- Offline changes → queue → local ID → sync when online → retry on failure → reconcile conflicts
-- Never delete unsynced records
-- All sync actions must be retry-safe
+- The offline path is **write-behind only**: mutations go through `offlineWrite`/`offlineDelete` → on connectivity failure they are queued with a local id → flushed to `POST /sync` when online → reconciled via server id mappings.
+- `POST /sync` returns a **per-item result** (`applied | conflict | rejected`) for every pushed change. The engine completes `applied` items and marks `conflict`/`rejected` items `failed` with the server's reason — it never blindly rolls a whole batch back to pending.
+- Deletes are supported (`action: "delete"`) and the server soft-deletes (children → inactive, visits → cancelled).
+- Never delete unsynced records; all sync actions must be retry-safe (failed flushes retry with exponential backoff).
 
 ## Conventions
 

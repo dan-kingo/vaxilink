@@ -22,7 +22,7 @@ import { Logo } from "@/components/brand/logo";
 import { VaccinationRouteMap } from "@/components/brand/vaccination-route-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLogin } from "@/hooks/use-auth";
+import { useForgotPassword, useLogin } from "@/hooks/use-auth";
 import { useAuthStore } from "@/store/authStore";
 import { getErrorMessage } from "@/lib/axios";
 
@@ -36,18 +36,44 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const { mutate: login, isPending } = useLogin();
+  const { mutate: forgotPassword, isPending: isForgotPending } = useForgotPassword();
   const clearAuth = useAuthStore((s) => s.clear);
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [forgotNotice, setForgotNotice] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  const onForgotPassword = async () => {
+    setFormError(null);
+    setForgotNotice(null);
+    // Reuse the email field — it must be a valid address before we send.
+    const emailOk = await trigger("email");
+    if (!emailOk) {
+      setFormError("Enter your email above, then click “Forgot password?”.");
+      return;
+    }
+    const email = getValues("email");
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/reset-password` : undefined;
+    forgotPassword(
+      { email, ...(redirectTo ? { redirectTo } : {}) },
+      {
+        onSuccess: () =>
+          setForgotNotice("If that email has an account, a reset link is on its way."),
+        onError: (error) => setFormError(getErrorMessage(error)),
+      },
+    );
+  };
 
   const onSubmit = (values: LoginForm) => {
     setFormError(null);
@@ -142,6 +168,13 @@ export default function LoginPage() {
               </div>
             ) : null}
 
+            {forgotNotice ? (
+              <div className="mt-5 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-sm text-primary">
+                <Mail className="mt-0.5 size-4 shrink-0" />
+                <span>{forgotNotice}</span>
+              </div>
+            ) : null}
+
             <form
               onSubmit={handleSubmit(onSubmit)}
               className="mt-6 space-y-5"
@@ -181,9 +214,11 @@ export default function LoginPage() {
                   </label>
                   <button
                     type="button"
-                    className="text-xs font-medium text-primary hover:underline"
+                    onClick={onForgotPassword}
+                    disabled={isForgotPending}
+                    className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
                   >
-                    Forgot password?
+                    {isForgotPending ? "Sending…" : "Forgot password?"}
                   </button>
                 </div>
                 <div className="group relative rounded-xl ring-primary/30 transition focus-within:ring-4">

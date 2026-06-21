@@ -1,17 +1,19 @@
-import { View, Text, Pressable, ScrollView, Image } from "react-native"
+import { View, Text, Pressable, ScrollView, Image, Linking } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { ArrowLeft, ExternalLink } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 
+const WEBSITE = "https://vaxilink.com"
+
 export default function AboutScreen() {
   const { t } = useTranslation()
 
   const links = [
-    { label: t("about.privacyPolicy"), url: "#" },
-    { label: t("about.termsOfService"), url: "#" },
-    { label: t("about.openSourceLicenses"), url: "#" },
+    { label: t("about.privacyPolicy"), url: `${WEBSITE}/privacy` },
+    { label: t("about.termsOfService"), url: `${WEBSITE}/terms` },
+    { label: t("about.openSourceLicenses"), url: `${WEBSITE}/licenses` },
   ]
 
   return (
@@ -156,6 +158,7 @@ export default function AboutScreen() {
           {links.map((link, idx) => (
             <Pressable
               key={link.label}
+              onPress={() => Linking.openURL(link.url)}
               style={({ pressed }) => ({
                 flexDirection: "row",
                 alignItems: "center",

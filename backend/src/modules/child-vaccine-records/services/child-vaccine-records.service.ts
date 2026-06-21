@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
+import { clearAnalyticsCache } from "../../analytics/services/analytics.service.js";
 import type { ChildVaccineRecord, ChildVaccineRecordCreate } from "../types/child-vaccine-records.types.js";
 
 const supabase = getSupabaseClient();
@@ -101,6 +102,7 @@ export async function createVaccineRecord(
     throw new ApiError(error.message, 400);
   }
 
+  clearAnalyticsCache();
   return data as ChildVaccineRecord;
 }
 

@@ -1,6 +1,9 @@
+/** The three application roles. Single source of truth for role-typed APIs. */
+export type UserRole = "caregiver" | "hew" | "admin";
+
 export type AuthProfile = {
   id: string;
-  role: "caregiver" | "hew" | "admin";
+  role: UserRole;
   full_name: string;
   phone: string | null;
   avatar_url: string | null;

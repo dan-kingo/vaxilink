@@ -41,6 +41,15 @@ function setCache<T>(key: string, data: T): void {
   cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
+/**
+ * Drops every cached analytics result. Called from write paths (child/record
+ * creation, sync) so a freshly registered child or recorded dose is reflected
+ * immediately instead of waiting out the TTL on stale coverage/defaulter stats.
+ */
+export function clearAnalyticsCache(): void {
+  cache.clear();
+}
+
 function buildCacheKey(prefix: string, params?: Record<string, unknown>): string {
   if (!params) return prefix;
   const sorted = Object.entries(params)

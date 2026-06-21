@@ -3,6 +3,7 @@ import {
   getCaregiverChildIds,
   getChildIdsInHewKebeles,
 } from "../../../shared/utils/access.js";
+import { clearAnalyticsCache } from "../../analytics/services/analytics.service.js";
 import type { AuthProfile } from "../../auth/types/auth.types.js";
 import type {
   SyncRequest,
@@ -649,6 +650,14 @@ export async function processSync(
     results.vaccine_records = await syncVaccineRecords(input.changes.vaccine_records, profileId, mappings);
     results.follow_ups = await syncFollowUps(input.changes.follow_ups, profileId, mappings);
     results.home_visits = await syncHomeVisits(input.changes.home_visits, profileId, mappings);
+
+    // A batch may have created children / recorded doses — drop stale analytics.
+    const wrote =
+      results.children.length > 0 ||
+      results.vaccine_records.length > 0 ||
+      results.follow_ups.length > 0 ||
+      results.home_visits.length > 0;
+    if (wrote) clearAnalyticsCache();
   }
 
   const allowed = await resolveAllowedChildren(user);

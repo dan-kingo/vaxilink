@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { getSupabaseClient } from "../database/index.js";
 import { sendError } from "../utils/response.js";
-import type { AuthProfile } from "../modules/auth/types/auth.types.js";
+import type { AuthProfile, UserRole } from "../modules/auth/types/auth.types.js";
 
 const supabase = getSupabaseClient();
 
@@ -54,7 +54,7 @@ export async function authenticate(
   }
 }
 
-export function requireRole(...roles: string[]) {
+export function requireRole(...roles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
       return sendError(res, "Authentication required", 401);
@@ -64,38 +64,4 @@ export function requireRole(...roles: string[]) {
     }
     return next();
   };
-}
-
-export async function optionalAuth(
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-) {
-  try {
-    const token = extractToken(req);
-    if (!token) return next();
-
-    const { data: userData, error: userError } =
-      await supabase.auth.getUser(token);
-
-    if (userError || !userData.user) {
-      return next();
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select(
-        "id, role, full_name, phone, avatar_url, region_id, zone_id, woreda_id, kebele_id, is_active",
-      )
-      .eq("id", userData.user.id)
-      .maybeSingle();
-
-    if (profile && (profile as AuthProfile).is_active) {
-      req.user = profile as AuthProfile;
-    }
-
-    return next();
-  } catch {
-    return next();
-  }
 }

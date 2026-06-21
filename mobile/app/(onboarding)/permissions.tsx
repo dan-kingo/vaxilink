@@ -4,7 +4,13 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { router } from "expo-router"
 import { Camera, Bell, MapPin, HardDrive } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
+import * as Notifications from "expo-notifications"
 import { asyncStorage } from "@/lib/storage"
+import {
+  ensureCameraPermission,
+  ensureLocationPermission,
+  ensurePhotoLibraryPermission,
+} from "@/lib/permissions"
 import { useAuthStore } from "@/store/authStore"
 import { LinearGradient } from "expo-linear-gradient"
 import { colors } from "@/constants/theme"
@@ -56,12 +62,42 @@ export default function PermissionsScreen() {
     storage: false,
   })
 
-  const togglePermission = (id: string) => {
-    setToggles(prev => ({ ...prev, [id]: !prev[id] }))
+  // Maps each toggle to the real OS permission request. Storage maps to the
+  // media library (the closest Expo analog used for saving/picking photos).
+  const requestPermission = async (id: string): Promise<boolean> => {
+    switch (id) {
+      case "camera":
+        return ensureCameraPermission()
+      case "location":
+        return ensureLocationPermission()
+      case "storage":
+        return ensurePhotoLibraryPermission()
+      case "notifications": {
+        const { granted } = await Notifications.requestPermissionsAsync()
+        return granted
+      }
+      default:
+        return false
+    }
+  }
+
+  const togglePermission = async (id: string) => {
+    // Turning a toggle off is local-only; turning it on triggers the real OS
+    // prompt and reflects whatever the user actually granted.
+    if (toggles[id]) {
+      setToggles((prev) => ({ ...prev, [id]: false }))
+      return
+    }
+    const granted = await requestPermission(id)
+    setToggles((prev) => ({ ...prev, [id]: granted }))
   }
 
   const handleContinue = async () => {
-    // In the future, this is where actual Expo permission requests would go based on `toggles`
+    // Make sure any toggles left on but not yet prompted are requested before we
+    // leave onboarding (e.g. the user enabled a switch then tapped Continue fast).
+    for (const [id, enabled] of Object.entries(toggles)) {
+      if (enabled) await requestPermission(id)
+    }
     await asyncStorage.setOnboardingDone()
     setOnboardingDone(true)
     router.replace("/(auth)")

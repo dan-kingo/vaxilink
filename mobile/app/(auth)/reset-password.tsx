@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { router } from "expo-router"
+import { router, useLocalSearchParams } from "expo-router"
 import { Controller, useForm } from "react-hook-form"
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 import { useTranslation } from "react-i18next"
@@ -20,6 +20,17 @@ export default function ResetPasswordScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
 
+  // The recovery token arrives on the deep link that opened this screen
+  // (e.g. vaxilink://reset-password?access_token=...). Supabase also uses
+  // `token`/`token_hash` in some flows — accept whichever is present.
+  const params = useLocalSearchParams<{
+    access_token?: string
+    token?: string
+    token_hash?: string
+  }>()
+  const accessToken = params.access_token ?? params.token ?? params.token_hash ?? ""
+  const tokenMissing = accessToken.length === 0
+
   const language = supportedLanguages.includes(i18n.language as SupportedLanguage)
     ? (i18n.language as SupportedLanguage)
     : defaultLanguage
@@ -36,12 +47,13 @@ export default function ResetPasswordScreen() {
     formState: { errors },
     handleSubmit,
   } = useForm<ResetPasswordForm>({
-    defaultValues: { newPassword: "", confirmPassword: "", accessToken: "temp-token" }, // Note: accessToken needs to come from deep link in real implementation
+    defaultValues: { newPassword: "", confirmPassword: "", accessToken },
     resolver: zodResolver(resetPasswordSchema),
   })
 
   const handleResetPassword = (data: ResetPasswordForm) => {
-    resetPassword.mutate(data, {
+    // Always send the token from the live deep link, not a stale form default.
+    resetPassword.mutate({ ...data, accessToken }, {
       onSuccess: (response) => {
         if (response.data.success) {
           router.replace("/(auth)/login")
@@ -174,12 +186,23 @@ export default function ResetPasswordScreen() {
               )}
             />
 
+            {tokenMissing && (
+              <Text className="mt-4 text-center text-sm text-red-500">
+                {t("auth.resetPasswordMissingToken", {
+                  defaultValue:
+                    "This reset link is invalid or has expired. Please request a new one.",
+                })}
+              </Text>
+            )}
+
             <Pressable
               accessibilityRole="button"
-              disabled={resetPassword.isPending}
+              disabled={resetPassword.isPending || tokenMissing}
               onPress={handleSubmit(handleResetPassword)}
               className="mt-8 h-14 flex-row items-center justify-center rounded-full bg-primary opacity-100"
-              style={({ pressed }) => [{ opacity: pressed || resetPassword.isPending ? 0.78 : 1 }]}
+              style={({ pressed }) => [
+                { opacity: pressed || resetPassword.isPending || tokenMissing ? 0.78 : 1 },
+              ]}
             >
               {resetPassword.isPending ? (
                 <ActivityIndicator color={colors.white} size="small" />

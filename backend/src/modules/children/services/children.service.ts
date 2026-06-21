@@ -1,44 +1,14 @@
 import { getSupabaseClient } from "../../../database/index.js";
 import ApiError from "../../../errors/ApiError.js";
 import { uploadChildPhoto as storageUploadChildPhoto, deleteChildPhotoByUrl } from "../../../services/storage.js";
+import { verifyAreaChain } from "../../../shared/utils/geo.js";
+import { clearAnalyticsCache } from "../../analytics/services/analytics.service.js";
 import type { Child, ChildCreate, ChildUpdate } from "../types/children.types.js";
 
 const supabase = getSupabaseClient();
 
 const SELECT_FIELDS =
   "id, caregiver_profile_id, household_id, region_id, zone_id, woreda_id, kebele_id, first_name, last_name, sex, date_of_birth, birth_facility_id, registration_source, photo_url, is_active, created_by_profile_id, created_at, updated_at";
-
-async function verifyAreaChain(region_id: string, zone_id: string, woreda_id: string, kebele_id: string): Promise<void> {
-  const { data: kebele, error: ke } = await supabase
-    .from("kebeles")
-    .select("woreda_id")
-    .eq("id", kebele_id)
-    .maybeSingle();
-
-  if (ke) throw new ApiError(ke.message, 500);
-  if (!kebele) throw new ApiError("kebele_id not found", 400);
-  if (kebele.woreda_id !== woreda_id) throw new ApiError("kebele_id does not belong to given woreda_id", 400);
-
-  const { data: woreda, error: we } = await supabase
-    .from("woredas")
-    .select("zone_id")
-    .eq("id", woreda_id)
-    .maybeSingle();
-
-  if (we) throw new ApiError(we.message, 500);
-  if (!woreda) throw new ApiError("woreda_id not found", 400);
-  if (woreda.zone_id !== zone_id) throw new ApiError("woreda_id does not belong to given zone_id", 400);
-
-  const { data: zone, error: ze } = await supabase
-    .from("zones")
-    .select("region_id")
-    .eq("id", zone_id)
-    .maybeSingle();
-
-  if (ze) throw new ApiError(ze.message, 500);
-  if (!zone) throw new ApiError("zone_id not found", 400);
-  if (zone.region_id !== region_id) throw new ApiError("zone_id does not belong to given region_id", 400);
-}
 
 export async function listMyChildren(
   profileId: string,
@@ -124,6 +94,7 @@ export async function createChild(input: ChildCreate, createdByProfileId: string
 
   if (error) throw new ApiError(error.message, 400);
 
+  clearAnalyticsCache();
   return data as Child;
 }
 
@@ -254,6 +225,7 @@ export async function deactivateChild(id: string): Promise<void> {
     .eq("id", id);
 
   if (error) throw new ApiError(error.message, 400);
+  clearAnalyticsCache();
 }
 
 export async function uploadChildPhoto(

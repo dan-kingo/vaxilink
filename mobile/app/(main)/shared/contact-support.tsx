@@ -1,7 +1,7 @@
 import { View, Text, Pressable, ScrollView, Linking } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
-import { ArrowLeft, Phone, Mail, MessageCircle, Clock, ExternalLink } from "lucide-react-native"
+import { ArrowLeft, Phone, Mail, Clock, ExternalLink } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { colors } from "@/constants/theme"
 
@@ -23,19 +23,10 @@ export default function ContactSupportScreen() {
       action: t("contact.sendEmail"),
       url: "mailto:support@vaxilink.com",
     },
-    {
-      icon: <MessageCircle size={22} color={colors.primary} />,
-      label: t("contact.liveChat"),
-      value: t("contact.liveChatDesc"),
-      action: t("contact.startChat"),
-      url: "#",
-    },
   ]
 
   const handleContact = (url: string) => {
-    if (url !== "#") {
-      Linking.openURL(url)
-    }
+    Linking.openURL(url)
   }
 
   return (
