@@ -558,8 +558,11 @@ export default function SettingsPage() {
           <Card>
             <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-foreground">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                   Recent Login Activity
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    Sample data
+                  </span>
                 </h2>
                 <button
                   onClick={() => toast.info("Full login history is coming soon.")}
@@ -603,8 +606,11 @@ export default function SettingsPage() {
           <Card>
             <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-foreground">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                   Recent System Actions
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    Sample data
+                  </span>
                 </h2>
                 <button
                   onClick={() => toast.info("Full activity log is coming soon.")}

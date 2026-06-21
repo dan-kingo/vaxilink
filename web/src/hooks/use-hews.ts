@@ -2,12 +2,17 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  createHewCaregiverAssignment,
+  createHewKebeleAssignment,
   deleteHew,
+  endHewKebeleAssignment,
   getHew,
   listHewCaregiverAssignments,
   listHewKebeleAssignments,
   listHews,
+  removeHewCaregiverAssignment,
   updateHew,
+  type CreateKebeleAssignmentPayload,
   type ListHewsParams,
 } from "@/services/hews.service";
 import type { HewProfileUpdate } from "@/types/models";
@@ -58,5 +63,45 @@ export function useDeleteHew() {
   return useMutation({
     mutationFn: (profileId: string) => deleteHew(profileId),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.hews.all }),
+  });
+}
+
+export function useCreateHewKebeleAssignment(profileId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateKebeleAssignmentPayload) =>
+      createHewKebeleAssignment(profileId, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.hews.kebeleAssignments(profileId) });
+      qc.invalidateQueries({ queryKey: queryKeys.hews.caregiverAssignments(profileId) });
+    },
+  });
+}
+
+export function useEndHewKebeleAssignment(profileId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (assignmentId: string) => endHewKebeleAssignment(profileId, assignmentId),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.hews.kebeleAssignments(profileId) }),
+  });
+}
+
+export function useCreateHewCaregiverAssignment(profileId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { caregiver_profile_id: string; notes?: string | null }) =>
+      createHewCaregiverAssignment(profileId, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.hews.caregiverAssignments(profileId) }),
+  });
+}
+
+export function useRemoveHewCaregiverAssignment(profileId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (assignmentId: string) => removeHewCaregiverAssignment(profileId, assignmentId),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.hews.caregiverAssignments(profileId) }),
   });
 }

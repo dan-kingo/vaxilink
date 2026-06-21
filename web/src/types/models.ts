@@ -33,6 +33,9 @@ export type ProfileUpdate = {
   zone_id?: string;
   woreda_id?: string;
   kebele_id?: string;
+  // Admin-only fields (accepted by PATCH /profiles/:id):
+  role?: Role;
+  is_active?: boolean;
 };
 
 export type ListProfilesParams = PaginationParams & {

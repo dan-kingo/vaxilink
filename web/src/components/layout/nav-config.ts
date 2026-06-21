@@ -6,6 +6,7 @@ import {
   MessageSquare,
   Settings,
   Target,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
 
   { label: "Education Content", href: "/education", icon: BookOpen },
   { label: "Feedback", href: "/feedback", icon: MessageSquare },
+  { label: "User Management", href: "/users", icon: Users },
   { label: "Notifications", href: "/notifications", icon: Bell },
   { label: "Settings", href: "/settings", icon: Settings },
 ];

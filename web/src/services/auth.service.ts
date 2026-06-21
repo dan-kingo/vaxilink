@@ -23,9 +23,16 @@ export async function login(payload: LoginPayload): Promise<AuthData> {
   return res.data.data;
 }
 
-// Admins can provision caregiver/HEW/admin accounts via the auth register endpoint.
+// Public self-registration (caregiver/hew only — admins are rejected here).
 export async function register(payload: RegisterPayload): Promise<AuthData> {
   const res = await api.post<ApiSuccess<AuthData>>("/auth/register", payload);
+  return res.data.data;
+}
+
+// Admin-only provisioning: create caregiver/HEW/admin accounts. Guarded by
+// requireRole("admin") on the backend (POST /auth/admin/users).
+export async function adminCreateUser(payload: RegisterPayload): Promise<AuthData> {
+  const res = await api.post<ApiSuccess<AuthData>>("/auth/admin/users", payload);
   return res.data.data;
 }
 

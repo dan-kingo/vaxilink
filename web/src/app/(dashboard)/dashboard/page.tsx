@@ -104,32 +104,24 @@ export default function DashboardPage() {
           value={stats.totalChildren}
           icon={Users}
           tone="primary"
-          change={4.2}
-          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Vaccination Coverage"
           value={stats.coverage}
           icon={ShieldCheck}
           tone="success"
-          change={3.8}
-          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Zero-Dose Children"
           value={stats.zeroDose}
           icon={Baby}
           tone="warning"
-          change={-6.1}
-          changeLabel="vs Apr 1 – Apr 30"
         />
         <StatCard
           label="Defaulters"
           value={stats.defaulters}
           icon={AlertTriangle}
           tone="destructive"
-          change={-2.3}
-          changeLabel="vs Apr 1 – Apr 30"
         />
       </div>
 
@@ -221,7 +213,6 @@ export default function DashboardPage() {
                       Vaccination Coverage %
                     </TableHead>
                     <TableHead className="text-right">Zero-Dose Count</TableHead>
-                    <TableHead className="text-right">Defaulters</TableHead>
                     <TableHead className="text-right">Trend</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -252,9 +243,6 @@ export default function DashboardPage() {
                       </TableCell>
                       <TableCell className="text-right text-foreground">
                         {row.zeroDose.toLocaleString("en-US")}
-                      </TableCell>
-                      <TableCell className="text-right text-foreground">
-                        {row.defaulters.toLocaleString("en-US")}
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end">

@@ -46,3 +46,52 @@ export async function listHewCaregiverAssignments(
   );
   return res.data.data;
 }
+
+// --- Assignment lifecycle (admin) ---
+
+export type CreateKebeleAssignmentPayload = {
+  kebele_id: string;
+  is_primary?: boolean;
+  starts_on?: string;
+};
+
+export async function createHewKebeleAssignment(
+  profileId: string,
+  payload: CreateKebeleAssignmentPayload,
+): Promise<{ assignment: HewKebeleAssignment; linked_caregivers: number }> {
+  const res = await api.post<
+    ApiSuccess<{ assignment: HewKebeleAssignment; linked_caregivers: number }>
+  >(`/hews/${profileId}/kebele-assignments`, payload);
+  return res.data.data;
+}
+
+export async function endHewKebeleAssignment(
+  profileId: string,
+  assignmentId: string,
+): Promise<HewKebeleAssignment> {
+  const res = await api.delete<ApiSuccess<HewKebeleAssignment>>(
+    `/hews/${profileId}/kebele-assignments/${assignmentId}`,
+  );
+  return res.data.data;
+}
+
+export async function createHewCaregiverAssignment(
+  profileId: string,
+  payload: { caregiver_profile_id: string; notes?: string | null },
+): Promise<HewCaregiverAssignment> {
+  const res = await api.post<ApiSuccess<HewCaregiverAssignment>>(
+    `/hews/${profileId}/caregiver-assignments`,
+    payload,
+  );
+  return res.data.data;
+}
+
+export async function removeHewCaregiverAssignment(
+  profileId: string,
+  assignmentId: string,
+): Promise<HewCaregiverAssignment> {
+  const res = await api.delete<ApiSuccess<HewCaregiverAssignment>>(
+    `/hews/${profileId}/caregiver-assignments/${assignmentId}`,
+  );
+  return res.data.data;
+}

@@ -2,16 +2,17 @@
 
 import { useMemo } from "react";
 
-import { useCoverage, useCoverageTrend, useOverview, useRecentActivity } from "@/hooks/use-analytics";
+import {
+  useCoverage,
+  useCoverageTrend,
+  useDefaulters,
+  useOverview,
+  useRecentActivity,
+} from "@/hooks/use-analytics";
 import type { CoverageStats } from "@/types/models";
 import {
-  NATIONAL_AVERAGE,
   coverageTone,
-  coverageTrend as fallbackCoverageTrend,
   parsePeriodRange,
-  recentActivity as fallbackRecentActivity,
-  regionCoverage as fallbackRegionCoverage,
-  regionRanking as fallbackRanking,
   type ActivityItem,
   type RegionRow,
 } from "./dashboard-data";
@@ -20,10 +21,13 @@ function formatNumber(n: number): string {
   return n.toLocaleString("en-US");
 }
 
+const DASH = "—";
+
 /**
  * Pulls the live analytics endpoints and reshapes them into the structures the
- * dashboard renders. Falls back to the static design data whenever an endpoint
- * is still loading or returns nothing, so the page never renders empty.
+ * dashboard renders. Returns real values only — when an endpoint has no data the
+ * stat shows "—" and lists/maps render their own empty states, so an admin can
+ * never mistake placeholder figures for live data.
  *
  * @param period  A period label from PERIOD_OPTIONS, or undefined to use all data.
  */
@@ -38,53 +42,50 @@ export function useDashboardData(
   const coverage = useCoverage({ level: "region", ...dateParams });
   const coverageTrend = useCoverageTrend({ period: trendPeriod, ...dateParams });
   const recentActivity = useRecentActivity({ limit: 5, ...dateParams });
+  // Single source of truth for the defaulter metric across the dashboard.
+  const defaulters = useDefaulters({ page: 1, limit: 1 });
 
   const isLoading = overview.isLoading || coverage.isLoading || coverageTrend.isLoading || recentActivity.isLoading;
 
-  // --- Stat cards ---
+  // --- Stat cards (real values only; "—" when unknown) ---
   const stats = useMemo(() => {
     const o = overview.data;
     const regions = coverage.data ?? [];
     const nationalCoverage =
       regions.length > 0
         ? Math.round(
-            regions.reduce((sum, r) => sum + r.coverage_percentage, 0) /
-              regions.length,
+            regions.reduce((sum, r) => sum + r.coverage_percentage, 0) / regions.length,
           )
-        : NATIONAL_AVERAGE;
+        : null;
 
-    // Derive zero-dose from per-region data so the card and ranking table
-    // are always consistent. Fall back to the overview endpoint when no
-    // coverage data is available.
+    // Derive zero-dose from per-region data so the card and ranking table are
+    // consistent; fall back to the overview endpoint, else unknown.
     const totalZeroDose =
       regions.length > 0
         ? regions.reduce((sum, r) => sum + r.zero_dose_children, 0)
-        : (o?.zero_dose_children ?? 3245);
+        : (o?.zero_dose_children ?? null);
 
     return {
-      totalChildren: o ? formatNumber(o.total_children) : "125,482",
-      coverage: `${nationalCoverage}%`,
-      zeroDose: formatNumber(totalZeroDose),
-      defaulters: o ? formatNumber(o.pending_missed_reminders) : "5,420",
+      totalChildren: o ? formatNumber(o.total_children) : DASH,
+      coverage: nationalCoverage !== null ? `${nationalCoverage}%` : DASH,
+      zeroDose: totalZeroDose !== null ? formatNumber(totalZeroDose) : DASH,
+      defaulters: defaulters.data ? formatNumber(defaulters.data.total) : DASH,
     };
-  }, [overview.data, coverage.data]);
+  }, [overview.data, coverage.data, defaulters.data]);
 
   // --- Choropleth coverage map (region name -> percentage) ---
   const regionCoverage = useMemo<Record<string, number>>(() => {
     const regions = coverage.data;
-    if (!regions || regions.length === 0) return fallbackRegionCoverage;
-
-    const entries = regions.map((r) => [r.area_name, Math.round(r.coverage_percentage)] as const);
-    const allZero = entries.every(([, v]) => v === 0);
-    if (allZero) return fallbackRegionCoverage;
-
-    return Object.fromEntries(entries);
+    if (!regions || regions.length === 0) return {};
+    return Object.fromEntries(
+      regions.map((r) => [r.area_name, Math.round(r.coverage_percentage)] as const),
+    );
   }, [coverage.data]);
 
   // --- Regional performance ranking table ---
   const ranking = useMemo<RegionRow[]>(() => {
     const regions = coverage.data;
-    if (!regions || regions.length === 0) return fallbackRanking;
+    if (!regions || regions.length === 0) return [];
 
     return [...regions]
       .sort((a, b) => b.coverage_percentage - a.coverage_percentage)
@@ -115,25 +116,21 @@ export function useDashboardData(
 
   const nationalAverage = useMemo(() => {
     const regions = coverage.data;
-    if (!regions || regions.length === 0) return NATIONAL_AVERAGE;
+    if (!regions || regions.length === 0) return 0;
     return Math.round(
       regions.reduce((sum, r) => sum + r.coverage_percentage, 0) /
         regions.length,
     );
   }, [coverage.data]);
 
-  // --- Coverage trend ---
-  const trend = useMemo(() => {
-    if (coverageTrend.data && coverageTrend.data.length > 0) return coverageTrend.data;
-    return fallbackCoverageTrend;
-  }, [coverageTrend.data]);
+  // --- Coverage trend (empty when the API has none) ---
+  const trend = useMemo(() => coverageTrend.data ?? [], [coverageTrend.data]);
 
-  // --- Recent activity ---
-  const activity = useMemo<ActivityItem[]>(() => {
-    if (recentActivity.data && recentActivity.data.length > 0)
-      return recentActivity.data as ActivityItem[];
-    return fallbackRecentActivity;
-  }, [recentActivity.data]);
+  // --- Recent activity (empty when the API has none) ---
+  const activity = useMemo<ActivityItem[]>(
+    () => (recentActivity.data as ActivityItem[] | undefined) ?? [],
+    [recentActivity.data],
+  );
 
   return {
     isLoading,

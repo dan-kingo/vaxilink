@@ -60,6 +60,38 @@ export async function getZeroDoseHeatmap(
     woredaMap.set(w.id, w);
   }
 
+  // Derive a coordinate for each kebele from the average of its households' GPS
+  // positions (kebeles have no coordinates of their own). Kebeles with no
+  // geolocated household stay null so the map can skip them gracefully.
+  const kebeleIds = kebeles.map((k: { id: string }) => k.id);
+  const centroidMap = new Map<string, { lat: number; lng: number }>();
+  const { data: households } = await supabase
+    .from("households")
+    .select("kebele_id, latitude, longitude")
+    .in("kebele_id", kebeleIds)
+    .not("latitude", "is", null)
+    .not("longitude", "is", null);
+
+  if (households) {
+    const acc = new Map<string, { lat: number; lng: number; n: number }>();
+    for (const h of households) {
+      const lat = Number(h.latitude);
+      const lng = Number(h.longitude);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
+      const cur = acc.get(h.kebele_id) ?? { lat: 0, lng: 0, n: 0 };
+      cur.lat += lat;
+      cur.lng += lng;
+      cur.n += 1;
+      acc.set(h.kebele_id, cur);
+    }
+    for (const [kid, v] of acc) {
+      centroidMap.set(kid, {
+        lat: Math.round((v.lat / v.n) * 1e6) / 1e6,
+        lng: Math.round((v.lng / v.n) * 1e6) / 1e6,
+      });
+    }
+  }
+
   const results: HeatmapPoint[] = [];
 
   for (const kebele of kebeles) {
@@ -98,6 +130,7 @@ export async function getZeroDoseHeatmap(
     const zeroDoseRate = Math.round((zeroDoseCount / totalChildren) * 100 * 100) / 100;
 
     const woreda = woredaMap.get(kebele.woreda_id);
+    const centroid = centroidMap.get(kebele.id);
 
     results.push({
       kebele_id: kebele.id,
@@ -108,8 +141,8 @@ export async function getZeroDoseHeatmap(
       zero_dose_count: zeroDoseCount,
       zero_dose_rate: zeroDoseRate,
       vaccinated_count: vaccinatedCount,
-      latitude: null,
-      longitude: null,
+      latitude: centroid?.lat ?? null,
+      longitude: centroid?.lng ?? null,
     });
   }
 

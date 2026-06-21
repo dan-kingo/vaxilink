@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import {
+  adminCreateUser,
   changePassword,
   forgotPassword,
   login,
@@ -39,6 +40,13 @@ export function useLogin() {
 export function useRegister() {
   return useMutation({
     mutationFn: (payload: RegisterPayload) => register(payload),
+  });
+}
+
+/** Admin-only: provision a caregiver/HEW/admin account. */
+export function useAdminCreateUser() {
+  return useMutation({
+    mutationFn: (payload: RegisterPayload) => adminCreateUser(payload),
   });
 }
 

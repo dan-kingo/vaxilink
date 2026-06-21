@@ -20,6 +20,7 @@ const PROTECTED_PREFIXES = [
   "/zero-dose",
   "/education",
   "/feedback",
+  "/users",
   "/notifications",
   "/settings",
 ];
@@ -57,6 +58,7 @@ export const config = {
     "/zero-dose/:path*",
     "/education/:path*",
     "/feedback/:path*",
+    "/users/:path*",
     "/notifications/:path*",
     "/settings/:path*",
   ],
