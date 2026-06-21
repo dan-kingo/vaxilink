@@ -35,7 +35,7 @@ The repo ships a Render Blueprint at `render.yaml`.
 1. Push the repo to GitHub.
 2. Render Dashboard → **New → Blueprint** → pick the repo. Render reads
    `render.yaml` and creates the `vaxilink-backend` web service
-   (root dir `backend`, build `npm install && npm run build`, start `npm start`,
+   (root dir `backend`, build `npm install --include=dev && npm run build`, start `npm start`,
    health check `/health`).
 3. When prompted, set the **secret env vars** (they're marked `sync:false`):
    - `SUPABASE_URL`
@@ -65,8 +65,8 @@ The backend is a plain Node app (`npm install && npm run build && npm start`), s
 any Node host works:
 
 - **Koyeb** — create a Node service from the GitHub repo, root dir `backend`,
-  build `npm install && npm run build`, run `npm start`, set the same env vars.
-  Free nano instance stays running 24/7 (worker stays alive).
+  build `npm install --include=dev && npm run build`, run `npm start`, set the
+  same env vars. Free nano instance stays running 24/7 (worker stays alive).
 - **Railway** — new project from the repo, root dir `backend`, same
   build/start commands and env vars.
 
