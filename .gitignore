@@ -51,9 +51,10 @@ temp/
 storybook-static/
 
 # Package manager artifacts
-pnpm-lock.yaml
-package-lock.json
-yarn.lock
+# NOTE: lockfiles are committed on purpose — Render/Vercel/EAS need them for
+# reproducible installs. Without a committed package-lock.json, EAS falls back to
+# yarn, which ignores npm "overrides" (e.g. the lightningcss pin) and breaks the
+# NativeWind bundle during `expo export:embed`.
 
 # Python
 __pycache__/
