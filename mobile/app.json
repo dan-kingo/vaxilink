@@ -58,7 +58,8 @@
           "cameraPermission": "VaxiLink needs camera access so you can take a profile picture."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "@react-native-community/datetimepicker"
     ],
     "extra": {
       "router": {},
