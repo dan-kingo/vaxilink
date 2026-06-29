@@ -18,6 +18,7 @@ import {
   Megaphone,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { HewHeader } from "@/components/HewHeader";
 import { colors } from "@/constants/theme";
 import { useAuthStore } from "@/store/authStore";
@@ -75,6 +76,7 @@ function timeAgo(
 
 export default function AlertsScreen() {
   const { t } = useTranslation();
+  const { tabBarSpacing } = useBottomSpacing();
   const profileId = useAuthStore((s) => s.profile?.id);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [page, setPage] = useState(1);
@@ -384,7 +386,7 @@ export default function AlertsScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             paddingTop: 8,
-            paddingBottom: 100,
+            paddingBottom: tabBarSpacing,
             paddingHorizontal: 16,
             backgroundColor: "#ffffff",
             borderTopLeftRadius: 20,
@@ -409,7 +411,7 @@ export default function AlertsScreen() {
             alignItems: "center",
             justifyContent: "center",
             paddingHorizontal: 40,
-            paddingBottom: 80,
+            paddingBottom: tabBarSpacing,
           }}
         >
           <View

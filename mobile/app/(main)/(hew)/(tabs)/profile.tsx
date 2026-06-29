@@ -26,6 +26,7 @@ import {
   KeyRound,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { HewHeader } from "@/components/HewHeader";
 import { PhotoSourceDialog } from "@/components/PhotoSourceDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -49,6 +50,7 @@ type MenuSection = { title: string; items: MenuItem[] };
 
 export default function HewProfileScreen() {
   const { t } = useTranslation();
+  const { tabBarSpacing } = useBottomSpacing();
   const profile = useAuthStore((s) => s.profile);
   const setProfile = useAuthStore((s) => s.setProfile);
   const userEmail = useAuthStore((s) => s.userEmail);
@@ -283,7 +285,7 @@ export default function HewProfileScreen() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 20,
-          paddingBottom: 100,
+          paddingBottom: tabBarSpacing,
         }}
         showsVerticalScrollIndicator={false}
         refreshControl={

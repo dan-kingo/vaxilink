@@ -9,6 +9,7 @@ import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ArrowRight, ChevronLeft, SkipForward } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { PhotoPicker } from "@/components/PhotoPicker"
 import { useAuthStore } from "@/store/authStore"
 import { asyncStorage } from "@/lib/storage"
@@ -19,6 +20,7 @@ import type { MediaFile } from "@/types/media"
 export default function PhotoOnboardingScreen() {
   const { t } = useTranslation()
   const { showToast } = useToast()
+  const { bottomInset } = useBottomSpacing()
   const setCaregiverOnboardingDone = useAuthStore((s) => s.setCaregiverOnboardingDone)
   const [photo, setPhoto] = useState<MediaFile | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -84,7 +86,7 @@ export default function PhotoOnboardingScreen() {
           <View className="flex-1" />
 
           {/* Actions */}
-          <View className="gap-3 pb-8">
+          <View className="gap-3" style={{ paddingBottom: bottomInset + 16 }}>
             <Pressable
               onPress={() => complete(true)}
               disabled={!photo || uploading}

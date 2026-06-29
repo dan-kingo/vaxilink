@@ -7,6 +7,7 @@ import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle
 import { File, Paths } from "expo-file-system"
 import * as Sharing from "expo-sharing"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { Shimmer } from "@/components/Shimmer"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { VideoAttachment } from "@/components/VideoAttachment"
@@ -179,6 +180,7 @@ function FeedbackCard({ item, onPress }: { item: FeedbackItem; onPress: () => vo
 
 export default function FeedbackHistoryScreen() {
   const { t } = useTranslation()
+  const { screenSpacing } = useBottomSpacing()
   const profile = useAuthStore((s) => s.profile)
   const queryClient = useQueryClient()
 
@@ -387,7 +389,7 @@ export default function FeedbackHistoryScreen() {
                 </Pressable>
               </View>
 
-              <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+              <ScrollView contentContainerStyle={{ paddingBottom: screenSpacing }} keyboardShouldPersistTaps="handled">
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   {t("feedbackHistory.category")}
                 </Text>
@@ -551,7 +553,7 @@ export default function FeedbackHistoryScreen() {
                 </Pressable>
               </View>
 
-              <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+              <ScrollView contentContainerStyle={{ paddingBottom: screenSpacing }} keyboardShouldPersistTaps="handled">
                 <Text style={{ fontSize: 13, fontWeight: "600", color: colors.gray[500], marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   {t("feedbackHistory.category")}
                 </Text>
@@ -713,7 +715,7 @@ export default function FeedbackHistoryScreen() {
                   </Pressable>
                 </View>
 
-                <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+                <ScrollView contentContainerStyle={{ paddingBottom: screenSpacing }}>
                   <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
                     <View
                       style={{

@@ -6,6 +6,7 @@ import { ImageIcon, Headphones, Video, XCircle, BookOpen, Search, LucideRefreshC
 import { File, Paths } from "expo-file-system"
 import * as Sharing from "expo-sharing"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { CaregiverHeader } from "@/components/CaregiverHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { VideoAttachment } from "@/components/VideoAttachment"
@@ -410,6 +411,7 @@ const ContentCard = React.memo(function ContentCard({ item, onPress }: { item: E
 
 export default function EducationScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing, screenSpacing } = useBottomSpacing()
   const [page, setPage] = useState(1)
   const [allItems, setAllItems] = useState<EducationalContent[]>([])
   const [detailId, setDetailId] = useState<string | null>(null)
@@ -538,7 +540,7 @@ export default function EducationScreen() {
           <FlatList
             data={allItems}
             keyExtractor={keyExtractor}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: tabBarSpacing }}
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={listHeader}
             renderItem={renderItem}
@@ -634,7 +636,7 @@ export default function EducationScreen() {
                   </Pressable>
                 </View>
 
-                <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+                <ScrollView contentContainerStyle={{ paddingBottom: screenSpacing }}>
                   {(detailItem.media_type && detailItem.media_url) || detailItem.thumbnail_url ? (
                     <View style={{ borderRadius: 12, overflow: "hidden", marginBottom: 20, backgroundColor: "#000000" }}>
                       {detailItem.media_type === "image" && detailItem.media_url ? (

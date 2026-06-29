@@ -13,6 +13,7 @@ import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ArrowRight, ChevronLeft, Phone, User, Globe } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { updateMyCaregiverProfile } from "@/api/profiles"
 import { useToast } from "@/components/ToastProvider"
 import { colors } from "@/constants/theme"
@@ -28,6 +29,7 @@ const LANGUAGES = [
 export default function EmergencyContactScreen() {
   const { t } = useTranslation()
   const { showToast } = useToast()
+  const { bottomInset } = useBottomSpacing()
   const [contactName, setContactName] = useState("")
   const [contactPhone, setContactPhone] = useState("")
   const [preferredLang, setPreferredLang] = useState("")
@@ -155,7 +157,7 @@ export default function EmergencyContactScreen() {
           </ScrollView>
 
           {/* Submit */}
-          <View className="px-4 pb-8">
+          <View className="px-4" style={{ paddingBottom: bottomInset + 16 }}>
             <Pressable
               onPress={handleSubmit}
               disabled={loading}

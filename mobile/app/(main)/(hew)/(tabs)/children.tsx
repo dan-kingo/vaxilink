@@ -5,6 +5,7 @@ import { router } from "expo-router"
 import { useQuery } from "@tanstack/react-query"
 import { Search, XCircle, Baby, ChevronRight } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { useAuthStore } from "@/store/authStore"
@@ -69,6 +70,7 @@ function ChildRow({ child, onPress }: { child: Child; onPress: () => void }) {
 
 export default function HewChildrenScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing } = useBottomSpacing()
   const kebeleId = useAuthStore((s) => s.profile?.kebele_id)
   const [search, setSearch] = useState("")
 
@@ -138,7 +140,7 @@ export default function HewChildrenScreen() {
         <FlatList
           data={items}
           keyExtractor={(c) => c.id}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: tabBarSpacing }}
           renderItem={({ item }) => (
             <ChildRow
               child={item}

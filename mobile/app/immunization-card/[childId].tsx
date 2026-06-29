@@ -30,6 +30,7 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { useToast } from "@/components/ToastProvider";
 import { useEventStream } from "@/hooks/useEventStream";
 import { getImmunizationCard } from "@/api/immunizationCards";
@@ -92,6 +93,7 @@ function CompletionRing({ percentage }: { percentage: number }) {
 
 export default function ImmunizationCardDetailScreen() {
   const { t } = useTranslation();
+  const { screenSpacing } = useBottomSpacing();
   const { childId } = useLocalSearchParams<{ childId: string }>();
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -204,7 +206,7 @@ export default function ImmunizationCardDetailScreen() {
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: screenSpacing }}
           showsVerticalScrollIndicator={false}
         >
           <View

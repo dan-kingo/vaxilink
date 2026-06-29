@@ -15,6 +15,7 @@ import { Controller, useForm } from "react-hook-form"
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { AreaSelector } from "@/components/AreaSelector"
 import { useRegister } from "@/hooks/useAuth"
 import { colors } from "@/constants/theme"
@@ -45,6 +46,7 @@ const LOCATION_FIELDS: (keyof RegisterForm)[] = ["regionId", "zoneId", "woredaId
 
 export default function RegisterScreen() {
   const { i18n, t } = useTranslation()
+  const { bottomInset } = useBottomSpacing()
   const register = useRegister()
   const [step, setStep] = useState(0)
   const [passwordVisible, setPasswordVisible] = useState(false)
@@ -583,7 +585,7 @@ export default function RegisterScreen() {
         </View>
 
         {/* Navigation */}
-        <View className="flex-row gap-4 px-6 pb-10 pt-6">
+        <View className="flex-row gap-4 px-6 pt-6" style={{ paddingBottom: bottomInset + 16 }}>
           {step > 0 && (
             <Pressable
               onPress={handleBack}

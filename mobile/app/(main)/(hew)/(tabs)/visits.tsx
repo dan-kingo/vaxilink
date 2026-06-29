@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { CalendarPlus, CircleCheck, Clock, MapPin } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
@@ -24,6 +25,7 @@ const STATUS_COLORS: Record<HomeVisitStatus, string> = {
 
 export default function HewVisitsScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing } = useBottomSpacing()
   const { showToast } = useToast()
   const hewId = useAuthStore((s) => s.profile?.id)
   const [filter, setFilter] = useState<HomeVisitStatus | "all">("all")
@@ -106,7 +108,7 @@ export default function HewVisitsScreen() {
         <FlatList
           data={visits}
           keyExtractor={(v) => v.id}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 100 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: tabBarSpacing }}
           refreshing={isFetching}
           onRefresh={refetch}
           renderItem={({ item }) => (

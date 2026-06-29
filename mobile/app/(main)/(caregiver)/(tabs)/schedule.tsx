@@ -23,6 +23,7 @@ import { ErrorState } from "@/components/ErrorState"
 import { Shimmer } from "@/components/Shimmer"
 import { useChildren } from "@/hooks/useChildren"
 import { useChildSchedule } from "@/hooks/useSchedule"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { useChildStore } from "@/store/childStore"
 import { colors } from "@/constants/theme"
 
@@ -222,6 +223,7 @@ function sortDoses(doses: DoseItem[]) {
 
 export default function ScheduleScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing } = useBottomSpacing()
   const {
     data: children,
     isLoading: loadingChildren,
@@ -332,7 +334,7 @@ export default function ScheduleScreen() {
       <CaregiverHeader />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 110, paddingTop: 20 }}
+        contentContainerStyle={{ paddingBottom: tabBarSpacing, paddingTop: 20 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl

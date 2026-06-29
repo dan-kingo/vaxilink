@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next"
 import { MapPin, ArrowRight, ChevronLeft, Navigation, Search, MapPinOff } from "lucide-react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { createMyHousehold } from "@/api/profiles"
 import { useToast } from "@/components/ToastProvider"
 import { ensureLocationPermission } from "@/lib/permissions"
@@ -28,6 +29,7 @@ const DEFAULT_REGION = {
 export default function HouseholdOnboardingScreen() {
   const { t } = useTranslation()
   const { showToast } = useToast()
+  const { screenSpacing } = useBottomSpacing()
   const mapRef = useRef<any>(null)
 
   const [markerCoord, setMarkerCoord] = useState<{ latitude: number; longitude: number } | null>(null)
@@ -132,7 +134,7 @@ export default function HouseholdOnboardingScreen() {
 
         <KeyboardAwareScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 32 }}
+          contentContainerStyle={{ paddingBottom: screenSpacing }}
           keyboardShouldPersistTaps="handled"
           enableOnAndroid
           extraScrollHeight={100}

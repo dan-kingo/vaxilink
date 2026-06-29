@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/ErrorState"
 import { EmptyState } from "@/components/EmptyState"
 import { Shimmer } from "@/components/Shimmer"
 import { useChildren } from "@/hooks/useChildren"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { colors } from "@/constants/theme"
 import type { Child } from "@/api/children"
 
@@ -140,6 +141,7 @@ function ChildCard({ child }: { child: Child }) {
 
 export default function ChildrenScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing } = useBottomSpacing()
   const { data: children, isLoading, isError, refetch, isRefetching } = useChildren()
 
   if (isLoading) {
@@ -175,7 +177,7 @@ export default function ChildrenScreen() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 20,
-          paddingBottom: 110,
+          paddingBottom: tabBarSpacing,
           flexGrow: children && children.length > 0 ? 0 : 1,
         }}
         showsVerticalScrollIndicator={false}

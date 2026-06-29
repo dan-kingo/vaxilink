@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { useAuthStore } from "@/store/authStore"
@@ -92,6 +93,7 @@ function QuickAction({
 
 export default function HewDashboardScreen() {
   const { t } = useTranslation()
+  const { tabBarSpacing } = useBottomSpacing()
   const profile = useAuthStore((s) => s.profile)
 
   const overview = useQuery({
@@ -105,7 +107,7 @@ export default function HewDashboardScreen() {
     <ScreenWrapper withSafeArea={false}>
       <HewHeader />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: tabBarSpacing }}
         showsVerticalScrollIndicator={false}
       >
         <Text style={{ fontSize: 22, fontWeight: "800", color: colors.heading }}>

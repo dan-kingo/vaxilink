@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form"
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 import { useTranslation } from "react-i18next"
 import { ScreenWrapper } from "@/components/layout"
+import { useBottomSpacing } from "@/hooks/useBottomSpacing"
 import { useLogin } from "@/hooks/useAuth"
 import { loadCredentials } from "@/services/sessionService"
 import { useToast } from "@/components/ToastProvider"
@@ -20,6 +21,7 @@ type AuthCopyKey = keyof typeof resources.en.translation.auth
 
 export default function LoginScreen() {
   const { i18n, t } = useTranslation()
+  const { bottomInset } = useBottomSpacing()
   const login = useLogin()
   const { showToast } = useToast()
   const [rememberMe, setRememberMe] = useState(true)
@@ -135,7 +137,7 @@ export default function LoginScreen() {
     <ScreenWrapper withSafeArea={false}>
       <KeyboardAwareScrollView
         className="flex-1 bg-surface"
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: bottomInset + 16 }}
         extraScrollHeight={32}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}

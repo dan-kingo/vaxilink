@@ -606,7 +606,7 @@ export default function FindClinicsScreen() {
         }}
       >
         {selectedClinic ? (
-          <View style={{ flex: 1, padding: 20 }}>
+          <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 20, paddingBottom: insets.bottom + 20 }}>
             {/* Handle */}
             <View
               style={{

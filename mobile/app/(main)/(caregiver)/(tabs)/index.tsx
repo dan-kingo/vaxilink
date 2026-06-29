@@ -15,6 +15,7 @@ import { CaregiverHeader } from "@/components/CaregiverHeader";
 import { useAuthStore } from "@/store/authStore";
 import { useChildStore } from "@/store/childStore";
 import { useChildren, useChild } from "@/hooks/useChildren";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { useChildSchedule } from "@/hooks/useSchedule";
 import { colors } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
@@ -37,6 +38,7 @@ function getAgeText(dateOfBirth: string) {
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const { tabBarSpacing } = useBottomSpacing();
   const { width } = useWindowDimensions();
   const profile = useAuthStore((s) => s.profile);
   const { selectedChildId, setSelectedChildId } = useChildStore();
@@ -94,7 +96,7 @@ export default function HomeScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 110, paddingTop: 16 }}
+        contentContainerStyle={{ paddingBottom: tabBarSpacing, paddingTop: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>

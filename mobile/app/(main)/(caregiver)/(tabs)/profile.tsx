@@ -36,6 +36,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useLogout } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useProfileUpdate } from "@/hooks/useProfileUpdate";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { useEventStream } from "@/hooks/useEventStream";
 import { pickImage, takePhoto } from "@/services/mediaService";
 import { uploadFile } from "@/api/client";
@@ -56,6 +57,7 @@ type MenuSection = {
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
+  const { tabBarSpacing } = useBottomSpacing();
   const profile = useAuthStore((s) => s.profile);
   const setProfile = useAuthStore((s) => s.setProfile);
   const userEmail = useAuthStore((s) => s.userEmail);
@@ -219,7 +221,7 @@ export default function ProfileScreen() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: 100,
+          paddingBottom: tabBarSpacing,
         }}
         showsVerticalScrollIndicator={false}
         refreshControl={

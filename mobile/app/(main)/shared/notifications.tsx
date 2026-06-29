@@ -27,6 +27,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { useBottomSpacing } from "@/hooks/useBottomSpacing";
 import { colors } from "@/constants/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useEventStream } from "@/hooks/useEventStream";
@@ -181,6 +182,7 @@ function DetailRow({ icon, label, value }: { icon: React.ReactNode; label: strin
 
 export default function NotificationsScreen() {
   const { t } = useTranslation();
+  const { bottomInset } = useBottomSpacing();
   const profileId = useAuthStore((s) => s.profile?.id);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [page, setPage] = useState(1);
@@ -970,7 +972,7 @@ export default function NotificationsScreen() {
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
               paddingTop: 12,
-              paddingBottom: 48,
+              paddingBottom: bottomInset + 24,
               paddingHorizontal: 20,
               maxHeight: "80%",
             }}
@@ -1143,7 +1145,7 @@ export default function NotificationsScreen() {
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
               paddingTop: 12,
-              paddingBottom: 48,
+              paddingBottom: bottomInset + 24,
               paddingHorizontal: 20,
               maxHeight: "80%",
             }}
