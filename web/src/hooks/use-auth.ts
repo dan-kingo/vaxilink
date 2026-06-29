@@ -14,6 +14,7 @@ import {
 } from "@/services/auth.service";
 import { useAuthStore } from "@/store/authStore";
 import { setAuthCookie, clearAuthCookie } from "@/lib/auth-cookie";
+import { toast } from "sonner";
 
 /**
  * Admin login — persists the returned session + profile into the auth store.
@@ -61,6 +62,7 @@ export function useLogout() {
       }
     },
     onSettled: () => {
+      toast.success("Signed out");
       clear();
       clearAuthCookie();
     },

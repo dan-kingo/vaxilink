@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { useForgotPassword, useLogin } from "@/hooks/use-auth";
 import { useAuthStore } from "@/store/authStore";
 import { getErrorMessage } from "@/lib/axios";
+import { toast } from "sonner";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -85,6 +86,7 @@ export default function LoginPage() {
           setFormError("This portal is restricted to administrator accounts.");
           return;
         }
+        toast.success("Signed in successfully");
         router.replace("/dashboard");
       },
       onError: (error) => {
