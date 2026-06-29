@@ -18,6 +18,7 @@ import {
   Megaphone,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { HewHeader } from "@/components/HewHeader";
 import { colors } from "@/constants/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useEventStream } from "@/hooks/useEventStream";
@@ -278,12 +279,13 @@ export default function AlertsScreen() {
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper withSafeArea={false}>
+      <HewHeader />
       {/* Fixed header card */}
       <View
         style={{
           marginHorizontal: 16,
-          marginTop: 12,
+          marginTop: 8,
           backgroundColor: "#dbeafe",
           flexDirection: "row",
           alignItems: "center",

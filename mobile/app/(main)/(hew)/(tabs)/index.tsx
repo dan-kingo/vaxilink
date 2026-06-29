@@ -13,7 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
-import { NotificationBell } from "@/components/NotificationBell"
+import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { useAuthStore } from "@/store/authStore"
 import { getOverview, getRecentActivity } from "@/api/analytics"
@@ -115,10 +115,10 @@ export default function HewDashboardScreen() {
   const stats = overview.data
 
   return (
-    <ScreenWrapper>
-      <NotificationBell />
+    <ScreenWrapper withSafeArea={false}>
+      <HewHeader />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         <Text style={{ fontSize: 22, fontWeight: "800", color: colors.heading }}>

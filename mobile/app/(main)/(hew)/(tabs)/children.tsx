@@ -5,7 +5,7 @@ import { router } from "expo-router"
 import { useQuery } from "@tanstack/react-query"
 import { Search, XCircle, Baby, ChevronRight } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
-import { NotificationBell } from "@/components/NotificationBell"
+import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { useAuthStore } from "@/store/authStore"
 import { listChildren, type Child } from "@/api/children"
@@ -88,9 +88,9 @@ export default function HewChildrenScreen() {
   }, [data, search])
 
   return (
-    <ScreenWrapper>
-      <NotificationBell />
-      <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+    <ScreenWrapper withSafeArea={false}>
+      <HewHeader />
+      <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
         <Text style={{ fontSize: 22, fontWeight: "800", color: colors.heading, marginBottom: 12 }}>
           {t("hewChildren.title")}
         </Text>

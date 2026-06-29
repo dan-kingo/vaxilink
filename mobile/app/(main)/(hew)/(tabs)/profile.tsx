@@ -27,6 +27,7 @@ import {
   KeyRound,
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
+import { HewHeader } from "@/components/HewHeader";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useAuthStore } from "@/store/authStore";
 import { useLogout } from "@/hooks/useAuth";
@@ -180,7 +181,8 @@ export default function HewProfileScreen() {
   ];
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper withSafeArea={false}>
+      <HewHeader />
       {/* ── Fixed Profile Card ── */}
       <View
         style={{

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { CalendarPlus, CircleCheck, Clock, MapPin } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
-import { NotificationBell } from "@/components/NotificationBell"
+import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { useAuthStore } from "@/store/authStore"
@@ -51,9 +51,9 @@ export default function HewVisitsScreen() {
   }
 
   return (
-    <ScreenWrapper>
-      <NotificationBell />
-      <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+    <ScreenWrapper withSafeArea={false}>
+      <HewHeader />
+      <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
         <Text style={{ fontSize: 22, fontWeight: "800", color: colors.heading, marginBottom: 12 }}>
           {t("hewVisits.title")}
         </Text>
