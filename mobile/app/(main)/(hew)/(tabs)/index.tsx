@@ -1,4 +1,4 @@
-import { View, Text, Pressable, ScrollView, ActivityIndicator } from "react-native"
+import { View, Text, Pressable, ScrollView } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useQuery } from "@tanstack/react-query"
@@ -10,21 +10,13 @@ import {
   ClipboardPlus,
   CalendarPlus,
   Users,
-  ChevronRight,
 } from "lucide-react-native"
 import { ScreenWrapper } from "@/components/layout"
 import { HewHeader } from "@/components/HewHeader"
 import { Shimmer } from "@/components/Shimmer"
 import { useAuthStore } from "@/store/authStore"
-import { getOverview, getRecentActivity } from "@/api/analytics"
+import { getOverview } from "@/api/analytics"
 import { colors } from "@/constants/theme"
-
-const TONE_COLORS: Record<string, string> = {
-  primary: colors.primary,
-  success: colors.success,
-  warning: colors.warning,
-  destructive: colors.danger,
-}
 
 function KpiCard({
   icon,
@@ -107,11 +99,6 @@ export default function HewDashboardScreen() {
     queryFn: async () => (await getOverview()).data.data,
   })
 
-  const activity = useQuery({
-    queryKey: ["hew-recent-activity"],
-    queryFn: async () => (await getRecentActivity({ limit: 8 })).data.data,
-  })
-
   const stats = overview.data
 
   return (
@@ -187,58 +174,6 @@ export default function HewDashboardScreen() {
           />
         </View>
 
-        {/* Recent activity */}
-        <Text style={sectionLabel}>{t("hewDashboard.recentActivity")}</Text>
-        {activity.isLoading ? (
-          <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} />
-        ) : (activity.data ?? []).length === 0 ? (
-          <Text style={{ fontSize: 13, color: colors.gray[400], marginTop: 8 }}>
-            {t("hewDashboard.noActivity")}
-          </Text>
-        ) : (
-          <View
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.gray[200],
-              overflow: "hidden",
-            }}
-          >
-            {(activity.data ?? []).map((item, idx, arr) => (
-              <View
-                key={item.id}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingVertical: 12,
-                  paddingHorizontal: 14,
-                  borderBottomWidth: idx < arr.length - 1 ? 1 : 0,
-                  borderBottomColor: colors.gray[100],
-                }}
-              >
-                <View
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: TONE_COLORS[item.tone] ?? colors.gray[400],
-                    marginRight: 12,
-                  }}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: colors.gray[800] }} numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text style={{ fontSize: 12, color: colors.gray[500] }} numberOfLines={1}>
-                    {item.detail}
-                  </Text>
-                </View>
-                <ChevronRight size={16} color={colors.gray[300]} />
-              </View>
-            ))}
-          </View>
-        )}
       </ScrollView>
     </ScreenWrapper>
   )

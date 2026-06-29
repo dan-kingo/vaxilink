@@ -11,6 +11,6 @@ export const config = {
   apiUrl:
     process.env.EXPO_PUBLIC_API_URL ??
     extra.apiUrl ??
-    "http://192.168.0.178:5000",
+    "http://10.235.100.216:5000",
   appName: "VaxiLink",
 } as const;
