@@ -1,6 +1,6 @@
 React Native Maps + OpenStreetMap (recommended)
 
-This project uses `react-native-maps` for rendering maps but configures it to display OpenStreetMap tiles so you do not need Google API keys.
+This project uses `react-native-maps` for rendering maps with OpenStreetMap tiles. All Google Maps configuration (API keys, URLs, fallback links) has been removed.
 
 Steps
 

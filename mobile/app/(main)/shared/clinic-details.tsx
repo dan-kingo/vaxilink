@@ -152,7 +152,7 @@ function buildDirectionsUrl(clinic: any) {
     return `geo:${lat},${lon}?q=${label}`;
   }
 
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
+  return `https://www.openstreetmap.org/directions?from=&to=${lat}%2C${lon}`;
 }
 
 function ClinicDetailsShimmer() {
@@ -292,10 +292,11 @@ export default function ClinicDetailsScreen() {
     try {
       await Linking.openURL(url);
     } catch {
+      // Fallback to OpenStreetMap directions if the native map app fails
       const lat = clinic.latitude;
       const lon = clinic.longitude;
       if (lat != null && lon != null) {
-        const fallback = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
+        const fallback = `https://www.openstreetmap.org/directions?from=&to=${lat}%2C${lon}`;
         Linking.openURL(fallback);
       }
     }
