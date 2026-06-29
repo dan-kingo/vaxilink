@@ -3,22 +3,20 @@ import type { ContentWorkflowStage } from "@/types/models";
 // --- Categories -------------------------------------------------------------
 
 const CATEGORY_BADGES: Record<string, string> = {
-  Immunization: "bg-primary/10 text-primary",
+  Vaccines: "bg-primary/10 text-primary",
   "Child Health": "bg-success/10 text-success",
-  WASH: "bg-[var(--chart-2)]/10 text-[var(--chart-2)]",
   Nutrition: "bg-warning/10 text-warning",
-  "Disease Prevention": "bg-[var(--chart-5)]/10 text-[var(--chart-5)]",
-  "Family Health": "bg-[var(--chart-1)]/10 text-[var(--chart-1)]",
+  "Myth Busting": "bg-[var(--chart-5)]/10 text-[var(--chart-5)]",
+  Parenting: "bg-[var(--chart-1)]/10 text-[var(--chart-1)]",
 };
 
 /** Donut/legend color per category (solid, for charts and dots). */
 export const CATEGORY_COLORS: Record<string, string> = {
-  Immunization: "var(--chart-3)",
+  Vaccines: "var(--chart-3)",
   "Child Health": "var(--chart-4)",
-  WASH: "var(--chart-2)",
   Nutrition: "var(--chart-1)",
-  "Disease Prevention": "var(--chart-5)",
-  "Family Health": "var(--primary)",
+  "Myth Busting": "var(--chart-5)",
+  Parenting: "var(--primary)",
 };
 
 const FALLBACK_COLOR = "var(--muted-foreground)";
@@ -33,12 +31,11 @@ export function categoryColor(category: string): string {
 }
 
 export const CONTENT_CATEGORIES = [
-  "Immunization",
+  "Vaccines",
   "Child Health",
-  "WASH",
   "Nutrition",
-  "Disease Prevention",
-  "Family Health",
+  "Myth Busting",
+  "Parenting",
 ];
 
 export const CONTENT_LANGUAGES = ["English", "Amharic", "Oromiffa", "Tigrinya", "Somali"];

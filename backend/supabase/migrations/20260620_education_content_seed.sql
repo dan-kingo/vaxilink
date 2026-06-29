@@ -26,7 +26,7 @@ begin
      'why-vaccines-are-important',
      '<h2>Why Vaccines Are Important for Your Child''s Future</h2><p>Vaccines protect children from serious diseases and help them grow healthy. They are safe, effective, and free at health facilities.</p><h3>Benefits of Vaccination</h3><ul><li>Protects against life-threatening diseases</li><li>Strengthens the immune system</li><li>Helps children grow and learn better</li><li>Protects the community (herd immunity)</li></ul><h3>When to Vaccinate</h3><p>Children should receive vaccines at the right age. Visit your nearest health post or centers for the vaccination schedule.</p>',
      'A guide for parents and caregivers on how vaccines protect children from serious diseases and help them grow healthy.',
-     'Immunization', 'Amharic', 'all',
+     'Vaccines', 'Amharic', 'all',
      true, 'published', 'https://picsum.photos/seed/why-vaccines/400/300', 12845, 8.4,
      v_admin, now() - make_interval(days => 6), now() - make_interval(days => 10), now() - make_interval(days => 6))
   returning id into v_flag;
@@ -65,15 +65,15 @@ begin
   from (
     values
       ('Signs of Pneumonia in Children Under 5', 'signs-of-pneumonia', 'Early detection and care tips for pneumonia in young children.', 'Child Health', 'Oromiffa', true, 9632, 7.1, 11),
-      ('Clean Water, Healthy Family', 'clean-water-healthy-family', 'Water, sanitation and hygiene tips for households.', 'WASH', 'Tigrinya', true, 7452, 6.3, 16),
+      ('Clean Water, Healthy Family', 'clean-water-healthy-family', 'Water, sanitation and hygiene tips for households.', 'Child Health', 'Tigrinya', true, 7452, 6.3, 16),
       ('Breastfeeding: Best Start for Your Baby', 'breastfeeding-best-start', 'Benefits and best practices for breastfeeding.', 'Nutrition', 'Amharic', false, 0, 0, 3),
-      ('Prevent Malaria: Protect Your Family', 'prevent-malaria', 'Prevention and control measures for malaria.', 'Disease Prevention', 'Somali', false, 0, 0, 5),
-      ('Family Planning: Plan Your Healthy Family', 'family-planning', 'Information for couples on family planning.', 'Family Health', 'Oromiffa', true, 6235, 5.8, 13),
+      ('Prevent Malaria: Protect Your Family', 'prevent-malaria', 'Prevention and control measures for malaria.', 'Myth Busting', 'Somali', false, 0, 0, 5),
+      ('Family Planning: Plan Your Healthy Family', 'family-planning', 'Information for couples on family planning.', 'Parenting', 'Oromiffa', true, 6235, 5.8, 13),
       ('Newborn Care: The First 28 Days', 'newborn-care-first-28-days', 'Essential care practices for newborns.', 'Child Health', 'Amharic', true, 5842, 5.2, 18),
-      ('Handwashing Saves Lives', 'handwashing-saves-lives', 'Why and how to wash hands properly.', 'WASH', 'Tigrinya', true, 4218, 4.9, 8),
+      ('Handwashing Saves Lives', 'handwashing-saves-lives', 'Why and how to wash hands properly.', 'Child Health', 'Tigrinya', true, 4218, 4.9, 8),
       ('Balanced Diet for Growing Children', 'balanced-diet-children', 'Nutrition guidance for children under five.', 'Nutrition', 'Oromiffa', true, 3960, 4.4, 24),
-      ('Recognizing Danger Signs in Pregnancy', 'danger-signs-pregnancy', 'When to seek care during pregnancy.', 'Family Health', 'Amharic', true, 3120, 4.1, 33),
-      ('Routine Immunization Schedule Explained', 'immunization-schedule-explained', 'A simple guide to the national immunization schedule.', 'Immunization', 'Somali', true, 8740, 6.9, 4),
-      ('Preventing Diarrhea in Children', 'preventing-diarrhea', 'Causes, prevention and home care for diarrhea.', 'Disease Prevention', 'Tigrinya', false, 0, 0, 28)
+      ('Recognizing Danger Signs in Pregnancy', 'danger-signs-pregnancy', 'When to seek care during pregnancy.', 'Parenting', 'Amharic', true, 3120, 4.1, 33),
+      ('Routine Immunization Schedule Explained', 'immunization-schedule-explained', 'A simple guide to the national immunization schedule.', 'Vaccines', 'Somali', true, 8740, 6.9, 4),
+      ('Preventing Diarrhea in Children', 'preventing-diarrhea', 'Causes, prevention and home care for diarrhea.', 'Myth Busting', 'Tigrinya', false, 0, 0, 28)
   ) as t(title, slug, descr, category, language, published, views, engagement, age_days);
 end $$;
