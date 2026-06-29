@@ -7,7 +7,6 @@ import {
   Image,
   ActivityIndicator,
   RefreshControl,
-  Alert,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
@@ -28,6 +27,7 @@ import {
 } from "lucide-react-native";
 import { ScreenWrapper } from "@/components/layout";
 import { HewHeader } from "@/components/HewHeader";
+import { PhotoSourceDialog } from "@/components/PhotoSourceDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useAuthStore } from "@/store/authStore";
 import { useLogout } from "@/hooks/useAuth";
@@ -62,6 +62,7 @@ export default function HewProfileScreen() {
     }
   });
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [showPhotoSource, setShowPhotoSource] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const rawLogoutMsg = t("main.logoutConfirm");
   const logoutMessage =
@@ -73,14 +74,11 @@ export default function HewProfileScreen() {
   const iconColor = colors.primary;
 
   const handleAvatarPress = useCallback(() => {
-    Alert.alert(t("common.addPhoto"), t("common.chooseSource"), [
-      { text: t("common.camera"), onPress: () => pickAndUpload("camera") },
-      { text: t("common.gallery"), onPress: () => pickAndUpload("gallery") },
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
-  }, [t]);
+    setShowPhotoSource(true);
+  }, []);
 
   const pickAndUpload = async (source: "camera" | "gallery") => {
+    setShowPhotoSource(false);
     const file: MediaFile | null =
       source === "camera" ? await takePhoto() : await pickImage();
     if (!file) return;
@@ -394,6 +392,12 @@ export default function HewProfileScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <PhotoSourceDialog
+        visible={showPhotoSource}
+        onSelect={pickAndUpload}
+        onCancel={() => setShowPhotoSource(false)}
+      />
 
       <ConfirmDialog
         visible={showLogoutDialog}
