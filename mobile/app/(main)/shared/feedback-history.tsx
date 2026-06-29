@@ -1,12 +1,15 @@
 import { useState } from "react"
-import { View, Text, Pressable, ScrollView, ActivityIndicator, TextInput, Modal, KeyboardAvoidingView, Platform } from "react-native"
+import { View, Text, Pressable, ScrollView, ActivityIndicator, TextInput, Modal, KeyboardAvoidingView, Platform, Image, Alert } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router } from "expo-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send, ChevronDown, Edit3, Trash2 } from "lucide-react-native"
+import { ArrowLeft, MessageSquareText, Clock, CheckCircle2, AlertCircle, XCircle, Plus, Send, ChevronDown, Edit3, Trash2, Download, Paperclip } from "lucide-react-native"
+import { File, Paths } from "expo-file-system"
+import * as Sharing from "expo-sharing"
 import { ScreenWrapper } from "@/components/layout"
 import { Shimmer } from "@/components/Shimmer"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { VideoAttachment } from "@/components/VideoAttachment"
 import { getMyFeedbackHistory, getFeedbackById, submitFeedback, updateFeedback, deleteFeedback } from "@/api/feedback"
 import { useAuthStore } from "@/store/authStore"
 import { colors } from "@/constants/theme"
@@ -35,6 +38,45 @@ function FeedbackCardShimmer() {
       <Shimmer width="40%" height={12} borderRadius={999} />
     </View>
   )
+}
+
+function isImageType(contentType: string | null): boolean {
+  if (!contentType) return false
+  return contentType.startsWith("image/")
+}
+
+function isVideoType(contentType: string | null): boolean {
+  if (!contentType) return false
+  return contentType.startsWith("video/")
+}
+
+function isPdfType(contentType: string | null, fileName: string): boolean {
+  if (contentType === "application/pdf") return true
+  return fileName.toLowerCase().endsWith(".pdf")
+}
+
+function formatFileSize(bytes: number): string {
+  if (!bytes) return "0 B"
+  const units = ["B", "KB", "MB", "GB"]
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
+  const value = bytes / Math.pow(1024, i)
+  return `${value.toFixed(value >= 10 || i === 0 ? 0 : 1)} ${units[i]}`
+}
+
+async function downloadAndOpen(url: string, fileName: string) {
+  try {
+    const download = await File.downloadFileAsync(url, new File(Paths.cache, fileName))
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(download.uri, {
+        mimeType: "application/octet-stream",
+        dialogTitle: fileName,
+      })
+    } else {
+      Alert.alert("Download complete", `File saved to: ${download.uri}`)
+    }
+  } catch {
+    Alert.alert("Download failed", "Could not download the file. Check your connection and try again.")
+  }
 }
 
 const statusConfig: Record<string, { icon: React.ReactNode; color: string; labelKey: string }> = {
@@ -717,6 +759,95 @@ export default function FeedbackHistoryScreen() {
                       {detailItem.message}
                     </Text>
                   </View>
+
+                  {detail && detail.attachments.length > 0 && (
+                    <View
+                      style={{
+                        backgroundColor: "#ffffff",
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: colors.gray[200],
+                        padding: 16,
+                        marginBottom: 20,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.gray[500], marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        Attachments ({detail.attachments.length})
+                      </Text>
+                      {detail.attachments.map((att) => {
+                        if (isImageType(att.content_type)) {
+                          return (
+                            <View key={att.id} style={{ marginBottom: 12 }}>
+                              <Image
+                                source={{ uri: att.file_url }}
+                                style={{ width: "100%", height: 200, borderRadius: 8 }}
+                                resizeMode="cover"
+                              />
+                              <Text style={{ fontSize: 12, color: colors.gray[500], marginTop: 6 }}>
+                                {att.file_name} · {formatFileSize(att.file_size)}
+                              </Text>
+                            </View>
+                          )
+                        }
+                        if (isVideoType(att.content_type)) {
+                          return (
+                            <VideoAttachment
+                              key={att.id}
+                              fileUrl={att.file_url}
+                              fileName={att.file_name}
+                              fileSize={att.file_size}
+                              onDownload={downloadAndOpen}
+                            />
+                          )
+                        }
+                        const isPdf = isPdfType(att.content_type, att.file_name)
+                        return (
+                          <Pressable
+                            key={att.id}
+                            onPress={() => downloadAndOpen(att.file_url, att.file_name)}
+                            style={({ pressed }) => ({
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 12,
+                              paddingVertical: 12,
+                              paddingHorizontal: 12,
+                              borderRadius: 10,
+                              backgroundColor: pressed ? colors.gray[50] : "transparent",
+                              borderWidth: 1,
+                              borderColor: isPdf ? "#FCA5A5" : colors.gray[200],
+                              marginBottom: 8,
+                            })}
+                          >
+                            <View
+                              style={{
+                                width: 44,
+                                height: 44,
+                                borderRadius: 10,
+                                backgroundColor: isPdf ? "#FEE2E2" : "#F3F4F6",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              {isPdf ? (
+                                <Text style={{ fontSize: 14, fontWeight: "800", color: "#DC2626" }}>PDF</Text>
+                              ) : (
+                                <Paperclip size={22} color={colors.gray[400]} />
+                              )}
+                            </View>
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ fontSize: 14, fontWeight: "500", color: colors.primary }} numberOfLines={1}>
+                                {att.file_name}
+                              </Text>
+                              <Text style={{ fontSize: 11, color: colors.gray[400] }}>
+                                {formatFileSize(att.file_size)}
+                              </Text>
+                            </View>
+                            <Download size={18} color={colors.primary} />
+                          </Pressable>
+                        )
+                      })}
+                    </View>
+                  )}
 
                   <Text style={{ fontSize: 12, color: colors.gray[400], marginBottom: 20 }}>
                     {t("feedbackHistory.submittedOn")}: {new Date(detailItem.created_at).toLocaleDateString()}
