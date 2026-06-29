@@ -8,6 +8,7 @@ import {
   Modal,
   ActivityIndicator,
   Platform,
+  KeyboardAvoidingView,
 } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, useLocalSearchParams } from "expo-router"
@@ -102,7 +103,15 @@ export default function RecordVaccineScreen() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60 }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+      >
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60 }}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Vaccine */}
         <Text style={label}>{t("hewRecordVaccine.vaccine")}</Text>
         <Pressable onPress={() => setShowPicker(true)} style={field}>
@@ -186,6 +195,7 @@ export default function RecordVaccineScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Vaccine picker */}
       <Modal visible={showPicker} transparent animationType="fade" onRequestClose={() => setShowPicker(false)}>
