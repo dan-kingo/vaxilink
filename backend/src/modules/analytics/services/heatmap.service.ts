@@ -20,6 +20,7 @@ export async function getZeroDoseHeatmap(
   regionId?: string | undefined,
   zoneId?: string | undefined,
   woredaId?: string | undefined,
+  kebeleIds?: string[],
 ): Promise<HeatmapPoint[]> {
   // Build area filter
   let woredaQuery = supabase.from("woredas").select("id, name, zone_id").eq("is_active", true);
@@ -55,6 +56,14 @@ export async function getZeroDoseHeatmap(
 
   if (!kebeles || kebeles.length === 0) return [];
 
+  // Filter to only the HEW's assigned kebeles when scoping
+  let activeKebeles = kebeles;
+  if (kebeleIds?.length) {
+    const kebeleIdSet = new Set<string>(kebeleIds);
+    activeKebeles = kebeles.filter((k) => kebeleIdSet.has(k.id));
+    if (activeKebeles.length === 0) return [];
+  }
+
   const woredaMap = new Map<string, { name: string }>();
   for (const w of woredas) {
     woredaMap.set(w.id, w);
@@ -63,12 +72,12 @@ export async function getZeroDoseHeatmap(
   // Derive a coordinate for each kebele from the average of its households' GPS
   // positions (kebeles have no coordinates of their own). Kebeles with no
   // geolocated household stay null so the map can skip them gracefully.
-  const kebeleIds = kebeles.map((k: { id: string }) => k.id);
+  const allKebeleIds = kebeles.map((k: { id: string }) => k.id);
   const centroidMap = new Map<string, { lat: number; lng: number }>();
   const { data: households } = await supabase
     .from("households")
     .select("kebele_id, latitude, longitude")
-    .in("kebele_id", kebeleIds)
+    .in("kebele_id", allKebeleIds)
     .not("latitude", "is", null)
     .not("longitude", "is", null);
 
@@ -94,7 +103,7 @@ export async function getZeroDoseHeatmap(
 
   const results: HeatmapPoint[] = [];
 
-  for (const kebele of kebeles) {
+  for (const kebele of activeKebeles) {
     const { count: totalChildren } = await supabase
       .from("children")
       .select("*", { count: "exact", head: true })

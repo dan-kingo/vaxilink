@@ -65,26 +65,31 @@ function buildCacheKey(prefix: string, params?: Record<string, unknown>): string
 export async function getOverview(
   startDate?: string,
   endDate?: string,
+  kebeleIds?: string[],
 ): Promise<OverviewStats> {
-  const cacheKey = buildCacheKey("overview", { start_date: startDate, end_date: endDate });
+  const cacheKey = buildCacheKey("overview", { start_date: startDate, end_date: endDate, kebele_ids: kebeleIds });
   const cached = getCached<OverviewStats>(cacheKey);
   if (cached) return cached;
 
   let childrenQuery = supabase.from("children").select("*", { count: "exact", head: true });
   if (startDate) childrenQuery = childrenQuery.gte("created_at", startDate);
   if (endDate) childrenQuery = childrenQuery.lte("created_at", endDate);
+  if (kebeleIds?.length) childrenQuery = childrenQuery.in("kebele_id", kebeleIds);
 
   let recordsQuery = supabase.from("child_vaccine_records").select("*", { count: "exact", head: true });
   if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
   if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
+  if (kebeleIds?.length) recordsQuery = recordsQuery.in("children!inner(kebele_id)", kebeleIds);
 
   let remindersUpcomingQuery = supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "upcoming");
   if (startDate) remindersUpcomingQuery = remindersUpcomingQuery.gte("due_date", startDate);
   if (endDate) remindersUpcomingQuery = remindersUpcomingQuery.lte("due_date", endDate);
+  if (kebeleIds?.length) remindersUpcomingQuery = remindersUpcomingQuery.in("children!inner(kebele_id)", kebeleIds);
 
   let remindersMissedQuery = supabase.from("reminders").select("*", { count: "exact", head: true }).eq("status", "pending").eq("reminder_type", "missed");
   if (startDate) remindersMissedQuery = remindersMissedQuery.gte("due_date", startDate);
   if (endDate) remindersMissedQuery = remindersMissedQuery.lte("due_date", endDate);
+  if (kebeleIds?.length) remindersMissedQuery = remindersMissedQuery.in("children!inner(kebele_id)", kebeleIds);
 
   const hewsResult = await supabase.from("hew_profiles").select("*", { count: "exact", head: true });
   const caregiversResult = await supabase.from("caregiver_profiles").select("*", { count: "exact", head: true });
@@ -103,17 +108,20 @@ export async function getOverview(
     .eq("is_active", true);
   if (startDate) activeQuery = activeQuery.gte("created_at", startDate);
   if (endDate) activeQuery = activeQuery.lte("created_at", endDate);
+  if (kebeleIds?.length) activeQuery = activeQuery.in("kebele_id", kebeleIds);
 
   const activeResult = await activeQuery;
 
-  const zeroDoseQuery = supabase.from("child_vaccine_records").select("child_id");
-  const { data: allRecords } = await zeroDoseQuery;
+  let zeroDoseVaccinatedQuery = supabase.from("child_vaccine_records").select("child_id");
+  if (kebeleIds?.length) zeroDoseVaccinatedQuery = zeroDoseVaccinatedQuery.in("children!inner(kebele_id)", kebeleIds);
+  const { data: allRecords } = await zeroDoseVaccinatedQuery;
   const excludeIds = allRecords?.map((r: { child_id: string }) => r.child_id) ?? [];
 
   let zeroDoseChildrenQuery = supabase
     .from("children")
     .select("id", { count: "exact", head: true })
     .eq("is_active", true);
+  if (kebeleIds?.length) zeroDoseChildrenQuery = zeroDoseChildrenQuery.in("kebele_id", kebeleIds);
   if (excludeIds.length > 0) {
     zeroDoseChildrenQuery = zeroDoseChildrenQuery.not("id", "in", `(${excludeIds.join(",")})`);
   }
@@ -144,8 +152,9 @@ export async function getCoverage(
   parentId?: string | undefined,
   startDate?: string,
   endDate?: string,
+  kebeleIds?: string[],
 ): Promise<CoverageStats[]> {
-  const cacheKey = buildCacheKey("coverage", { level, parent_id: parentId, start_date: startDate, end_date: endDate });
+  const cacheKey = buildCacheKey("coverage", { level, parent_id: parentId, start_date: startDate, end_date: endDate, kebele_ids: kebeleIds });
   const cached = getCached<CoverageStats[]>(cacheKey);
   if (cached) return cached;
 
@@ -187,6 +196,32 @@ export async function getCoverage(
   if (parentId && parentField) {
     query = query.eq(parentField, parentId);
   }
+
+  // When scoping to an HEW's kebeles, restrict the area list to only those
+  // areas that contain the HEW's assigned kebeles, so empty/irrelevant areas
+  // are omitted from the drill-down.
+  if (kebeleIds?.length && level !== "kebele") {
+    const { data: childAreas } = await supabase
+      .from("children")
+      .select(`${level}_id`)
+      .in("kebele_id", kebeleIds)
+      .eq("is_active", true);
+    const scopedIds: string[] = [];
+    if (childAreas) {
+      for (const c of childAreas) {
+        const id = c[`${level}_id` as keyof typeof c] as string | null;
+        if (id) scopedIds.push(id);
+      }
+    }
+    const uniqueIds = [...new Set(scopedIds)];
+    if (uniqueIds.length > 0) {
+      query = query.in(idField, uniqueIds);
+    } else {
+      setCache(cacheKey, []);
+      return [];
+    }
+  }
+
   const { data: areas, error: areasError } = await query;
 
   if (areasError) throw new ApiError(areasError.message, 500);
@@ -208,11 +243,14 @@ export async function getCoverage(
     const areaId = a[idField] as string;
     const areaName = a[nameField] as string;
 
-    const { count: totalChildren } = await supabase
+    let childrenCountQuery = supabase
       .from("children")
       .select("*", { count: "exact", head: true })
       .eq(areaField, areaId)
       .eq("is_active", true);
+    if (kebeleIds?.length) childrenCountQuery = childrenCountQuery.in("kebele_id", kebeleIds);
+
+    const { count: totalChildren } = await childrenCountQuery;
 
     if (!totalChildren || totalChildren === 0) {
       results.push({
@@ -228,11 +266,14 @@ export async function getCoverage(
       continue;
     }
 
-    const { data: children } = await supabase
+    let childrenDataQuery = supabase
       .from("children")
       .select("id")
       .eq(areaField, areaId)
       .eq("is_active", true);
+    if (kebeleIds?.length) childrenDataQuery = childrenDataQuery.in("kebele_id", kebeleIds);
+
+    const { data: children } = await childrenDataQuery;
 
     if (!children || children.length === 0) {
       results.push({
@@ -258,6 +299,7 @@ export async function getCoverage(
       .select("child_id, vaccine_id, dose_number, children!inner(id)")
       .eq(`children.${areaField}`, areaId)
       .eq("children.is_active", true);
+    if (kebeleIds?.length) recordsQuery = recordsQuery.in("children.kebele_id", kebeleIds);
     if (startDate) recordsQuery = recordsQuery.gte("administered_on", startDate);
     if (endDate) recordsQuery = recordsQuery.lte("administered_on", endDate);
     const { data: records } = await recordsQuery;
@@ -313,9 +355,11 @@ export async function getZeroDoseChildren(
   const from = (page - 1) * limit;
   const to = page * limit - 1;
 
-  const { data: vaccinatedIds } = await supabase
+  let vaccinatedQuery = supabase
     .from("child_vaccine_records")
     .select("child_id");
+  if (params.kebele_ids?.length) vaccinatedQuery = vaccinatedQuery.in("children!inner(kebele_id)", params.kebele_ids);
+  const { data: vaccinatedIds } = await vaccinatedQuery;
 
   const excludeIds = vaccinatedIds?.map((r: { child_id: string }) => r.child_id) ?? [];
 
@@ -337,6 +381,7 @@ export async function getZeroDoseChildren(
   if (params.zone_id) query = query.eq("zone_id", params.zone_id);
   if (params.woreda_id) query = query.eq("woreda_id", params.woreda_id);
   if (params.kebele_id) query = query.eq("kebele_id", params.kebele_id);
+  if (params.kebele_ids?.length) query = query.in("kebele_id", params.kebele_ids);
 
   query = query.order("created_at", { ascending: false }).range(from, to);
 
@@ -496,6 +541,7 @@ export async function getDefaulters(
   if (params.region_id) childQuery = childQuery.eq("region_id", params.region_id);
   if (params.zone_id) childQuery = childQuery.eq("zone_id", params.zone_id);
   if (params.woreda_id) childQuery = childQuery.eq("woreda_id", params.woreda_id);
+  if (params.kebele_ids?.length) childQuery = childQuery.in("kebele_id", params.kebele_ids);
 
   const { data: children, error: childError } = await childQuery;
 
@@ -514,6 +560,7 @@ export async function getDefaulters(
   if (params.region_id) recordsQuery = recordsQuery.eq("children.region_id", params.region_id);
   if (params.zone_id) recordsQuery = recordsQuery.eq("children.zone_id", params.zone_id);
   if (params.woreda_id) recordsQuery = recordsQuery.eq("children.woreda_id", params.woreda_id);
+  if (params.kebele_ids?.length) recordsQuery = recordsQuery.in("children.kebele_id", params.kebele_ids);
   const { data: records } = await recordsQuery;
 
   const recordsByChild = new Map<string, EngineRecord[]>();
@@ -624,37 +671,78 @@ export async function getDefaulters(
 
 // --- Area tree (for dashboard navigation) ---
 
-export async function getAreaTree(): Promise<Record<string, unknown>[]> {
-  const cacheKey = buildCacheKey("area_tree");
+export async function getAreaTree(
+  kebeleIds?: string[],
+): Promise<Record<string, unknown>[]> {
+  const cacheKey = buildCacheKey("area_tree", { kebele_ids: kebeleIds });
   const cached = getCached<Record<string, unknown>[]>(cacheKey);
   if (cached) return cached;
 
-  const { data: regions } = await supabase
+  // When scoping to an HEW's kebeles, resolve which regions/zones/woredas
+  // contain those kebeles and restrict the tree to only those areas.
+  let scopedRegionIds: string[] | undefined;
+  let scopedZoneIds: string[] | undefined;
+  let scopedWoredaIds: string[] | undefined;
+
+  if (kebeleIds?.length) {
+    const { data: children } = await supabase
+      .from("children")
+      .select("region_id, zone_id, woreda_id")
+      .in("kebele_id", kebeleIds)
+      .eq("is_active", true);
+
+    if (children) {
+      const rSet = new Set<string>();
+      const zSet = new Set<string>();
+      const wSet = new Set<string>();
+      for (const c of children) {
+        if (c.region_id) rSet.add(c.region_id);
+        if (c.zone_id) zSet.add(c.zone_id);
+        if (c.woreda_id) wSet.add(c.woreda_id);
+      }
+      scopedRegionIds = [...rSet];
+      scopedZoneIds = [...zSet];
+      scopedWoredaIds = [...wSet];
+    }
+
+    if (!scopedRegionIds?.length) {
+      setCache(cacheKey, []);
+      return [];
+    }
+  }
+
+  let regionsQuery = supabase
     .from("regions")
     .select("id, name")
     .eq("is_active", true)
     .order("name");
+  if (scopedRegionIds?.length) regionsQuery = regionsQuery.in("id", scopedRegionIds);
+  const { data: regions } = await regionsQuery;
 
   if (!regions) return [];
 
   const result: Record<string, unknown>[] = [];
 
   for (const region of regions) {
-    const { data: zones } = await supabase
+    let zonesQuery = supabase
       .from("zones")
       .select("id, name")
       .eq("region_id", region.id)
       .eq("is_active", true)
       .order("name");
+    if (scopedZoneIds?.length) zonesQuery = zonesQuery.in("id", scopedZoneIds);
+    const { data: zones } = await zonesQuery;
 
     const zonesWithWoredas = await Promise.all(
       (zones ?? []).map(async (zone) => {
-        const { data: woredas } = await supabase
+        let woredasQuery = supabase
           .from("woredas")
           .select("id, name")
           .eq("zone_id", zone.id)
           .eq("is_active", true)
           .order("name");
+        if (scopedWoredaIds?.length) woredasQuery = woredasQuery.in("id", scopedWoredaIds);
+        const { data: woredas } = await woredasQuery;
 
         return {
           id: zone.id,
@@ -664,11 +752,14 @@ export async function getAreaTree(): Promise<Record<string, unknown>[]> {
       }),
     );
 
-    result.push({
-      id: region.id,
-      name: region.name,
-      zones: zonesWithWoredas,
-    });
+    const filteredZones = zonesWithWoredas.filter((z) => z.woredas.length > 0);
+    if (!scopedRegionIds || filteredZones.length > 0) {
+      result.push({
+        id: region.id,
+        name: region.name,
+        zones: filteredZones,
+      });
+    }
   }
 
   setCache(cacheKey, result);
@@ -730,6 +821,7 @@ export async function getCoverageTrend(
   regionId?: string,
   zoneId?: string,
   woredaId?: string,
+  kebeleIds?: string[],
 ): Promise<CoverageTrendItem[]> {
   const cacheKey = buildCacheKey("coverage_trend", {
     period,
@@ -738,13 +830,14 @@ export async function getCoverageTrend(
     region_id: regionId,
     zone_id: zoneId,
     woreda_id: woredaId,
+    kebele_ids: kebeleIds,
   });
   const cached = getCached<CoverageTrendItem[]>(cacheKey);
   if (cached) return cached;
 
   // Determine the denominator (active children), optionally scoped to an area.
   // When scoped, we also restrict the vaccine records to those children.
-  const hasArea = Boolean(regionId || zoneId || woredaId);
+  const hasArea = Boolean(regionId || zoneId || woredaId || kebeleIds?.length);
   let total: number;
   let childIds: string[] | null = null;
 
@@ -753,6 +846,7 @@ export async function getCoverageTrend(
     if (regionId) childQuery = childQuery.eq("region_id", regionId);
     if (zoneId) childQuery = childQuery.eq("zone_id", zoneId);
     if (woredaId) childQuery = childQuery.eq("woreda_id", woredaId);
+    if (kebeleIds?.length) childQuery = childQuery.in("kebele_id", kebeleIds);
 
     const { data: areaChildren, error: areaError } = await childQuery;
     if (areaError) throw new ApiError(areaError.message, 500);
@@ -813,8 +907,9 @@ export async function getRecentActivity(
   limit: number = 10,
   startDate?: string,
   endDate?: string,
+  kebeleIds?: string[],
 ): Promise<ActivityItem[]> {
-  const cacheKey = buildCacheKey("recent_activity", { limit, start_date: startDate, end_date: endDate });
+  const cacheKey = buildCacheKey("recent_activity", { limit, start_date: startDate, end_date: endDate, kebele_ids: kebeleIds });
   const cached = getCached<ActivityItem[]>(cacheKey);
   if (cached) return cached;
 
@@ -828,6 +923,7 @@ export async function getRecentActivity(
     .limit(limit);
   if (startDate) childrenQuery = childrenQuery.gte("created_at", startDate);
   if (endDate) childrenQuery = childrenQuery.lte("created_at", endDate);
+  if (kebeleIds?.length) childrenQuery = childrenQuery.in("kebele_id", kebeleIds);
   const { data: recentChildren } = await childrenQuery;
 
   if (recentChildren) {

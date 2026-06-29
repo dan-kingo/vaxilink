@@ -15,8 +15,8 @@ const router = Router();
 
 // Analytics expose population-wide data including caregiver PII (defaulter
 // lists, zero-dose). Restricted to admin + hew. Caregivers have no access.
-// NOTE: HEW responses are not yet area-scoped at the service layer — tracked as
-// a follow-up; route-level restriction closes the caregiver PII leak now.
+// HEW responses are area-scoped to their assigned kebeles at the controller
+// layer (injects kebele_ids into the service functions).
 const analyticsAccess = [authenticate, requireRole("admin", "hew")] as const;
 
 router.get("/overview", ...analyticsAccess, overviewController);

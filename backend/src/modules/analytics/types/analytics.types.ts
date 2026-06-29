@@ -47,6 +47,7 @@ export type ZeroDoseParams = {
   zone_id?: string | undefined;
   woreda_id?: string | undefined;
   kebele_id?: string | undefined;
+  kebele_ids?: string[] | undefined;
 };
 
 export type DefaulterChild = {
@@ -70,6 +71,7 @@ export type DefaulterParams = {
   region_id?: string | undefined;
   zone_id?: string | undefined;
   woreda_id?: string | undefined;
+  kebele_ids?: string[] | undefined;
 };
 
 export type CoverageTrendItem = {

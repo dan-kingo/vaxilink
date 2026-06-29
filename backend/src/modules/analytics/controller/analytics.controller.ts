@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { sendSuccess } from "../../../utils/response.js";
+import { getHewKebeleIds } from "../../../shared/utils/access.js";
 import {
   getAreaTree,
   getCoverage,
@@ -10,6 +11,10 @@ import {
   getZeroDoseChildren,
 } from "../services/analytics.service.js";
 import { getZeroDoseHeatmap } from "../services/heatmap.service.js";
+import type {
+  DefaulterParams,
+  ZeroDoseParams,
+} from "../types/analytics.types.js";
 import {
   activityQuerySchema,
   coverageQuerySchema,
@@ -27,7 +32,12 @@ export async function overviewController(
 ) {
   try {
     const { start_date, end_date } = overviewQuerySchema.parse(req.query);
-    const stats = await getOverview(start_date, end_date);
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
+    const stats = await getOverview(start_date, end_date, kebeleIds);
     return sendSuccess(res, stats);
   } catch (err) {
     return next(err);
@@ -41,7 +51,12 @@ export async function coverageController(
 ) {
   try {
     const { level, parent_id, start_date, end_date } = coverageQuerySchema.parse(req.query);
-    const coverage = await getCoverage(level, parent_id, start_date, end_date);
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
+    const coverage = await getCoverage(level, parent_id, start_date, end_date, kebeleIds);
     return sendSuccess(res, coverage);
   } catch (err) {
     return next(err);
@@ -54,7 +69,12 @@ export async function zeroDoseController(
   next: NextFunction,
 ) {
   try {
-    const params = zeroDoseQuerySchema.parse(req.query);
+    const parsed = zeroDoseQuerySchema.parse(req.query);
+    const params: ZeroDoseParams = { ...parsed };
+    const user = req.user;
+    if (user?.role === "hew") {
+      params.kebele_ids = await getHewKebeleIds(user.id);
+    }
     const result = await getZeroDoseChildren(params);
     return sendSuccess(res, result);
   } catch (err) {
@@ -68,7 +88,12 @@ export async function defaulterController(
   next: NextFunction,
 ) {
   try {
-    const params = defaulterQuerySchema.parse(req.query);
+    const parsed = defaulterQuerySchema.parse(req.query);
+    const params: DefaulterParams = { ...parsed };
+    const user = req.user;
+    if (user?.role === "hew") {
+      params.kebele_ids = await getHewKebeleIds(user.id);
+    }
     const result = await getDefaulters(params);
     return sendSuccess(res, result);
   } catch (err) {
@@ -77,12 +102,17 @@ export async function defaulterController(
 }
 
 export async function areaTreeController(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
   try {
-    const tree = await getAreaTree();
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
+    const tree = await getAreaTree(kebeleIds);
     return sendSuccess(res, tree);
   } catch (err) {
     return next(err);
@@ -96,7 +126,12 @@ export async function heatmapController(
 ) {
   try {
     const { region_id, zone_id, woreda_id } = heatmapQuerySchema.parse(req.query);
-    const data = await getZeroDoseHeatmap(region_id, zone_id, woreda_id);
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
+    const data = await getZeroDoseHeatmap(region_id, zone_id, woreda_id, kebeleIds);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);
@@ -111,6 +146,11 @@ export async function coverageTrendController(
   try {
     const { period, start_date, end_date, region_id, zone_id, woreda_id } =
       coverageTrendQuerySchema.parse(req.query);
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
     const data = await getCoverageTrend(
       period,
       start_date,
@@ -118,6 +158,7 @@ export async function coverageTrendController(
       region_id,
       zone_id,
       woreda_id,
+      kebeleIds,
     );
     return sendSuccess(res, data);
   } catch (err) {
@@ -132,7 +173,12 @@ export async function recentActivityController(
 ) {
   try {
     const { limit, start_date, end_date } = activityQuerySchema.parse(req.query);
-    const data = await getRecentActivity(limit, start_date, end_date);
+    const user = req.user;
+    let kebeleIds: string[] | undefined;
+    if (user?.role === "hew") {
+      kebeleIds = await getHewKebeleIds(user.id);
+    }
+    const data = await getRecentActivity(limit, start_date, end_date, kebeleIds);
     return sendSuccess(res, data);
   } catch (err) {
     return next(err);

@@ -22,12 +22,14 @@ type ChildAccessInfo = {
   kebele_id: string;
 };
 
-/** Kebele ids a HEW is actively (or historically) assigned to. */
+/** Kebele ids a HEW is actively assigned to (excludes historical/ended assignments). */
 export async function getHewKebeleIds(hewProfileId: string): Promise<string[]> {
+  const today = new Date().toISOString().split("T")[0];
   const { data, error } = await supabase
     .from("hew_kebele_assignments")
     .select("kebele_id")
-    .eq("hew_profile_id", hewProfileId);
+    .eq("hew_profile_id", hewProfileId)
+    .or(`ends_on.is.null,ends_on.gte.${today}`);
 
   if (error) throw new ApiError(error.message, 500);
   return (data ?? []).map((row) => row.kebele_id as string);
