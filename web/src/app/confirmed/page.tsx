@@ -84,12 +84,7 @@ export default function ConfirmedPage() {
           </CardContent>
         </Card>
 
-        <div className="mt-8 flex flex-col items-center gap-3">
-          <Logo size={24} />
-          <p className="text-center text-xs text-white/70">
-            © 2026 VaxiLink · Health Information Portal
-          </p>
-        </div>
+        
       </div>
     </div>
   );
