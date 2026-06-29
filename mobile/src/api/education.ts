@@ -26,6 +26,20 @@ export type EducationalContent = {
   updated_at: string
 }
 
+export type ContentAttachment = {
+  id: string
+  content_id: string
+  file_name: string
+  file_url: string
+  file_size: number
+  content_type: string | null
+  created_at: string
+}
+
+export type EducationalContentDetail = EducationalContent & {
+  attachments: ContentAttachment[]
+}
+
 export function listEducationalContent(params: {
   page?: number
   limit?: number
@@ -38,7 +52,7 @@ export function listEducationalContent(params: {
 }
 
 export function getEducationalContentById(id: string) {
-  return client.get<ApiSuccess<EducationalContent>>(`/educational-content/${id}`)
+  return client.get<ApiSuccess<EducationalContentDetail>>(`/educational-content/${id}`)
 }
 
 export function incrementContentView(id: string) {
