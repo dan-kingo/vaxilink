@@ -92,6 +92,8 @@ export default function PermissionsScreen() {
     setToggles((prev) => ({ ...prev, [id]: granted }))
   }
 
+  const isAllTogglesOn = Object.values(toggles).every(Boolean)
+
   const handleContinue = async () => {
     // Make sure any toggles left on but not yet prompted are requested before we
     // leave onboarding (e.g. the user enabled a switch then tapped Continue fast).
@@ -195,14 +197,15 @@ export default function PermissionsScreen() {
         <SafeAreaView edges={["bottom"]}>
           <TouchableOpacity
             onPress={handleContinue}
+            disabled={!isAllTogglesOn}
             style={{
-              backgroundColor: colors.primary,
+              backgroundColor: isAllTogglesOn ? colors.primary : "#CBD5E1",
               paddingVertical: 18,
               borderRadius: 20,
               alignItems: "center",
               marginTop: 10,
               marginBottom: 16,
-              shadowColor: colors.primary,
+              shadowColor: isAllTogglesOn ? colors.primary : "#CBD5E1",
               shadowOffset: { width: 0, height: 6 },
               shadowOpacity: 0.25,
               shadowRadius: 12,
