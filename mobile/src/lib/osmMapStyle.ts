@@ -29,12 +29,14 @@ export const OSM_RASTER_STYLE = {
 /** A `[longitude, latitude]` pair (GeoJSON / MapLibre coordinate order). */
 export type LngLat = [number, number]
 
+/** MapLibre bounds tuple: `[west, south, east, north]`. */
+export type LngLatBounds = [number, number, number, number]
+
 /**
- * Compute the north-east and south-west corners of the bounding box that contains all
- * the given `[lng, lat]` coordinates. Feed the result to MapLibre's `Camera.fitBounds`,
- * which expects `(ne, sw)`.
+ * Compute the bounding box (`[west, south, east, north]`) that contains all the given
+ * `[lng, lat]` coordinates. Feed the result straight to MapLibre's `Camera.fitBounds`.
  */
-export function boundsFromCoords(coords: LngLat[]): { ne: LngLat; sw: LngLat } | null {
+export function boundsFromCoords(coords: LngLat[]): LngLatBounds | null {
   if (coords.length === 0) return null
 
   let minLng = coords[0][0]
@@ -49,8 +51,5 @@ export function boundsFromCoords(coords: LngLat[]): { ne: LngLat; sw: LngLat } |
     if (lat > maxLat) maxLat = lat
   }
 
-  return {
-    ne: [maxLng, maxLat],
-    sw: [minLng, minLat],
-  }
+  return [minLng, minLat, maxLng, maxLat]
 }

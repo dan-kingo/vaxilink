@@ -20,19 +20,19 @@ import { ensureLocationPermission } from "@/lib/permissions"
 import { colors } from "@/constants/theme"
 import { OSM_RASTER_STYLE, type LngLat } from "@/lib/osmMapStyle"
 
-let MapView: any, Camera: any, PointAnnotation: any
+let MLMap: any, Camera: any, Marker: any
 if (Platform.OS !== "web") {
   try {
     const maps = require("@maplibre/maplibre-react-native")
-    MapView = maps.MapView
+    MLMap = maps.Map
     Camera = maps.Camera
-    PointAnnotation = maps.PointAnnotation
+    Marker = maps.Marker
   } catch (error) {
     console.warn("Failed to load @maplibre/maplibre-react-native on native:", error)
-    MapView = Camera = PointAnnotation = null
+    MLMap = Camera = Marker = null
   }
 } else {
-  MapView = Camera = PointAnnotation = null
+  MLMap = Camera = Marker = null
 }
 
 // MapLibre camera center is [longitude, latitude]. Centered on Ethiopia.
@@ -59,10 +59,10 @@ export default function HouseholdOnboardingScreen() {
   )
 
   function animateTo(coord: { latitude: number; longitude: number }) {
-    cameraRef.current?.setCamera({
-      centerCoordinate: [coord.longitude, coord.latitude],
-      zoomLevel: 14,
-      animationDuration: 500,
+    cameraRef.current?.easeTo({
+      center: [coord.longitude, coord.latitude],
+      zoom: 14,
+      duration: 500,
     })
   }
 
@@ -107,10 +107,10 @@ export default function HouseholdOnboardingScreen() {
   }
 
   const handleMapPress = useCallback((e: any) => {
-    const coords = e?.geometry?.coordinates
-    if (!coords) return
-    // MapLibre returns [longitude, latitude].
-    setMarkerCoord({ latitude: coords[1], longitude: coords[0] })
+    // MapLibre press event: e.nativeEvent.lngLat = [longitude, latitude].
+    const lngLat = e?.nativeEvent?.lngLat
+    if (!lngLat) return
+    setMarkerCoord({ latitude: lngLat[1], longitude: lngLat[0] })
   }, [])
 
   async function handleSubmit() {
@@ -196,32 +196,42 @@ export default function HouseholdOnboardingScreen() {
 
           {/* Map */}
           <View className="mx-4 mb-3 h-105 overflow-hidden rounded-xl">
-            {MapView ? (
+            {MLMap ? (
               // MapLibre renders keyless OpenStreetMap raster tiles (no Google Maps
-              // API key required). Coordinates are [longitude, latitude].
-              <MapView
+              // API key required). Coordinates are [longitude, latitude]. Tap the map
+              // to place / move the household marker.
+              <MLMap
                 style={{ flex: 1 }}
                 mapStyle={OSM_RASTER_STYLE}
                 onPress={handleMapPress}
               >
                 <Camera
                   ref={cameraRef}
-                  defaultSettings={{ centerCoordinate: DEFAULT_CENTER, zoomLevel: 5 }}
+                  initialViewState={{ center: DEFAULT_CENTER, zoom: 5 }}
                 />
                 {markerCoord && (
-                  <PointAnnotation
+                  <Marker
                     id="household"
-                    coordinate={[markerCoord.longitude, markerCoord.latitude]}
-                    draggable
-                    onDragEnd={(e: any) =>
-                      setMarkerCoord({
-                        latitude: e.geometry.coordinates[1],
-                        longitude: e.geometry.coordinates[0],
-                      })
-                    }
-                  />
+                    lngLat={[markerCoord.longitude, markerCoord.latitude]}
+                  >
+                    <View
+                      style={{
+                        backgroundColor: colors.primary,
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        borderWidth: 3,
+                        borderColor: "#fff",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        elevation: 5,
+                      }}
+                    >
+                      <MapPin size={16} color="#fff" fill="#fff" />
+                    </View>
+                  </Marker>
                 )}
-              </MapView>
+              </MLMap>
             ) : (
               <View
                 style={{
