@@ -5,8 +5,8 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
+  Platform,
 } from "react-native"
-import MapView, { Marker, UrlTile } from "react-native-maps"
 import { router, useFocusEffect } from "expo-router"
 import * as Location from "expo-location"
 import { useTranslation } from "react-i18next"
@@ -18,19 +18,31 @@ import { createMyHousehold } from "@/api/profiles"
 import { useToast } from "@/components/ToastProvider"
 import { ensureLocationPermission } from "@/lib/permissions"
 import { colors } from "@/constants/theme"
+import { OSM_RASTER_STYLE, type LngLat } from "@/lib/osmMapStyle"
 
-const DEFAULT_REGION = {
-  latitude: 9.145,
-  longitude: 40.4897,
-  latitudeDelta: 6,
-  longitudeDelta: 6,
+let MapView: any, Camera: any, PointAnnotation: any
+if (Platform.OS !== "web") {
+  try {
+    const maps = require("@maplibre/maplibre-react-native")
+    MapView = maps.MapView
+    Camera = maps.Camera
+    PointAnnotation = maps.PointAnnotation
+  } catch (error) {
+    console.warn("Failed to load @maplibre/maplibre-react-native on native:", error)
+    MapView = Camera = PointAnnotation = null
+  }
+} else {
+  MapView = Camera = PointAnnotation = null
 }
+
+// MapLibre camera center is [longitude, latitude]. Centered on Ethiopia.
+const DEFAULT_CENTER: LngLat = [40.4897, 9.145]
 
 export default function HouseholdOnboardingScreen() {
   const { t } = useTranslation()
   const { showToast } = useToast()
   const { screenSpacing } = useBottomSpacing()
-  const mapRef = useRef<any>(null)
+  const cameraRef = useRef<any>(null)
 
   const [markerCoord, setMarkerCoord] = useState<{ latitude: number; longitude: number } | null>(null)
   const [addressLine, setAddressLine] = useState("")
@@ -47,10 +59,11 @@ export default function HouseholdOnboardingScreen() {
   )
 
   function animateTo(coord: { latitude: number; longitude: number }) {
-    mapRef.current?.animateToRegion(
-      { latitude: coord.latitude, longitude: coord.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 },
-      500,
-    )
+    cameraRef.current?.setCamera({
+      centerCoordinate: [coord.longitude, coord.latitude],
+      zoomLevel: 14,
+      animationDuration: 500,
+    })
   }
 
   async function getUserLocation() {
@@ -94,9 +107,10 @@ export default function HouseholdOnboardingScreen() {
   }
 
   const handleMapPress = useCallback((e: any) => {
-    if (!e.nativeEvent?.coordinate) return
-    const { latitude, longitude } = e.nativeEvent.coordinate
-    setMarkerCoord({ latitude, longitude })
+    const coords = e?.geometry?.coordinates
+    if (!coords) return
+    // MapLibre returns [longitude, latitude].
+    setMarkerCoord({ latitude: coords[1], longitude: coords[0] })
   }, [])
 
   async function handleSubmit() {
@@ -182,32 +196,44 @@ export default function HouseholdOnboardingScreen() {
 
           {/* Map */}
           <View className="mx-4 mb-3 h-105 overflow-hidden rounded-xl">
-            <MapView
-              ref={mapRef}
-              style={{ flex: 1 }}
-              initialRegion={DEFAULT_REGION}
-              onPress={handleMapPress}
-              showsUserLocation={false}
-              showsMyLocationButton={false}
-            >
-              {/* OpenStreetMap tiles overlay the (keyless) base map so the map
-                  renders without a Google Maps API key — same approach as the
-                  Find Clinics screen. */}
-              <UrlTile
-                urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                maximumZ={19}
-                tileSize={256}
-              />
-              {markerCoord && (
-                <Marker
-                  coordinate={markerCoord}
-                  draggable
-                  onDragEnd={(e: any) =>
-                    setMarkerCoord(e.nativeEvent.coordinate)
-                  }
+            {MapView ? (
+              // MapLibre renders keyless OpenStreetMap raster tiles (no Google Maps
+              // API key required). Coordinates are [longitude, latitude].
+              <MapView
+                style={{ flex: 1 }}
+                mapStyle={OSM_RASTER_STYLE}
+                onPress={handleMapPress}
+              >
+                <Camera
+                  ref={cameraRef}
+                  defaultSettings={{ centerCoordinate: DEFAULT_CENTER, zoomLevel: 5 }}
                 />
-              )}
-            </MapView>
+                {markerCoord && (
+                  <PointAnnotation
+                    id="household"
+                    coordinate={[markerCoord.longitude, markerCoord.latitude]}
+                    draggable
+                    onDragEnd={(e: any) =>
+                      setMarkerCoord({
+                        latitude: e.geometry.coordinates[1],
+                        longitude: e.geometry.coordinates[0],
+                      })
+                    }
+                  />
+                )}
+              </MapView>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  backgroundColor: colors.gray[50],
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MapPin size={36} color={colors.gray[300]} />
+              </View>
+            )}
 
             {/* Locate me button */}
             <Pressable

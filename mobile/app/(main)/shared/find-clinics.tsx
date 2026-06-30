@@ -25,20 +25,22 @@ import {
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { OSM_RASTER_STYLE, boundsFromCoords, type LngLat } from "@/lib/osmMapStyle";
 
-let MapView: any, Marker: any, UrlTile: any;
+let MapView: any, Camera: any, MarkerView: any, UserLocation: any;
 if (Platform.OS !== "web") {
   try {
-    const maps = require("react-native-maps");
-    MapView = maps.default || maps;
-    Marker = maps.Marker;
-    UrlTile = maps.UrlTile;
+    const maps = require("@maplibre/maplibre-react-native");
+    MapView = maps.MapView;
+    Camera = maps.Camera;
+    MarkerView = maps.MarkerView;
+    UserLocation = maps.UserLocation;
   } catch (error) {
-    console.warn("Failed to load react-native-maps on native:", error);
-    MapView = Marker = UrlTile = null;
+    console.warn("Failed to load @maplibre/maplibre-react-native on native:", error);
+    MapView = Camera = MarkerView = UserLocation = null;
   }
 } else {
-  MapView = Marker = UrlTile = null;
+  MapView = Camera = MarkerView = UserLocation = null;
 }
 
 function WebMap({
@@ -294,7 +296,7 @@ export default function FindClinicsScreen() {
   );
   const [selectedClinic, setSelectedClinic] = useState<any | null>(null);
   const drawerAnim = useRef(new Animated.Value(0)).current;
-  const mapRef = useRef<any>(null);
+  const cameraRef = useRef<any>(null);
 
   useEffect(() => {
     (async () => {
@@ -331,21 +333,17 @@ export default function FindClinicsScreen() {
   };
 
   useEffect(() => {
-    if (clinics.length > 0 && mapRef.current) {
-      const coords = clinics
+    if (clinics.length > 0 && cameraRef.current) {
+      // MapLibre coordinates are [longitude, latitude].
+      const coords: LngLat[] = clinics
         .filter((c: any) => c.latitude && c.longitude)
-        .map((c: any) => ({
-          latitude: c.latitude,
-          longitude: c.longitude,
-        }));
+        .map((c: any) => [c.longitude, c.latitude] as LngLat);
       if (location) {
-        coords.push({ latitude: location.lat, longitude: location.lon });
+        coords.push([location.lon, location.lat]);
       }
-      if (coords.length > 0) {
-        mapRef.current.fitToCoordinates(coords, {
-          edgePadding: { top: 80, right: 80, bottom: 80, left: 80 },
-          animated: true,
-        });
+      const bounds = boundsFromCoords(coords);
+      if (bounds) {
+        cameraRef.current.fitBounds(bounds.ne, bounds.sw, 80, 500);
       }
     }
   }, [clinics, location]);
@@ -361,15 +359,11 @@ export default function FindClinicsScreen() {
     outputRange: [DRAWER_HEIGHT, 0],
   });
 
-  const mapRegion = useMemo(() => {
-    if (!location) return undefined;
-    return {
-      latitude: location.lat,
-      longitude: location.lon,
-      latitudeDelta: 0.5,
-      longitudeDelta: 0.5,
-    };
-  }, [location]);
+  // MapLibre camera center is [longitude, latitude].
+  const mapCenter = useMemo<LngLat | undefined>(
+    () => (location ? [location.lon, location.lat] : undefined),
+    [location],
+  );
 
   return (
     <ScreenWrapper style={{ paddingTop: 0, paddingBottom: 0 }}>
@@ -402,50 +396,43 @@ export default function FindClinicsScreen() {
                 {t("findClinics.mapUnavailable")}
               </Text>
             </View>
-          ) : location ? (
-            <MapView
-              ref={mapRef}
-              style={{ flex: 1 }}
-              initialRegion={mapRegion}
-              showsUserLocation
-              showsMyLocationButton
-            >
-              <UrlTile
-                urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                maximumZ={19}
-                tileSize={256}
+          ) : location && mapCenter ? (
+            <MapView style={{ flex: 1 }} mapStyle={OSM_RASTER_STYLE}>
+              <Camera
+                ref={cameraRef}
+                defaultSettings={{ centerCoordinate: mapCenter, zoomLevel: 11 }}
               />
-              {clinics.map((c: any) => (
-                <Marker
-                  key={c.id}
-                  coordinate={{
-                    latitude: c.latitude ?? 0,
-                    longitude: c.longitude ?? 0,
-                  }}
-                  onPress={() => onMarkerPress(c)}
-                  tracksViewChanges={Platform.OS === "android"}
-                >
-                  <View
-                    style={{
-                      backgroundColor: colors.primary,
-                      width: 36,
-                      height: 36,
-                      borderRadius: 18,
-                      borderWidth: 3,
-                      borderColor: "#fff",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      shadowColor: "#000",
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 4,
-                      elevation: 5,
-                    }}
+              <UserLocation visible />
+              {clinics
+                .filter((c: any) => c.latitude && c.longitude)
+                .map((c: any) => (
+                  <MarkerView
+                    key={c.id}
+                    coordinate={[c.longitude, c.latitude]}
                   >
-                    <MapPin size={18} color="#fff" fill="#fff" />
-                  </View>
-                </Marker>
-              ))}
+                    <Pressable onPress={() => onMarkerPress(c)}>
+                      <View
+                        style={{
+                          backgroundColor: colors.primary,
+                          width: 36,
+                          height: 36,
+                          borderRadius: 18,
+                          borderWidth: 3,
+                          borderColor: "#fff",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          shadowColor: "#000",
+                          shadowOffset: { width: 0, height: 2 },
+                          shadowOpacity: 0.3,
+                          shadowRadius: 4,
+                          elevation: 5,
+                        }}
+                      >
+                        <MapPin size={18} color="#fff" fill="#fff" />
+                      </View>
+                    </Pressable>
+                  </MarkerView>
+                ))}
             </MapView>
           ) : (
             <MapShimmer />
