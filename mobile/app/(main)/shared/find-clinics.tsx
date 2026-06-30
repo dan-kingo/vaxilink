@@ -73,7 +73,6 @@ function WebMap({
             padding: 0;
             background-color: #f3f4f6;
           }
-          .leaflet-control-attribution { display: none !important; }
           .clinic-marker {
             background: #2588EB;
             width: 28px;
@@ -108,8 +107,9 @@ function WebMap({
             position: 'bottomright'
           }).addTo(map);
 
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
           }).addTo(map);
 
           if (userLoc) {

@@ -1,54 +1,35 @@
-React Native Maps + OpenStreetMap (recommended)
+MapLibre + OpenStreetMap
 
-This project uses `react-native-maps` for rendering maps with OpenStreetMap tiles. All Google Maps configuration (API keys, URLs, fallback links) has been removed.
+The mobile app renders maps with `@maplibre/maplibre-react-native` and a keyless
+OpenStreetMap raster style. It does not use Google Maps, Google API keys, or
+`react-native-maps`.
 
-Steps
+Native runtime
 
-1. Install the library (run in `mobile/`):
+- Android/iOS APK builds use MapLibre through the Expo config plugin in
+  `app.json`.
+- Expo Go does not include this custom native module, so the native map can show
+  as unavailable inside Expo Go. Test the map in a development build or the APK
+  produced by EAS/prebuild.
+- The current tile style is defined in `src/lib/osmMapStyle.ts`:
 
-```bash
-# with npm
-npm install react-native-maps
-
-# If using Expo prebuild (bare/native) run:
-npx expo prebuild
+```ts
+tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"]
 ```
 
-2. No API keys required for OpenStreetMap tiles.
+Web runtime
 
-The `find-clinics` screen uses a `UrlTile` with the OSM tile server, for example:
+The web fallback uses Leaflet with the same OpenStreetMap standard tile endpoint.
 
-```tsx
-import MapView, { UrlTile } from "react-native-maps";
+OpenStreetMap tile policy
 
-<MapView
-  style={{ flex: 1 }}
-  initialRegion={{
-    latitude,
-    longitude,
-    latitudeDelta: 0.06,
-    longitudeDelta: 0.06,
-  }}
->
-  <UrlTile
-    urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-    maximumZ={19}
-    tileSize={256}
-  />
-  {/* Markers... */}
-</MapView>;
-```
+OpenStreetMap standard tiles are community-run and require visible attribution.
+They are suitable for development and light usage, but are not guaranteed for
+high-traffic production apps. A production healthcare app should eventually use
+a dedicated tile provider or self-hosted tiles, especially for reliability in
+low-connectivity deployments.
 
-3. Tile usage policy
+Location permissions
 
-OpenStreetMap's tile servers are community-run and not intended for heavy production traffic. For production, use a paid tile provider (Mapbox, MapTiler, Thunderforest) or host your own tiles.
-
-4. Permissions
-
-Continue using `expo-location` to request runtime location permissions. If you prebuild, ensure Android `ACCESS_FINE_LOCATION` and iOS location usage descriptions are set.
-
-5. Web
-
-`react-native-maps` has limited web support. For web builds use a conditional fallback (e.g., embed a Leaflet map or static tile image).
-
-If you'd like I can run `npm install` in the `mobile` folder and prebuild the native project; tell me to proceed and I'll run those commands.
+Continue using `expo-location` for runtime location permission. Android
+permissions and the Expo location plugin are already configured in `app.json`.
